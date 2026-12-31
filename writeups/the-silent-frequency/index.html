@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Silent Frequency · 0xV01D CTF 2026 write-ups</title>
+<meta name="description" content="A 1024x1024 PNG of ocean waves that is only an image in the pixel domain. The blue channel&#x27;s Fourier magnitude carries a straight text block and a curved ring: the block says to unwrap the right half of the spectrum, and the unwrapped ring says where the payload is. Two thin rings, one in R and one in G, carry 768 bits by comparing the magnitude at r-2 with r+2. G&#x27;s 32 bytes are an AES-256 key, R&#x27;s 64 bytes are nonce, ciphertext and tag. MISC, 49 pts at 0xV01D CTF 2026.">
+<link rel="canonical" href="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/the-silent-frequency/">
+<meta name="theme-color" content="#0e1318">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="0xV01D CTF 2026 write-ups">
+<meta property="og:title" content="The Silent Frequency · 0xV01D CTF 2026 write-ups">
+<meta property="og:description" content="A 1024x1024 PNG of ocean waves that is only an image in the pixel domain. The blue channel&#x27;s Fourier magnitude carries a straight text block and a curved ring: the block says to unwrap the right half of the spectrum, and the unwrapped ring says where the payload is. Two thin rings, one in R and one in G, carry 768 bits by comparing the magnitude at r-2 with r+2. G&#x27;s 32 bytes are an AES-256 key, R&#x27;s 64 bytes are nonce, ciphertext and tag. MISC, 49 pts at 0xV01D CTF 2026.">
+<meta property="og:url" content="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/the-silent-frequency/">
+<meta property="og:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/the-silent-frequency.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Silent Frequency · 0xV01D CTF 2026 write-ups">
+<meta name="twitter:description" content="A 1024x1024 PNG of ocean waves that is only an image in the pixel domain. The blue channel&#x27;s Fourier magnitude carries a straight text block and a curved ring: the block says to unwrap the right half of the spectrum, and the unwrapped ring says where the payload is. Two thin rings, one in R and one in G, carry 768 bits by comparing the magnitude at r-2 with r+2. G&#x27;s 32 bytes are an AES-256 key, R&#x27;s 64 bytes are nonce, ciphertext and tag. MISC, 49 pts at 0xV01D CTF 2026.">
+<meta name="twitter:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/the-silent-frequency.jpg">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("v01d-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<link rel="stylesheet" href="/assets/code.css?v=1">
+<script src="/assets/site.js?v=1" defer></script>
+</head>
+<body class="page-writeup">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="0xV01D CTF 2026 write-ups, home">
+        <img class="mark" src="/assets/mark.png" alt="" width="32" height="32">
+        <span class="brand-text"><b>0xV01D</b><small>THE FINAL EXPLOIT 2026</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#log">Solve log</a><a href="/#rank">Rank</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <button class="ghost-btn theme-btn" type="button" data-theme-toggle aria-label="Switch to light theme" title="Switch theme"><span class="theme-ico ico-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="theme-ico ico-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span></button>
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<section class="banner wu-banner">
+  <div class="wrap banner-inner">
+    <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+    <p class="banner-eyebrow">MISC · 49 pts · 156 solves · 0xZeus · Dec 31, 2026 · 12:28 PM</p>
+    <h1>The Silent Frequency</h1>
+    <p class="banner-sub">A 1024x1024 PNG of ocean waves that is only an image in the pixel domain. The blue channel&#x27;s Fourier magnitude carries a straight text block and a curved ring: the block says to unwrap the right half of the spectrum, and the unwrapped ring says where the payload is. Two thin rings, one in R and one in G, carry 768 bits by comparing the magnitude at r-2 with r+2. G&#x27;s 32 bytes are an AES-256 key, R&#x27;s 64 bytes are nonce, ciphertext and tag.</p>
+  </div>
+</section><div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#the-blue-channels-spectrum">The blue channel&#x27;s spectrum</a></li><li class="toc-h3"><a href="#the-unwrapped-ring">The unwrapped ring</a></li><li class="toc-h3"><a href="#opening-it">Opening it</a></li><li class="toc-h3"><a href="#the-script">The script</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#the-blue-channels-spectrum">The blue channel&#x27;s spectrum</a></li><li class="toc-h3"><a href="#the-unwrapped-ring">The unwrapped ring</a></li><li class="toc-h3"><a href="#opening-it">Opening it</a></li><li class="toc-h3"><a href="#the-script">The script</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></details>
+      <article class="prose">
+<h2 id="challenge">Challenge</h2>
+<blockquote>
+<p>I was working on a small experiment to study the behavior of ocean waves. At first, the image looked perfectly normal, but something unusual appeared when I stopped looking at the colors and started examining the frequencies.</p>
+<p>I left my findings somewhere beneath the surface. You'll have to look a little deeper to find them.</p>
+<p>Files Download link : https://gofile.io/d/PRHSv5ir</p>
+</blockquote>
+<figure class="shot"><img alt="the Silent Frequency challenge dialog" decoding="async" height="468" loading="lazy" src="/assets/the-silent-frequency/01-challenge.webp" width="676"/></figure>
+<p>Handout: <code>Silent_frequency.zip</code> (1,183,220 bytes, SHA-256 <code>d6dbf2b4678430084d1eca917fb714494523996c9ab70dc3cb52f3754fd6537f</code>) with a single file, <code>beneath_the_surface.png</code> (1024x1024 RGB, 1,182,839 bytes, SHA-256 <code>38ab69a6aee368cb825cefbc2ab6739ba0d73fe1bebd02e959251db84b9a9fd6</code>). The PNG holds only IHDR, 19 IDAT chunks and IEND: no metadata, no text chunks, nothing after IEND. The submit box asks for the <code>0xV01D{...}</code> form.</p>
+<figure class="shot"><img alt="the handout, 1024x1024 RGB" decoding="async" height="1024" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-silent-frequency/02-beneath-the-surface.webp" srcset="/assets/the-silent-frequency/02-beneath-the-surface-720.webp 720w, /assets/the-silent-frequency/02-beneath-the-surface.webp 1024w" width="1024"/></figure>
+<h2 id="solution">Solution</h2>
+<h3 id="the-blue-channels-spectrum">The blue channel's spectrum</h3>
+<p>The pixel LSBs are flat noise and the file has no metadata or trailer, so the frequencies the text mentions are the only place left. A 2D FFT of each channel, shifted so DC sits at (512, 512), leaves R and G looking like ordinary ocean spectra, while B has two extra things: a straight text block just above and below the centre, and a wide ring of text between radius 240 and 455.</p>
+<figure class="shot"><img alt="log magnitude of the blue channel FFT" decoding="async" height="1024" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-silent-frequency/03-spectrum-b.webp" srcset="/assets/the-silent-frequency/03-spectrum-b-720.webp 720w, /assets/the-silent-frequency/03-spectrum-b.webp 1024w" width="1024"/></figure>
+<p>The block is drawn twice because the Fourier magnitude is centrosymmetric (F(-u,-v) is the conjugate of F(u,v)): the copy below the centre is the same block rotated 180 degrees. Zoomed in, it reads:</p>
+<figure class="shot"><img alt="the hint block in the blue spectrum" decoding="async" height="378" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-silent-frequency/04-hint.webp" srcset="/assets/the-silent-frequency/04-hint-720.webp 720w, /assets/the-silent-frequency/04-hint.webp 1140w" width="1140"/></figure>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">THE TIDE IS CURVED
+B: UNWRAP THE RIGHT HALF
+r=240..455  /  angle=-pi/2..pi/2
+ANGLE LEFT TO RIGHT; RADIUS DOWN
+DC ORIGIN / Y DOWN / LOG MAGNITUDE
+</code></pre></div>
+<p>That is a sampling recipe: take the right half-plane of the B spectrum, angle from -pi/2 (top) to +pi/2 (bottom) across the columns, radius from 240 (top row) to 455 (bottom row) down the rows. In those coordinates the curved ring straightens into a paragraph.</p>
+<h3 id="the-unwrapped-ring">The unwrapped ring</h3>
+<figure class="shot"><img alt="the unwrapped right half of the blue spectrum" decoding="async" height="430" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-silent-frequency/05-unwrapped.webp" srcset="/assets/the-silent-frequency/05-unwrapped-720.webp 720w, /assets/the-silent-frequency/05-unwrapped.webp 1600w" width="1600"/></figure>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">THE SECOND SPECTRUM
+R: r=420, n=512 | G: r=300, n=256
+i=0..n-1; theta=pi*(i+0.5)/n
+x=round(q*cos(theta)); y=round(q*sin(theta))
+q=r-2 vs r+2; INNER&gt;OUTER = 1
+DC ORIGIN / Y DOWN / MAGNITUDE / MSB FIRST
+AES-256-GCM: G IS KEY
+R = NONCE(12) || CT || TAG(16)
+AAD: NONE / STRIP NUL PADDING
+</code></pre></div>
+<p>B was only the signpost. The payload sits in the other two channels: for each i, compare the magnitude at radius r-2 with the magnitude at r+2 on the ray theta_i over the bottom half-plane (theta from 0 to pi with y down); if the inner sample is larger the bit is 1, and the bits are packed MSB first. R at r=420 gives 512 bits, G at r=300 gives 256.</p>
+<figure class="shot"><img alt="how the second spectrum is read: two rings, one bit per angle, then AES-256-GCM" decoding="async" height="900" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-silent-frequency/06-scheme.webp" srcset="/assets/the-silent-frequency/06-scheme-720.webp 720w, /assets/the-silent-frequency/06-scheme.webp 1500w" width="1500"/></figure>
+<p>The rings are real amplitude bumps in the spectra. In R, the mean magnitude at r=420-2 and r=420+2 is about 1836 and 2409 against a background near 600, while R at r=300 is plain background. In G, the bump is at r=300-2 and r=300+2 (1827 and 1677 against about 880), and G at r=420 is flat. No sample is ambiguous: abs(log(inner/outer)) is above 2 at all 768 angles, so raw and log magnitude give the same bits. The top and left halves of each spectrum are mirror copies of the same rings, which is why the hint only asks for the bottom half.</p>
+<h3 id="opening-it">Opening it</h3>
+<p>The 64 bytes from R split as a 12-byte nonce, a 36-byte ciphertext and a 16-byte tag; the 32 bytes from G are the AES-256 key:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">key   = 1a0df0c4590cc58d43bc13b438ca0f4e5ea397bbb6ee33fcac707cddafd37652
+nonce = b909162110342cb1a9515d0c
+ct    = 852299ad21556f759c32228517465462aa8f61ab93dc335716f2bc03a57d3a1193764b77
+tag   = 4fa60a1650602a550efa888a3abd60b0
+</code></pre></div>
+<p>With AAD empty the GCM tag verifies, and the plaintext is 36 bytes: the 34-character flag followed by two NUL bytes from the block padding. The last step is one standard primitive, so CyberChef can do it in the browser (AES Decrypt, mode GCM, key, IV, ciphertext and tag in hex); the FFT, the polar unwrap and the 768 ring bits need the script.</p>
+<figure class="shot"><img alt="CyberChef: AES-256-GCM with the key from G and nonce, ciphertext, tag from R" decoding="async" height="696" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-silent-frequency/07-cyberchef.webp" srcset="/assets/the-silent-frequency/07-cyberchef-720.webp 720w, /assets/the-silent-frequency/07-cyberchef.webp 1490w" width="1490"/></figure>
+<h3 id="the-script">The script</h3>
+<p><code>solve.py</code> is the whole chain: FFT each channel, save the unwrapped B strip, pull the two rings, split the R blob and open it with AESGCM. It needs numpy, Pillow and the <code>cryptography</code> package.</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">python</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">PIL</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cryptography.hazmat.primitives.ciphers.aead</span><span class="w"> </span><span class="kn">import</span> <span class="n">AESGCM</span>
+
+<span class="n">src</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="s2">"beneath_the_surface.png"</span>
+<span class="n">rgb</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">Image</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">src</span><span class="p">)</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="s2">"RGB"</span><span class="p">))</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">float64</span><span class="p">)</span>
+<span class="n">h</span><span class="p">,</span> <span class="n">w</span> <span class="o">=</span> <span class="n">rgb</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span>
+<span class="n">cy</span><span class="p">,</span> <span class="n">cx</span> <span class="o">=</span> <span class="n">h</span> <span class="o">//</span> <span class="mi">2</span><span class="p">,</span> <span class="n">w</span> <span class="o">//</span> <span class="mi">2</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">spectrum</span><span class="p">(</span><span class="n">ch</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fftshift</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">fft</span><span class="o">.</span><span class="n">fft2</span><span class="p">(</span><span class="n">rgb</span><span class="p">[:,</span> <span class="p">:,</span> <span class="n">ch</span><span class="p">])))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">sample</span><span class="p">(</span><span class="n">mag</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">theta</span><span class="p">):</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">cx</span> <span class="o">+</span> <span class="n">r</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">theta</span><span class="p">)))</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">cy</span> <span class="o">+</span> <span class="n">r</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">theta</span><span class="p">)))</span>
+    <span class="k">return</span> <span class="n">mag</span><span class="p">[</span><span class="n">y</span><span class="p">,</span> <span class="n">x</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">unwrap</span><span class="p">(</span><span class="n">mag</span><span class="p">,</span> <span class="n">r0</span><span class="p">,</span> <span class="n">r1</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">):</span>
+    <span class="n">ang</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">width</span><span class="p">)</span>
+    <span class="n">rad</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="n">r0</span><span class="p">,</span> <span class="n">r1</span><span class="p">,</span> <span class="n">height</span><span class="p">)</span>
+    <span class="n">xs</span> <span class="o">=</span> <span class="n">cx</span> <span class="o">+</span> <span class="n">rad</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">ang</span><span class="p">)[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:]</span>
+    <span class="n">ys</span> <span class="o">=</span> <span class="n">cy</span> <span class="o">+</span> <span class="n">rad</span><span class="p">[:,</span> <span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">ang</span><span class="p">)[</span><span class="kc">None</span><span class="p">,</span> <span class="p">:]</span>
+    <span class="n">x0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">xs</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="n">w</span> <span class="o">-</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="n">y0</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">floor</span><span class="p">(</span><span class="n">ys</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">),</span> <span class="mi">0</span><span class="p">,</span> <span class="n">h</span> <span class="o">-</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="n">fx</span><span class="p">,</span> <span class="n">fy</span> <span class="o">=</span> <span class="n">xs</span> <span class="o">-</span> <span class="n">x0</span><span class="p">,</span> <span class="n">ys</span> <span class="o">-</span> <span class="n">y0</span>
+    <span class="n">top</span> <span class="o">=</span> <span class="n">mag</span><span class="p">[</span><span class="n">y0</span><span class="p">,</span> <span class="n">x0</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">fx</span><span class="p">)</span> <span class="o">+</span> <span class="n">mag</span><span class="p">[</span><span class="n">y0</span><span class="p">,</span> <span class="n">x0</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">fx</span>
+    <span class="n">bot</span> <span class="o">=</span> <span class="n">mag</span><span class="p">[</span><span class="n">y0</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">x0</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">fx</span><span class="p">)</span> <span class="o">+</span> <span class="n">mag</span><span class="p">[</span><span class="n">y0</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">x0</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="n">fx</span>
+    <span class="k">return</span> <span class="n">top</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">fy</span><span class="p">)</span> <span class="o">+</span> <span class="n">bot</span> <span class="o">*</span> <span class="n">fy</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">ring_bits</span><span class="p">(</span><span class="n">mag</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">n</span><span class="p">):</span>
+    <span class="n">bits</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+        <span class="n">theta</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mf">0.5</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span>
+        <span class="n">bits</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">sample</span><span class="p">(</span><span class="n">mag</span><span class="p">,</span> <span class="n">r</span> <span class="o">-</span> <span class="mi">2</span><span class="p">,</span> <span class="n">theta</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">sample</span><span class="p">(</span><span class="n">mag</span><span class="p">,</span> <span class="n">r</span> <span class="o">+</span> <span class="mi">2</span><span class="p">,</span> <span class="n">theta</span><span class="p">)))</span>
+    <span class="k">return</span> <span class="n">bits</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">pack</span><span class="p">(</span><span class="n">bits</span><span class="p">):</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">bits</span><span class="p">),</span> <span class="mi">8</span><span class="p">):</span>
+        <span class="n">byte</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">for</span> <span class="n">bit</span> <span class="ow">in</span> <span class="n">bits</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span> <span class="o">+</span> <span class="mi">8</span><span class="p">]:</span>
+            <span class="n">byte</span> <span class="o">=</span> <span class="n">byte</span> <span class="o">&lt;&lt;</span> <span class="mi">1</span> <span class="o">|</span> <span class="n">bit</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">byte</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+
+
+<span class="n">r_mag</span><span class="p">,</span> <span class="n">g_mag</span><span class="p">,</span> <span class="n">b_mag</span> <span class="o">=</span> <span class="p">(</span><span class="n">spectrum</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
+
+<span class="n">strip</span> <span class="o">=</span> <span class="n">unwrap</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">log1p</span><span class="p">(</span><span class="n">b_mag</span><span class="p">),</span> <span class="mi">240</span><span class="p">,</span> <span class="mi">455</span><span class="p">,</span> <span class="mi">1600</span><span class="p">,</span> <span class="mi">430</span><span class="p">)</span>
+<span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="n">strip</span><span class="p">,</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">99</span><span class="p">])</span>
+<span class="n">Image</span><span class="o">.</span><span class="n">fromarray</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">((</span><span class="n">strip</span> <span class="o">-</span> <span class="n">lo</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="n">hi</span> <span class="o">-</span> <span class="n">lo</span><span class="p">)</span> <span class="o">*</span> <span class="mi">255</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">255</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">))</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"unwrap_B.png"</span><span class="p">)</span>
+
+<span class="n">blob</span> <span class="o">=</span> <span class="n">pack</span><span class="p">(</span><span class="n">ring_bits</span><span class="p">(</span><span class="n">r_mag</span><span class="p">,</span> <span class="mi">420</span><span class="p">,</span> <span class="mi">512</span><span class="p">))</span>
+<span class="n">key</span> <span class="o">=</span> <span class="n">pack</span><span class="p">(</span><span class="n">ring_bits</span><span class="p">(</span><span class="n">g_mag</span><span class="p">,</span> <span class="mi">300</span><span class="p">,</span> <span class="mi">256</span><span class="p">))</span>
+<span class="n">nonce</span><span class="p">,</span> <span class="n">ct</span><span class="p">,</span> <span class="n">tag</span> <span class="o">=</span> <span class="n">blob</span><span class="p">[:</span><span class="mi">12</span><span class="p">],</span> <span class="n">blob</span><span class="p">[</span><span class="mi">12</span><span class="p">:</span><span class="o">-</span><span class="mi">16</span><span class="p">],</span> <span class="n">blob</span><span class="p">[</span><span class="o">-</span><span class="mi">16</span><span class="p">:]</span>
+<span class="n">flag</span> <span class="o">=</span> <span class="n">AESGCM</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="n">nonce</span><span class="p">,</span> <span class="n">ct</span> <span class="o">+</span> <span class="n">tag</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="sa">b</span><span class="s2">"</span><span class="se">\x00</span><span class="s2">"</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"R ring  r=420 n=512 -&gt;"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">blob</span><span class="p">),</span> <span class="s2">"bytes: nonce(12) || ct(36) || tag(16)"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"  nonce:"</span><span class="p">,</span> <span class="n">nonce</span><span class="o">.</span><span class="n">hex</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"  ct   :"</span><span class="p">,</span> <span class="n">ct</span><span class="o">.</span><span class="n">hex</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"  tag  :"</span><span class="p">,</span> <span class="n">tag</span><span class="o">.</span><span class="n">hex</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"G ring  r=300 n=256 -&gt; key:"</span><span class="p">,</span> <span class="n">key</span><span class="o">.</span><span class="n">hex</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"flag  :"</span><span class="p">,</span> <span class="n">flag</span><span class="p">)</span>
+</code></pre></div>
+<figure class="shot"><img alt="solve.py with each block labelled" decoding="async" height="2000" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-silent-frequency/08-script.webp" srcset="/assets/the-silent-frequency/08-script-720.webp 720w, /assets/the-silent-frequency/08-script.webp 1571w" width="1571"/></figure>
+<figure class="shot"><img alt="the solver run: ring bytes, key, flag" decoding="async" height="286" loading="lazy" src="/assets/the-silent-frequency/09-run.webp" width="848"/></figure>
+<h2 id="flag">Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code data-copy="0xV01D{b3l0w_th3_v1s1bl3_5p3ctrum}" title="Click to copy">0xV01D{b3l0w_th3_v1s1bl3_5p3ctrum}</code>
+<button class="copy-btn" data-copy="0xV01D{b3l0w_th3_v1s1bl3_5p3ctrum}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><button class="file-link forum-title" type="button" data-copy="[MISC] The Silent Frequency - 0xZen" title="Copy the forum post title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> [MISC] The Silent Frequency - 0xZen</button><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/solve/the-silent-frequency/solve.py" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> solve.py</a><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/writeups/the-silent-frequency/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" href="/writeups/nonce-upon-a-time/"><span class="next-dir">Older solve</span><span class="next-title">Nonce Upon a Time</span><span class="next-meta">CRYPTOGRAPHY · 49 pts</span></a><a class="next-card is-next" href="/writeups/vault-gate/"><span class="next-dir">Newer solve</span><span class="next-title">Vault Gate</span><span class="next-meta">FORENSICS · 49 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><img class="mark" src="/assets/mark.png" alt="" width="32" height="32"> zham · 0xZen · solo entry</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://0xv01d-ctf-2026-writeups.pages.dev/">0xv01d-ctf-2026-writeups.pages.dev</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups">Portfolio</a>
+    </nav>
+    <p class="foot-note">0xV01D CTF 2026 write-ups by zham. Static site, built from markdown. Challenge names and points belong to 0xV01D and its authors.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

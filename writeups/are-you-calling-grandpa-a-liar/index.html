@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Are You Calling Grandpa a Liar? · 0xV01D CTF 2026 write-ups</title>
+<meta name="description" content="A 1145×340 scrap of a banknote: the tail of `HUNDERT`, the tail of `MARK`, and a bearded face. It is the top-right corner of the GDR&#x27;s 100 Mark note (1975). The back of that note shows the Palast der Republik, which opened on 23 April 1976, and the note itself only entered circulation on 2 October 1978. That is 892 days later, so Grandpa&#x27;s story cannot be true. CLOUD &amp; OSINT, 49 pts at 0xV01D CTF 2026.">
+<link rel="canonical" href="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/are-you-calling-grandpa-a-liar/">
+<meta name="theme-color" content="#0e1318">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="0xV01D CTF 2026 write-ups">
+<meta property="og:title" content="Are You Calling Grandpa a Liar? · 0xV01D CTF 2026 write-ups">
+<meta property="og:description" content="A 1145×340 scrap of a banknote: the tail of `HUNDERT`, the tail of `MARK`, and a bearded face. It is the top-right corner of the GDR&#x27;s 100 Mark note (1975). The back of that note shows the Palast der Republik, which opened on 23 April 1976, and the note itself only entered circulation on 2 October 1978. That is 892 days later, so Grandpa&#x27;s story cannot be true. CLOUD &amp; OSINT, 49 pts at 0xV01D CTF 2026.">
+<meta property="og:url" content="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/are-you-calling-grandpa-a-liar/">
+<meta property="og:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/are-you-calling-grandpa-a-liar.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Are You Calling Grandpa a Liar? · 0xV01D CTF 2026 write-ups">
+<meta name="twitter:description" content="A 1145×340 scrap of a banknote: the tail of `HUNDERT`, the tail of `MARK`, and a bearded face. It is the top-right corner of the GDR&#x27;s 100 Mark note (1975). The back of that note shows the Palast der Republik, which opened on 23 April 1976, and the note itself only entered circulation on 2 October 1978. That is 892 days later, so Grandpa&#x27;s story cannot be true. CLOUD &amp; OSINT, 49 pts at 0xV01D CTF 2026.">
+<meta name="twitter:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/are-you-calling-grandpa-a-liar.jpg">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("v01d-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<link rel="stylesheet" href="/assets/code.css?v=1">
+<script src="/assets/site.js?v=1" defer></script>
+</head>
+<body class="page-writeup">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="0xV01D CTF 2026 write-ups, home">
+        <img class="mark" src="/assets/mark.png" alt="" width="32" height="32">
+        <span class="brand-text"><b>0xV01D</b><small>THE FINAL EXPLOIT 2026</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#log">Solve log</a><a href="/#rank">Rank</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <button class="ghost-btn theme-btn" type="button" data-theme-toggle aria-label="Switch to light theme" title="Switch theme"><span class="theme-ico ico-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="theme-ico ico-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span></button>
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<section class="banner wu-banner">
+  <div class="wrap banner-inner">
+    <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+    <p class="banner-eyebrow">CLOUD &amp; OSINT · 49 pts · 178 solves · 0xm0n5t3r · Dec 30, 2026 · 2:47 AM</p>
+    <h1>Are You Calling Grandpa a Liar?</h1>
+    <p class="banner-sub">A 1145×340 scrap of a banknote: the tail of `HUNDERT`, the tail of `MARK`, and a bearded face. It is the top-right corner of the GDR&#x27;s 100 Mark note (1975). The back of that note shows the Palast der Republik, which opened on 23 April 1976, and the note itself only entered circulation on 2 October 1978. That is 892 days later, so Grandpa&#x27;s story cannot be true.</p>
+  </div>
+</section><div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#first-submit">First submit</a></li><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#first-submit">First submit</a></li><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></details>
+      <article class="prose">
+<h2 id="first-submit">First submit</h2>
+<p>I sent <code>0xV01D{ddr_19780818_palastderrepublik_graffunder_schlossplatz_52.5175,13.4025_847}</code> first. The date came from a catalogue line that reads "Put into circulation: August 1978 (Act 18.08.1978)": I took the act's date, 18 August 1978, for the day the note entered circulation and counted 847 days from the opening. The platform answered <code>Flag rejected. Case remains open.</code></p>
+<p>The order is indeed dated 18 August 1978, but it does not put the notes into circulation that day. The GDR Gesetzblatt (Teil I Nr. 32 of 29 September 1978, p. 350, Anordnung Nr. 41) says the 100-Mark notes of the 1975 issue go "ab 2. Oktober 1978 … in den Umlauf" and that the order "tritt am 2. Oktober 1978 in Kraft". The circulation date is 2 October 1978, and the gap is 892 days.</p>
+<figure class="shot"><img alt="first submit rejected: 18 August 1978 is the date of the order, not the circulation date" decoding="async" height="836" loading="lazy" src="/assets/are-you-calling-grandpa-a-liar/08-rejected.webp" width="435"/></figure>
+<h2 id="challenge">Challenge</h2>
+<blockquote>
+<p>While going through my grandfather's old belongings, I stumbled upon a fragment of a banknote tucked inside his diary. Beside it, he had written:</p>
+<p>"I withdrew this from the bank on the morning of the opening ceremony. I kept it because the very palace they opened was on the back."</p>
+<p>The country no longer exists. The palace is gone. The currency is worthless. But Grandpa always insisted that his memory was flawless. If you're going to call him a liar, you'd better have the evidence to prove it.</p>
+<p>Recover: the country abbreviation, the date the design entered circulation, the palace's original name, its chief architect's surname, the square in the current venue's address, the palace's Wikidata coordinates, and the days between the opening ceremony and the first circulation.</p>
+<p>Flag format: <code>0xV01D{state_date_palace_surname_square_lat,lon_days}</code>, all lowercase, no spaces, ß becomes ss.</p>
+</blockquote>
+<p>Handout: <code>Grandpa_Banknote.png</code> (1,055,490 bytes, SHA-256 <code>06fedc6dd5e0156e7146b6511bed7dd01d117c58d324cc76d0cff940bc7a01d8</code>), 1145×340.</p>
+<figure class="shot"><img alt="the Are You Calling Grandpa a Liar? challenge dialog" decoding="async" height="796" loading="lazy" src="/assets/are-you-calling-grandpa-a-liar/01-challenge.webp" width="425"/></figure>
+<h2 id="solution">Solution</h2>
+<p>The scrap has two pieces of big lettering (<code>…ERT</code> and, below it, <code>…K</code>) and a blue intaglio portrait of a man with long hair, a moustache and a full beard. That is Karl Marx, and the lettering is the right end of <code>HUNDERT</code> and <code>MARK</code>. The note is the GDR's blue 100 Mark note of the 1975 series (Pick 31a): <code>STAATSBANK DER DDR</code>, <code>HUNDERT MARK DER DEUTSCHEN DEMOKRATISCHEN REPUBLIK 1975</code>.</p>
+<figure class="shot"><img alt="the fragment, with the three things it shows" decoding="async" height="412" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/are-you-calling-grandpa-a-liar/02-fragment.webp" srcset="/assets/are-you-calling-grandpa-a-liar/02-fragment-720.webp 720w, /assets/are-you-calling-grandpa-a-liar/02-fragment.webp 1398w" width="1398"/></figure>
+<p>The full note confirms the rest. The country is the GDR (<code>DDR</code> is printed on it), which no longer exists; the Mark der DDR was replaced by the D-Mark on 1 July 1990. The reverse is Unter den Linden looking at the Palast der Republik, with the Zeughaus on the left and the Fernsehturm behind.</p>
+<figure class="shot"><img alt="the full 100 Mark der DDR note, obverse and reverse" decoding="async" height="882" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/are-you-calling-grandpa-a-liar/03-note.webp" srcset="/assets/are-you-calling-grandpa-a-liar/03-note-720.webp 720w, /assets/are-you-calling-grandpa-a-liar/03-note.webp 1434w" width="1434"/></figure>
+<p>The palace is the Palast der Republik (Wikidata <code>Q161156</code>). It was officially opened on 23 April 1976 (P1619), designed by Heinz Graffunder (the <em>Chefarchitekt</em>, with Karl-Ernst Swora as deputy), and demolished between 2006 and 2008. The Humboldt Forum stands on the spot today, and its official visitor address is <code>Schloßplatz, 10178 Berlin</code>; the square had been renamed Marx-Engels-Platz in 1951 and got the name Schloßplatz back in 1994. Wikidata's P625 for the palace is <code>52.5175, 13.4025</code>.</p>
+<p>Then the lie. The note is dated 1975, but the series was issued gradually: the 50 Mark note in June 1973, the 20 Mark in January 1976, the 5 Mark in September 1979. For the 100 Mark the GDR's order, <em>Anordnung Nr. 41 über die Ausgabe neuer Banknoten der Deutschen Demokratischen Republik vom 18. August 1978</em>, printed in the Gesetzblatt Teil I Nr. 32 of 29 September 1978, p. 350, puts the 1975-issue notes into circulation "ab 2. Oktober 1978" and takes effect on 2 October 1978. On the morning of 23 April 1976 the 100 Mark note was not yet in circulation; it arrived 892 days later. Grandpa could not have withdrawn it that morning.</p>
+<figure class="shot"><img alt="the GDR Gesetzblatt page with Anordnung Nr. 41: dated 18 August 1978, in circulation from 2 October 1978" decoding="async" height="571" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/are-you-calling-grandpa-a-liar/04-gesetzblatt.webp" srcset="/assets/are-you-calling-grandpa-a-liar/04-gesetzblatt-720.webp 720w, /assets/are-you-calling-grandpa-a-liar/04-gesetzblatt.webp 1500w" width="1500"/></figure>
+<figure class="shot"><img alt="timeline: opening 23 April 1976, note in circulation 2 October 1978, 892 days" decoding="async" height="520" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/are-you-calling-grandpa-a-liar/05-timeline.webp" srcset="/assets/are-you-calling-grandpa-a-liar/05-timeline-720.webp 720w, /assets/are-you-calling-grandpa-a-liar/05-timeline.webp 1500w" width="1500"/></figure>
+<p>Putting the seven fields together:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>clue</th>
+<th>value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>I</td>
+<td>abbreviation printed on the note</td>
+<td><code>ddr</code></td>
+</tr>
+<tr>
+<td>II</td>
+<td>design first entered circulation</td>
+<td><code>19781002</code></td>
+</tr>
+<tr>
+<td>III</td>
+<td>original name of the palace</td>
+<td><code>palastderrepublik</code></td>
+</tr>
+<tr>
+<td>IV</td>
+<td>chief architect, surname</td>
+<td><code>graffunder</code></td>
+</tr>
+<tr>
+<td>V</td>
+<td>square in the current venue's address</td>
+<td><code>schlossplatz</code> (ß → ss)</td>
+</tr>
+<tr>
+<td>VI</td>
+<td>Wikidata P625, four decimals</td>
+<td><code>52.5175,13.4025</code></td>
+</tr>
+<tr>
+<td>VII</td>
+<td>days between opening and circulation</td>
+<td><code>892</code></td>
+</tr>
+</tbody>
+</table></div>
+<figure class="shot"><img alt="the seven answers and the assembled flag" decoding="async" height="590" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/are-you-calling-grandpa-a-liar/06-answers.webp" srcset="/assets/are-you-calling-grandpa-a-liar/06-answers-720.webp 720w, /assets/are-you-calling-grandpa-a-liar/06-answers.webp 1240w" width="1240"/></figure>
+<p>No tooling beyond a date subtraction was needed: it is a research challenge, so the only "script" is the day count:</p>
+<figure class="shot"><img alt="rendered transcript: the day count is 892, opening on a Friday and circulation on a Monday" decoding="async" height="222" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/are-you-calling-grandpa-a-liar/07-days.webp" srcset="/assets/are-you-calling-grandpa-a-liar/07-days-720.webp 720w, /assets/are-you-calling-grandpa-a-liar/07-days.webp 1282w" width="1282"/></figure>
+<p>Sources: the note scan on Wikimedia Commons (public domain), Wikipedia "East German mark" and "Mark (DDR)" for the series dates, the GDR Gesetzblatt 1978 p. 350 (gvoon.de scan) for the circulation date, Wikipedia "Palast der Republik" and "Schloßplatz (Berlin)", Wikidata Q161156, humboldtforum.org/visit for the visitor address.</p>
+<h2 id="flag">Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code data-copy="0xV01D{ddr_19781002_palastderrepublik_graffunder_schlossplatz_52.5175,13.4025_892}" title="Click to copy">0xV01D{ddr_19781002_palastderrepublik_graffunder_schlossplatz_52.5175,13.4025_892}</code>
+<button class="copy-btn" data-copy="0xV01D{ddr_19781002_palastderrepublik_graffunder_schlossplatz_52.5175,13.4025_892}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+<p>Note the comma between latitude and longitude (the format says <code>lat,lon</code>), and <code>schlossplatz</code> with <code>ss</code> for the ß.</p>
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><button class="file-link forum-title" type="button" data-copy="[CLOUD &amp; OSINT] Are You Calling Grandpa a Liar? - 0xZen" title="Copy the forum post title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> [CLOUD &amp; OSINT] Are You Calling Grandpa a Liar? - 0xZen</button><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/writeups/are-you-calling-grandpa-a-liar/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" href="/writeups/night-shift-handover/"><span class="next-dir">Older solve</span><span class="next-title">Night Shift Handover</span><span class="next-meta">MISC · 49 pts</span></a><a class="next-card is-next" href="/writeups/the-hunter/"><span class="next-dir">Newer solve</span><span class="next-title">The Hunter</span><span class="next-meta">CLOUD &amp; OSINT · 49 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><img class="mark" src="/assets/mark.png" alt="" width="32" height="32"> zham · 0xZen · solo entry</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://0xv01d-ctf-2026-writeups.pages.dev/">0xv01d-ctf-2026-writeups.pages.dev</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups">Portfolio</a>
+    </nav>
+    <p class="foot-note">0xV01D CTF 2026 write-ups by zham. Static site, built from markdown. Challenge names and points belong to 0xV01D and its authors.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

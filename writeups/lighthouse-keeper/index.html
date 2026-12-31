@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lighthouse Keeper · 0xV01D CTF 2026 write-ups</title>
+<meta name="description" content="Two hundred nightly logs from a 12-position lamp. 179 follow the manual; 21 follow a second profile with the same shape. Find them, rewind to tick 5, and read the states as digits. CRYPTOGRAPHY, 49 pts at 0xV01D CTF 2026.">
+<link rel="canonical" href="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/lighthouse-keeper/">
+<meta name="theme-color" content="#0e1318">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="0xV01D CTF 2026 write-ups">
+<meta property="og:title" content="Lighthouse Keeper · 0xV01D CTF 2026 write-ups">
+<meta property="og:description" content="Two hundred nightly logs from a 12-position lamp. 179 follow the manual; 21 follow a second profile with the same shape. Find them, rewind to tick 5, and read the states as digits. CRYPTOGRAPHY, 49 pts at 0xV01D CTF 2026.">
+<meta property="og:url" content="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/lighthouse-keeper/">
+<meta property="og:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/lighthouse-keeper.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lighthouse Keeper · 0xV01D CTF 2026 write-ups">
+<meta name="twitter:description" content="Two hundred nightly logs from a 12-position lamp. 179 follow the manual; 21 follow a second profile with the same shape. Find them, rewind to tick 5, and read the states as digits. CRYPTOGRAPHY, 49 pts at 0xV01D CTF 2026.">
+<meta name="twitter:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/lighthouse-keeper.jpg">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("v01d-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<link rel="stylesheet" href="/assets/code.css?v=1">
+<script src="/assets/site.js?v=1" defer></script>
+</head>
+<body class="page-writeup">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="0xV01D CTF 2026 write-ups, home">
+        <img class="mark" src="/assets/mark.png" alt="" width="32" height="32">
+        <span class="brand-text"><b>0xV01D</b><small>THE FINAL EXPLOIT 2026</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#log">Solve log</a><a href="/#rank">Rank</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <button class="ghost-btn theme-btn" type="button" data-theme-toggle aria-label="Switch to light theme" title="Switch theme"><span class="theme-ico ico-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="theme-ico ico-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span></button>
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<section class="banner wu-banner">
+  <div class="wrap banner-inner">
+    <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+    <p class="banner-eyebrow">CRYPTOGRAPHY · 49 pts · 177 solves · 3xMB · Dec 29, 2026 · 11:44 PM</p>
+    <h1>Lighthouse Keeper</h1>
+    <p class="banner-sub">Two hundred nightly logs from a 12-position lamp. 179 follow the manual; 21 follow a second profile with the same shape. Find them, rewind to tick 5, and read the states as digits.</p>
+  </div>
+</section><div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#the-script">The script</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#the-script">The script</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></details>
+      <article class="prose">
+<h2 id="challenge">Challenge</h2>
+<blockquote>
+<p>The keeper of the Old Pier light keeps a nightly log: every few seconds the controller writes down the lamp's angle, shutter and gear. The controller is a simple, honest machine - the manual (<code>spec.md</code>) describes exactly how it steps from one tick to the next, and its steps can always be undone.</p>
+<p>Two hundred nights are in <code>nights.jsonl</code>. The keeper swears some nights feel wrong, like the lamp was breathing to a different rhythm, but the firmware tag is identical on every line and nothing looks obviously broken.</p>
+<p><code>marks.txt</code> names the tick the keeper cares about. Read the lamp's full state at that tick on every night that misbehaves, in night order, and apply the digit rule from the manual.</p>
+</blockquote>
+<p>Handout: <code>04-lighthouse-keeper-player.zip</code> with <code>spec.md</code>, <code>nights.jsonl</code> (200 lines, 9 samples each at ticks 14, 21, ..., 70) and <code>marks.txt</code> (marked tick: 5).</p>
+<figure class="shot"><img alt="the Lighthouse Keeper challenge dialog" decoding="async" height="897" loading="lazy" src="/assets/lighthouse-keeper/01-challenge.webp" width="582"/></figure>
+<h2 id="solution">Solution</h2>
+<p>The manual's state is <code>(angle, shutter, gear)</code> with angle 0..11, shutter 0..2, gear 0..4, and each tick:</p>
+<ul>
+<li><code>gear -&gt; (gear + gs) mod 5</code></li>
+<li><code>shutter -&gt; (shutter + ss) mod 3</code></li>
+<li><code>angle -&gt; (angle + A*gear + B*shutter + C) mod 12</code>, using the new gear and shutter</li>
+</ul>
+<p>The documented profile is <code>gs=1, ss=1, A=2, B=1, C=3</code>; the other profile has the same form with <code>gs=1..4, ss=1..2, A,B,C=0..11</code>.</p>
+<p>Testing every night against the documented rule (stepping 7 ticks between the samples): 179 nights fit and 21 don't. Trying all 13,824 possible profiles on a bad night gives exactly one fit, <code>gs=2, ss=2, A=1, B=3, C=4</code>, and it fits all 21 bad nights and none of the good ones.</p>
+<figure class="shot"><img alt="200 nights: 179 follow the manual, 21 follow the other profile" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/lighthouse-keeper/02-nights.webp" srcset="/assets/lighthouse-keeper/02-nights-720.webp 720w, /assets/lighthouse-keeper/02-nights.webp 1200w" width="1200"/></figure>
+<p>Every step is reversible: subtract the same terms using the state you are undoing from. Rewinding each bad night from its tick-14 sample to tick 5 (9 steps), then applying the digit rule <code>d = angle*15 + shutter*5 + gear</code> and <code>TABLE[d]</code>, gives 21 characters in night order.</p>
+<figure class="shot"><img alt="the 21 bad nights: state at tick 5, digit, character" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/lighthouse-keeper/03-tape.webp" srcset="/assets/lighthouse-keeper/03-tape-720.webp 720w, /assets/lighthouse-keeper/03-tape.webp 1200w" width="1200"/></figure>
+<figure class="shot"><img alt="solver output" decoding="async" height="346" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/lighthouse-keeper/04-solver.webp" srcset="/assets/lighthouse-keeper/04-solver-720.webp 720w, /assets/lighthouse-keeper/04-solver.webp 1151w" width="1151"/></figure>
+<h3 id="the-script">The script</h3>
+<p><code>solve.py</code> checks all 200 nights against the manual, fits the second profile on the bad ones, and rewinds them to tick 5.</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">python</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+
+<span class="n">HERE</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">dirname</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="vm">__file__</span><span class="p">))</span>
+<span class="n">EX</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">HERE</span><span class="p">,</span> <span class="s2">"extracted"</span><span class="p">)</span>
+<span class="n">TABLE</span> <span class="o">=</span> <span class="s2">"0123456789abcdefghijklmnopqrstuvwxyz_</span><span class="si">{}</span><span class="s2">VD"</span>
+<span class="n">DOC</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">step</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">sh</span><span class="p">,</span> <span class="n">g</span> <span class="o">=</span> <span class="n">state</span>
+    <span class="n">gs</span><span class="p">,</span> <span class="n">ss</span><span class="p">,</span> <span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">,</span> <span class="n">C</span> <span class="o">=</span> <span class="n">p</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+        <span class="n">g</span> <span class="o">=</span> <span class="p">(</span><span class="n">g</span> <span class="o">+</span> <span class="n">gs</span><span class="p">)</span> <span class="o">%</span> <span class="mi">5</span>
+        <span class="n">sh</span> <span class="o">=</span> <span class="p">(</span><span class="n">sh</span> <span class="o">+</span> <span class="n">ss</span><span class="p">)</span> <span class="o">%</span> <span class="mi">3</span>
+        <span class="n">a</span> <span class="o">=</span> <span class="p">(</span><span class="n">a</span> <span class="o">+</span> <span class="n">A</span> <span class="o">*</span> <span class="n">g</span> <span class="o">+</span> <span class="n">B</span> <span class="o">*</span> <span class="n">sh</span> <span class="o">+</span> <span class="n">C</span><span class="p">)</span> <span class="o">%</span> <span class="mi">12</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">sh</span><span class="p">,</span> <span class="n">g</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">back</span><span class="p">(</span><span class="n">state</span><span class="p">,</span> <span class="n">p</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
+    <span class="n">a</span><span class="p">,</span> <span class="n">sh</span><span class="p">,</span> <span class="n">g</span> <span class="o">=</span> <span class="n">state</span>
+    <span class="n">gs</span><span class="p">,</span> <span class="n">ss</span><span class="p">,</span> <span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">,</span> <span class="n">C</span> <span class="o">=</span> <span class="n">p</span>
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
+        <span class="n">a</span> <span class="o">=</span> <span class="p">(</span><span class="n">a</span> <span class="o">-</span> <span class="n">A</span> <span class="o">*</span> <span class="n">g</span> <span class="o">-</span> <span class="n">B</span> <span class="o">*</span> <span class="n">sh</span> <span class="o">-</span> <span class="n">C</span><span class="p">)</span> <span class="o">%</span> <span class="mi">12</span>
+        <span class="n">sh</span> <span class="o">=</span> <span class="p">(</span><span class="n">sh</span> <span class="o">-</span> <span class="n">ss</span><span class="p">)</span> <span class="o">%</span> <span class="mi">3</span>
+        <span class="n">g</span> <span class="o">=</span> <span class="p">(</span><span class="n">g</span> <span class="o">-</span> <span class="n">gs</span><span class="p">)</span> <span class="o">%</span> <span class="mi">5</span>
+    <span class="k">return</span> <span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">sh</span><span class="p">,</span> <span class="n">g</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">consistent</span><span class="p">(</span><span class="n">night</span><span class="p">,</span> <span class="n">p</span><span class="p">):</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">night</span><span class="p">[</span><span class="s2">"samples"</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">s</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="n">st</span> <span class="o">=</span> <span class="n">step</span><span class="p">((</span><span class="n">s</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">1</span><span class="p">],</span> <span class="n">s</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">2</span><span class="p">],</span> <span class="n">s</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">3</span><span class="p">]),</span> <span class="n">p</span><span class="p">,</span> <span class="n">s</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">s</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>
+        <span class="k">if</span> <span class="n">st</span> <span class="o">!=</span> <span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">],</span> <span class="n">s</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">][</span><span class="mi">2</span><span class="p">],</span> <span class="n">s</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">][</span><span class="mi">3</span><span class="p">]):</span>
+            <span class="k">return</span> <span class="kc">False</span>
+    <span class="k">return</span> <span class="kc">True</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">nights</span> <span class="o">=</span> <span class="p">[</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">l</span><span class="p">)</span> <span class="k">for</span> <span class="n">l</span> <span class="ow">in</span> <span class="nb">open</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">EX</span><span class="p">,</span> <span class="s2">"nights.jsonl"</span><span class="p">),</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">if</span> <span class="n">l</span><span class="o">.</span><span class="n">strip</span><span class="p">()]</span>
+    <span class="n">nights</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">n</span><span class="p">:</span> <span class="n">n</span><span class="p">[</span><span class="s2">"night"</span><span class="p">])</span>
+    <span class="n">bad</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">nights</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">consistent</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">DOC</span><span class="p">)]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"nights: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">nights</span><span class="p">)</span><span class="si">}</span><span class="s2">  (documented profile </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">nights</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="nb">len</span><span class="p">(</span><span class="n">bad</span><span class="p">)</span><span class="si">}</span><span class="s2">, misbehaving </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">bad</span><span class="p">)</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"bad nights:"</span><span class="p">,</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">n</span><span class="p">[</span><span class="s2">"night"</span><span class="p">])</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">bad</span><span class="p">))</span>
+
+    <span class="n">alt</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="k">for</span> <span class="n">gs</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">ss</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">A</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">12</span><span class="p">):</span>
+                <span class="k">for</span> <span class="n">B</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">12</span><span class="p">):</span>
+                    <span class="k">for</span> <span class="n">C</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">12</span><span class="p">):</span>
+                        <span class="k">if</span> <span class="n">consistent</span><span class="p">(</span><span class="n">bad</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="p">(</span><span class="n">gs</span><span class="p">,</span> <span class="n">ss</span><span class="p">,</span> <span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">,</span> <span class="n">C</span><span class="p">)):</span>
+                            <span class="n">alt</span> <span class="o">=</span> <span class="p">(</span><span class="n">gs</span><span class="p">,</span> <span class="n">ss</span><span class="p">,</span> <span class="n">A</span><span class="p">,</span> <span class="n">B</span><span class="p">,</span> <span class="n">C</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">alt</span> <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span><span class="n">consistent</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="n">alt</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">bad</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"fitted profile: gs=</span><span class="si">{</span><span class="n">alt</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2"> ss=</span><span class="si">{</span><span class="n">alt</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2"> A=</span><span class="si">{</span><span class="n">alt</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="si">}</span><span class="s2"> B=</span><span class="si">{</span><span class="n">alt</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="si">}</span><span class="s2"> C=</span><span class="si">{</span><span class="n">alt</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="n">marked</span> <span class="o">=</span> <span class="mi">5</span>
+    <span class="n">chars</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">bad</span><span class="p">:</span>
+        <span class="n">t0</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">sh</span><span class="p">,</span> <span class="n">g</span> <span class="o">=</span> <span class="n">n</span><span class="p">[</span><span class="s2">"samples"</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">st</span> <span class="o">=</span> <span class="n">back</span><span class="p">((</span><span class="n">a</span><span class="p">,</span> <span class="n">sh</span><span class="p">,</span> <span class="n">g</span><span class="p">),</span> <span class="n">alt</span><span class="p">,</span> <span class="n">t0</span> <span class="o">-</span> <span class="n">marked</span><span class="p">)</span>
+        <span class="n">d</span> <span class="o">=</span> <span class="n">st</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">15</span> <span class="o">+</span> <span class="n">st</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="mi">5</span> <span class="o">+</span> <span class="n">st</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+        <span class="n">chars</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">TABLE</span><span class="p">[</span><span class="n">d</span><span class="p">])</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  night </span><span class="si">{</span><span class="n">n</span><span class="p">[</span><span class="s1">'night'</span><span class="p">]</span><span class="si">:</span><span class="s2">3d</span><span class="si">}</span><span class="s2">  state@</span><span class="si">{</span><span class="n">marked</span><span class="si">}</span><span class="s2"> = (</span><span class="si">{</span><span class="n">st</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">st</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">st</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="si">}</span><span class="s2">)  d = </span><span class="si">{</span><span class="n">d</span><span class="si">:</span><span class="s2">2d</span><span class="si">}</span><span class="s2">  -&gt;  </span><span class="si">{</span><span class="n">TABLE</span><span class="p">[</span><span class="n">d</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"message:"</span><span class="p">,</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">chars</span><span class="p">))</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span>
+</code></pre></div>
+<figure class="shot"><img alt="solve.py with each block labelled" decoding="async" height="1770" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/lighthouse-keeper/05-script.webp" srcset="/assets/lighthouse-keeper/05-script-720.webp 720w, /assets/lighthouse-keeper/05-script.webp 1600w" width="1600"/></figure>
+<p>Fitting 13,824 candidate profiles against 9 samples per night is not something CyberChef or dCode can do; that part is a script.</p>
+<h2 id="flag">Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code data-copy="0xV01D{b34c0n_9v2jm4}" title="Click to copy">0xV01D{b34c0n_9v2jm4}</code>
+<button class="copy-btn" data-copy="0xV01D{b34c0n_9v2jm4}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><button class="file-link forum-title" type="button" data-copy="[CRYPTOGRAPHY] Lighthouse Keeper - 0xZen" title="Copy the forum post title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> [CRYPTOGRAPHY] Lighthouse Keeper - 0xZen</button><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/solve/lighthouse-keeper/solve.py" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> solve.py</a><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/writeups/lighthouse-keeper/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" href="/writeups/vending-machine/"><span class="next-dir">Older solve</span><span class="next-title">Vending Machine</span><span class="next-meta">CRYPTOGRAPHY · 49 pts</span></a><a class="next-card is-next" href="/writeups/glass-elevator/"><span class="next-dir">Newer solve</span><span class="next-title">Glass Elevator</span><span class="next-meta">CRYPTOGRAPHY · 49 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><img class="mark" src="/assets/mark.png" alt="" width="32" height="32"> zham · 0xZen · solo entry</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://0xv01d-ctf-2026-writeups.pages.dev/">0xv01d-ctf-2026-writeups.pages.dev</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups">Portfolio</a>
+    </nav>
+    <p class="foot-note">0xV01D CTF 2026 write-ups by zham. Static site, built from markdown. Challenge names and points belong to 0xV01D and its authors.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

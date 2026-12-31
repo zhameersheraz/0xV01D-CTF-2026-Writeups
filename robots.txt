@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://0xv01d-ctf-2026-writeups.pages.dev/sitemap.xml

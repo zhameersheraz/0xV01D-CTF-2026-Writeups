@@ -1,0 +1,1803 @@
+{
+ "event": {
+  "name": "0xV01D CTF 2026",
+  "subtitle": "THE FINAL EXPLOIT 2026 — QUALIFIERS",
+  "player": "zham",
+  "handle": "zhameersheraz",
+  "team": "0xZen",
+  "division": "Solo",
+  "rank": 15,
+  "rank_team": 83,
+  "rank_division": 66,
+  "teams": "1,800+",
+  "teams_exact": 1808,
+  "solo_entries": 3536,
+  "points": 4116,
+  "solved": 85,
+  "scored": 84,
+  "total": 103,
+  "writeups": 81,
+  "dates": "December 29-31, 2026",
+  "start": "2026-12-29T22:00:00+08:00",
+  "end": "2026-12-31T22:00:00+08:00",
+  "repo": "zhameersheraz/0xV01D-CTF-2026-Writeups",
+  "site": "https://0xv01d-ctf-2026-writeups.pages.dev",
+  "portfolio": "https://zhameer.tampugao.workers.dev/writeups",
+  "certificate": "TFE26-7C3642D1C933"
+ },
+ "categories": [
+  {
+   "slug": "web",
+   "name": "WEB",
+   "rank": 1,
+   "blurb": "Five web challenges. Two solved: a leaked backup and a mailroom header bypass."
+  },
+  {
+   "slug": "pwn",
+   "name": "PWN",
+   "rank": 2,
+   "blurb": "Six pwn challenges. Two solved: a handle table and a kernel scheduler."
+  },
+  {
+   "slug": "reverse",
+   "name": "REVERSE ENGINEERING",
+   "rank": 3,
+   "blurb": "Twelve reverse engineering challenges. All twelve solved."
+  },
+  {
+   "slug": "crypto",
+   "name": "CRYPTOGRAPHY",
+   "rank": 4,
+   "blurb": "Fifteen crypto challenges. Fourteen solved, everything but The Broken Game."
+  },
+  {
+   "slug": "forensics",
+   "name": "FORENSICS",
+   "rank": 5,
+   "blurb": "Fourteen forensics challenges. All fourteen solved, including the eight-part Night Shift."
+  },
+  {
+   "slug": "cloud-osint",
+   "name": "CLOUD & OSINT",
+   "rank": 6,
+   "blurb": "Fourteen cloud and OSINT challenges. Four solved."
+  },
+  {
+   "slug": "malware",
+   "name": "Malware Analysis",
+   "rank": 7,
+   "blurb": "Fifteen malware analysis challenges. All fifteen solved, from HonkLocker to the Root series."
+  },
+  {
+   "slug": "mobile",
+   "name": "MOBILE",
+   "rank": 8,
+   "blurb": "Three mobile challenges. All three solved."
+  },
+  {
+   "slug": "misc",
+   "name": "MISC",
+   "rank": 9,
+   "blurb": "Thirteen misc challenges. All thirteen solved, including both rounds of the loom."
+  },
+  {
+   "slug": "ai-security",
+   "name": "AI Security",
+   "rank": 10,
+   "blurb": "Five AI security challenges. All five solved, three of them room challenges."
+  },
+  {
+   "slug": "rate",
+   "name": "rate",
+   "rank": 11,
+   "blurb": "The feedback challenge. One solve, zero points."
+  }
+ ],
+ "challenges": [
+  {
+   "slug": "session-hijack-of-all-trades",
+   "name": "Session Hijack of All Trades",
+   "category": "web",
+   "points": null,
+   "solves": null,
+   "solved": false,
+   "writeup": false
+  },
+  {
+   "slug": "th3-f0rg0tt3n-backup",
+   "name": "th3 f0rg0tt3n backup",
+   "category": "web",
+   "points": 49,
+   "solves": null,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "th3-f0rg0tt3n-backup",
+   "solved_at": "2026-12-31T20:47:09:00+08:00",
+   "hook": "A static Northstar portal, a `robots.txt` line, and a forgotten backup under `/files/`. The directory has no listing and returns 404, but the archive name `portal-backup.zip` is easy to fuzz. It holds `deployment-notes.txt` with the recovery token.",
+   "flag": "0xV01D{7a2902b20cff2087ba195104eaadb30caa9942d840d0b064}",
+   "flags": [
+    "0xV01D{7a2902b20cff2087ba195104eaadb30caa9942d840d0b064}"
+   ],
+   "author": "0rc1",
+   "difficulty": "Easy"
+  },
+  {
+   "slug": "joyride",
+   "name": "Joyride",
+   "category": "web",
+   "points": null,
+   "solves": null,
+   "solved": false,
+   "writeup": false
+  },
+  {
+   "slug": "mailroom",
+   "name": "Mailroom",
+   "category": "web",
+   "points": 49,
+   "solves": null,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "mailroom",
+   "solved_at": "2026-12-31T21:59:50:00+08:00",
+   "hook": "A small PHP mailroom tracker with an internal manifest route. The public tracker hides parcel contents, the manifest shows them, and the IP gate trusts a forwarded header. nginx rewrites `X-Forwarded-For`, but PHP folds `X_Forwarded_For` into the same server key, which gets past the gate.",
+   "flag": "0xV01D{cc824062cae1acd1244480486291ef505a0064f5868111e4}",
+   "flags": [
+    "0xV01D{cc824062cae1acd1244480486291ef505a0064f5868111e4}"
+   ],
+   "author": "Abo-Mhmd",
+   "difficulty": ""
+  },
+  {
+   "slug": "vesper",
+   "name": "Vesper",
+   "category": "web",
+   "points": null,
+   "solves": null,
+   "solved": false,
+   "writeup": false
+  },
+  {
+   "slug": "borrowed-handle",
+   "name": "BORROWED HANDLE",
+   "category": "pwn",
+   "points": 49,
+   "solves": null,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "borrowed-handle",
+   "solved_at": "2026-12-31T14:41:32:00+08:00",
+   "hook": "An 8-slot object table hands out handles with a 16-bit generation. Release advances the generation by the object's own length instead of a constant, and references are never removed. Payloads of 1023 bytes add 1024 per release, so 64 releases on slot 1 wrap the generation back to the stale handle's value. The recycled slot then leaks `puts` through the stale reference, `EDIT` overwrites the parcel callback, and `FLUSH` runs `system(\"cat <flag>\")`.",
+   "flag": "0xV01D{outer_paint_stores_oak_vine_tilts_terrace_b988c8b2}",
+   "flags": [
+    "0xV01D{outer_paint_stores_oak_vine_tilts_terrace_b988c8b2}"
+   ],
+   "author": "Anas",
+   "difficulty": "Very hard"
+  },
+  {
+   "slug": "acg",
+   "name": "ACG",
+   "category": "pwn",
+   "points": null,
+   "solves": null,
+   "solved": false,
+   "writeup": false
+  },
+  {
+   "slug": "nt",
+   "name": "NT",
+   "category": "pwn",
+   "points": null,
+   "solves": null,
+   "solved": false,
+   "writeup": false
+  },
+  {
+   "slug": "memory",
+   "name": "Memory",
+   "category": "pwn",
+   "points": null,
+   "solves": null,
+   "solved": false,
+   "writeup": false
+  },
+  {
+   "slug": "heap-cathedral",
+   "name": "Heap Cathedral",
+   "category": "pwn",
+   "points": null,
+   "solves": null,
+   "solved": false,
+   "writeup": false
+  },
+  {
+   "slug": "kernel-mirage",
+   "name": "Kernel Mirage",
+   "category": "pwn",
+   "points": 49,
+   "solves": null,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "kernel-mirage",
+   "solved_at": "2026-12-31T21:33:37:00+08:00",
+   "hook": "A scheduling puzzle wrapped in a 30-second TCP gate. The handout has `puzzle.json`, `submit.py` and the 12 rounds. Each round asks for an interleaving of four five-instruction queues that lands three registers on a target modulo 65521. The 12 schedules are independent once the carried state is noted, and a meet in the middle at tick 10 finds one per round in about a minute.",
+   "flag": "0xV01D{harsh_trade_packs_plain_monk_trails_shelter}",
+   "flags": [
+    "0xV01D{harsh_trade_packs_plain_monk_trails_shelter}"
+   ],
+   "author": "0xV01D",
+   "difficulty": ""
+  },
+  {
+   "slug": "the-maze",
+   "name": "The Maze",
+   "category": "reverse",
+   "points": 49,
+   "solves": 102,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "the-maze",
+   "solved_at": "2026-12-30T00:48:12:00+08:00",
+   "hook": "A tiny maze binary. WASD walks a 17×17 grid stored in `.data`, and the flag is the first 30 moves XORed with a 30-byte blob that sits right before the grid.",
+   "flag": "V01D{1_4m_n0t_4_r4t_1n_4_m4z3}",
+   "flags": [
+    "V01D{1_4m_n0t_4_r4t_1n_4_m4z3}"
+   ],
+   "author": "0xV01D",
+   "difficulty": "Medium"
+  },
+  {
+   "slug": "the-keypad",
+   "name": "The Keypad",
+   "category": "reverse",
+   "points": 49,
+   "solves": 4,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "the-keypad",
+   "solved_at": "2026-12-29T22:43:23:00+08:00",
+   "hook": "A tiny keypad binary that only ever says \"Wrong Password\". The whole check is one XOR with `0x42`.",
+   "flag": "0xV01D{X0r_1s_r3vers1ble}",
+   "flags": [
+    "0xV01D{X0r_1s_r3vers1ble}"
+   ],
+   "author": "0xV01D",
+   "difficulty": "Easy"
+  },
+  {
+   "slug": "voidbreaker",
+   "name": "VOIDBREAKER",
+   "category": "reverse",
+   "points": 49,
+   "solves": 155,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "voidbreaker",
+   "solved_at": "2026-12-30T16:26:39:00+08:00",
+   "hook": "A 29 KB Windows breakout clone whose VOID CORE has 2,147,483,647 hit points. The HP lives twice in `.bss` under two XOR masks with a tamper check, and a one-hit core makes the game XTEA-decrypt its own flag.",
+   "flag": "0xV01D{c0r3_br34ch_n0_c0d3_t00_d33p}",
+   "flags": [
+    "0xV01D{c0r3_br34ch_n0_c0d3_t00_d33p}"
+   ],
+   "author": "0xCicada",
+   "difficulty": "Hard"
+  },
+  {
+   "slug": "tale3-yal3arees",
+   "name": "Tale3 Yal3arees",
+   "category": "reverse",
+   "points": 49,
+   "solves": 100,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "tale3-yal3arees",
+   "solved_at": "2026-12-29T22:58:58:00+08:00",
+   "hook": "A taxi meter that replays your route. Feed it the right 26 moves and it prints the corrected receipt with the flag.",
+   "flag": "0xV01D{RFFLFLRRFFFFRRLFLFLFLRFFFF}",
+   "flags": [
+    "0xV01D{RFFLFLRRFFFFRRLFLFLFLRFFFF}"
+   ],
+   "author": "0xm0n5t3r",
+   "difficulty": ""
+  },
+  {
+   "slug": "scoop-shift-after-hours",
+   "name": "Scoop Shift — After Hours",
+   "category": "reverse",
+   "points": 49,
+   "solves": 141,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "scoop-shift-after-hours",
+   "solved_at": "2026-12-29T23:09:55:00+08:00",
+   "hook": "A small HTML game where the register shuffles twelve scoops. The shuffle is a fixed list of moves in the page, so the solve is just undoing it.",
+   "flag": "0xV01D{LAST_ORDER_243311342214}",
+   "flags": [
+    "0xV01D{LAST_ORDER_243311342214}"
+   ],
+   "author": "0xm0n5t3r",
+   "difficulty": ""
+  },
+  {
+   "slug": "ghost-floor",
+   "name": "Ghost Floor",
+   "category": "reverse",
+   "points": 49,
+   "solves": 78,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "ghost-floor",
+   "solved_at": "2026-12-30T19:20:50:00+08:00",
+   "hook": "A small browser puzzle: a 17×10 grid, three plates that open only while the ghosts hold them on a 13-tick loop, three shutters that are safe on two ticks in four, and an exit that opens on one phase. The page hashes whatever replay reaches the exit; the flag belongs only to the shortest replay, with ties broken A-Z.",
+   "flag": "0xV01D{151ab273897df1cb19f9e1382814f5c5}",
+   "flags": [
+    "0xV01D{151ab273897df1cb19f9e1382814f5c5}"
+   ],
+   "author": "0xCicada",
+   "difficulty": "Hard"
+  },
+  {
+   "slug": "the-morrow-annex",
+   "name": "The Morrow Annex",
+   "category": "reverse",
+   "points": 49,
+   "solves": 110,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "the-morrow-annex",
+   "solved_at": "2026-12-30T19:31:35:00+08:00",
+   "hook": "The second handout built on the same little arcade engine as Ghost Floor: `index.html`, `ui.js`, `ui.css` and `engine.js` are byte-identical, and only `case.js` changes: this time `type: \"night\"`. The annex's overnight walk must stamp three checkpoints and reach the exit within 95 minutes, with a badge, service doors and camera sweeps on the board. The shortest walk is 38 moves, exactly three replays tie at that length, and the A-Z tie-break picks one of them.",
+   "flag": "0xV01D{a33392f45b995a93e5966963bbdabf4b}",
+   "flags": [
+    "0xV01D{a33392f45b995a93e5966963bbdabf4b}"
+   ],
+   "author": "0xCicada",
+   "difficulty": "Hard"
+  },
+  {
+   "slug": "overclock-circuit",
+   "name": "Overclock Circuit",
+   "category": "reverse",
+   "points": 49,
+   "solves": 110,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "overclock-circuit",
+   "solved_at": "2026-12-30T19:46:30:00+08:00",
+   "hook": "The third handout on the same little arcade engine: `index.html`, `ui.js`, `ui.css` and `engine.js` are byte-identical to Ghost Floor and The Morrow Annex, and only `case.js` changes: this time `type: \"rally\"`. A 108-marker, three-lane circuit, sixteen timing stamps, a heat cap of 6 and a 112-tick window. The shortest qualifying replay is 51 ticks; 624 replays tie at 51, and the A-Z-first one is the flag.",
+   "flag": "0xV01D{703e78f1310408728cd98eb6d4a38ad9}",
+   "flags": [
+    "0xV01D{703e78f1310408728cd98eb6d4a38ad9}"
+   ],
+   "author": "0xCicada",
+   "difficulty": "Hard"
+  },
+  {
+   "slug": "zugzwang",
+   "name": "Zugzwang",
+   "category": "reverse",
+   "points": 49,
+   "solves": 3,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "zugzwang",
+   "solved_at": "2026-12-31T16:45:10:00+08:00",
+   "hook": "A 68 KB Windows console gate that will not start under a debugger. It prints a 92-character base64 \"transcript\", asks for three access keys, and judges each one with three small VM hashes. Two of the hashes lead into endless fake progress loops, the third prints a session key. The session key is sitting in `.rdata` in plain text, and the transcript is the same key wrapped in a 69-byte blob. The flag is that key.",
+   "flag": "0xV01D{zugzwang_statickey_pawn}",
+   "flags": [
+    "0xV01D{zugzwang_statickey_pawn}"
+   ],
+   "author": "Simple0x",
+   "difficulty": "Easy"
+  },
+  {
+   "slug": "idk-the-name-but-try",
+   "name": "IDK THE NAME BUT TRY",
+   "category": "reverse",
+   "points": 49,
+   "solves": 36,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "idk-the-name-but-try",
+   "solved_at": "2026-12-31T16:51:36:00+08:00",
+   "hook": "A 26 KB Windows console gate, stripped, with the same anti-debug wall as the author's other binaries and a chess theme. The strings are in plain text this time, including 24 decoy flags. The real flag is never stored as a string: `main` builds 32 bytes from a table in `.rdata`, appends `te}`, wraps the result into a 92-character base64 \"transcript\", and compares each access key byte for byte against the in-memory string.",
+   "flag": "0xV01D{chess_staticboard_checkmate}",
+   "flags": [
+    "0xV01D{chess_staticboard_checkmate}"
+   ],
+   "author": "Simple0x",
+   "difficulty": "Hard"
+  },
+  {
+   "slug": "the-blind-loom",
+   "name": "The Blind Loom",
+   "category": "reverse",
+   "points": 49,
+   "solves": 113,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "the-blind-loom",
+   "solved_at": "2026-12-31T19:49:20:00+08:00",
+   "hook": "A 22 KB two-build reverse engineering challenge. The input is 48 distinct characters from a 48-letter alphabet, woven into two rings by a seven-way recursive helper. The keeper recorded only who stood next to whom: a 192-byte target of two 48-cycle adjacency lists. The flag is the thread order that reproduces both rings.",
+   "flag": "0xV01D{eiysYngdaRhtHWTBVzCjLkqQDMuNoFvEbPcJwUfKSXmGxprA}",
+   "flags": [
+    "0xV01D{eiysYngdaRhtHWTBVzCjLkqQDMuNoFvEbPcJwUfKSXmGxprA}"
+   ],
+   "author": "0xV01D",
+   "difficulty": "Hard"
+  },
+  {
+   "slug": "the-last-choir",
+   "name": "The Last Choir",
+   "category": "reverse",
+   "points": 49,
+   "solves": 121,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "the-last-choir",
+   "solved_at": "2026-12-31T21:10:51:00+08:00",
+   "hook": "A 174 KB ELF (and a 177 KB PE) that turns 79 characters from an 8-letter alphabet into 79 seats, removes them one by one with a closing-up array, and judges the order with a 79-block table lookup. Each removal becomes a node of a full binary tree of 79 nodes; every node contributes one lookup in postorder, and the last voice must be 19. A target-directed tree search recovers the seating order in about a minute.",
+   "flag": "0xV01D{QWJ33nW3WJtpWt3JWWt7QJQWJ3J3nnn37QJ3p3pnJQpJ777WnppJQ3W7nWJ7ppQpQnQnWJ37JpQ7tpt}",
+   "flags": [
+    "0xV01D{QWJ33nW3WJtpWt3JWWt7QJQWJ3J3nnn37QJ3p3pnJQpJ777WnppJQ3W7nWJ7ppQpQnQnWJ37JpQ7tpt}"
+   ],
+   "author": "0xV01D",
+   "difficulty": ""
+  },
+  {
+   "slug": "layer-cake",
+   "name": "Layer Cake",
+   "category": "crypto",
+   "points": 49,
+   "solves": 199,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "layer-cake",
+   "solved_at": "2026-12-29T23:19:29:00+08:00",
+   "hook": "A closing note wrapped in five kitchen moves. The manifest weighs the cake after every layer, so the order and the two unknown counts can just be tried.",
+   "flag": "0xV01D{w31gh_th3_cr0wn}",
+   "flags": [
+    "0xV01D{w31gh_th3_cr0wn}"
+   ],
+   "author": "3xMB",
+   "difficulty": "Easy"
+  },
+  {
+   "slug": "clock-arithmetic",
+   "name": "Clock Arithmetic",
+   "category": "crypto",
+   "points": 49,
+   "solves": 189,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "clock-arithmetic",
+   "solved_at": "2026-12-29T23:29:45:00+08:00",
+   "hook": "A Caesar machine whose shift grows by 9, 2, 5 on repeat. Three practice lines on the plaque give the whole shift sequence away.",
+   "flag": "0xV01D{t1cks_h4ve_a_r3fr4in}",
+   "flags": [
+    "0xV01D{t1cks_h4ve_a_r3fr4in}"
+   ],
+   "author": "3xMB",
+   "difficulty": "Medium"
+  },
+  {
+   "slug": "vending-machine",
+   "name": "Vending Machine",
+   "category": "crypto",
+   "points": 49,
+   "solves": 190,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "vending-machine",
+   "solved_at": "2026-12-29T23:34:40:00+08:00",
+   "hook": "A 12-position drum, four buttons, and one intact receipt: 66 printed symbols and the final drum position. Rebuilding the button sequence is a walk through a 12-state machine.",
+   "flag": "0xV01D{drum_t4pe_7s5k}",
+   "flags": [
+    "0xV01D{drum_t4pe_7s5k}"
+   ],
+   "author": "3xMB",
+   "difficulty": "Medium"
+  },
+  {
+   "slug": "lighthouse-keeper",
+   "name": "Lighthouse Keeper",
+   "category": "crypto",
+   "points": 49,
+   "solves": 177,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "lighthouse-keeper",
+   "solved_at": "2026-12-29T23:44:40:00+08:00",
+   "hook": "Two hundred nightly logs from a 12-position lamp. 179 follow the manual; 21 follow a second profile with the same shape. Find them, rewind to tick 5, and read the states as digits.",
+   "flag": "0xV01D{b34c0n_9v2jm4}",
+   "flags": [
+    "0xV01D{b34c0n_9v2jm4}"
+   ],
+   "author": "3xMB",
+   "difficulty": "Hard"
+  },
+  {
+   "slug": "glass-elevator",
+   "name": "Glass Elevator",
+   "category": "crypto",
+   "points": 49,
+   "solves": 154,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "glass-elevator",
+   "solved_at": "2026-12-30T00:14:10:00+08:00",
+   "hook": "A 9×9 tower with wrap-around corridors. The ride log is written in someone else's arrows, the plan is written in a clerk's room names, and the only thing the two archives agree on is how many times each loop winds around the tower.",
+   "flag": "0xV01D{z6ks8mpq2jkx5sma}",
+   "flags": [
+    "0xV01D{z6ks8mpq2jkx5sma}"
+   ],
+   "author": "3xMB",
+   "difficulty": "Hard"
+  },
+  {
+   "slug": "short-changed",
+   "name": "Short Changed",
+   "category": "crypto",
+   "points": 49,
+   "solves": null,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "short-changed",
+   "solved_at": "2026-12-31T02:36:00:00+08:00",
+   "hook": "A P-256 ECDSA mint that signs any authorization except the crown-jewel one. The nonces come from `secrets.randbits(240)`, so the top 16 bits of every `k` are zero. 140 signatures on one connection turn that into a Hidden Number Problem; LLL recovers the private key in 9 seconds, and the forged signature opens the vault.",
+   "flag": "0xV01D{yluocls37nuaw377ux1yrbt0lf}",
+   "flags": [
+    "0xV01D{yluocls37nuaw377ux1yrbt0lf}"
+   ],
+   "author": "0xCicada",
+   "difficulty": "Hard"
+  },
+  {
+   "slug": "nonce-upon-a-time",
+   "name": "Nonce Upon a Time",
+   "category": "crypto",
+   "points": 49,
+   "solves": null,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "nonce-upon-a-time",
+   "solved_at": "2026-12-31T03:02:41:00+08:00",
+   "hook": "AES-GCM with one fixed nonce for every seal. Two 16-byte decrees recover the GHASH subkey `H` with a square root, a known longer decree gives the keystream, and the forbidden decree gets a tag the Sealer accepts.",
+   "flag": "0xV01D{n0nce_upon_a_t1m3_th3_s34l_w4s_f0rg3d_zpk6qjorjkchkoj53c8pztqmi2}",
+   "flags": [
+    "0xV01D{n0nce_upon_a_t1m3_th3_s34l_w4s_f0rg3d_zpk6qjorjkchkoj53c8pztqmi2}"
+   ],
+   "author": "0xCicada",
+   "difficulty": ""
+  },
+  {
+   "slug": "escrow-at-low-tide",
+   "name": "Escrow at Low Tide",
+   "category": "crypto",
+   "points": 49,
+   "solves": 133,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "escrow-at-low-tide",
+   "solved_at": "2026-12-30T19:58:08:00+08:00",
+   "hook": "Nine custodian shares, five still current. Rebuild the AES-256 key from them, open 128 GCM envelopes, keep the one record that is a crate manifest, hash its sorted crate IDs.",
+   "flag": "0xV01D{fa1191130c44cb1d01b27298b2b0555d}",
+   "flags": [
+    "0xV01D{fa1191130c44cb1d01b27298b2b0555d}"
+   ],
+   "author": "0xCicada",
+   "difficulty": "Hard"
+  },
+  {
+   "slug": "the-unreliable-archive",
+   "name": "The Unreliable Archive",
+   "category": "crypto",
+   "points": 49,
+   "solves": 134,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "the-unreliable-archive",
+   "solved_at": "2026-12-30T20:06:27:00+08:00",
+   "hook": "768 Merkle proofs for a 256-leaf tree, three copies per leaf. Recompute every root against the one trusted value in `root.txt`; only the copies that hit it are real.",
+   "flag": "0xV01D{22d3cd9ca1d662ee21693c932558c1ab}",
+   "flags": [
+    "0xV01D{22d3cd9ca1d662ee21693c932558c1ab}"
+   ],
+   "author": "0xCicada",
+   "difficulty": "Hard"
+  },
+  {
+   "slug": "the-last-postmark",
+   "name": "The Last Postmark",
+   "category": "crypto",
+   "points": 49,
+   "solves": 135,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "the-last-postmark",
+   "solved_at": "2026-12-30T20:20:39:00+08:00",
+   "hook": "390 satellite-modem packets across ten rotated AES-256-GCM keys. Authenticate with the packet's epoch key, keep only `receipt` messages, dedupe the retransmitted fragments, and hash the reassembled bytes.",
+   "flag": "0xV01D{368de096fa3a7f65bc73a980e220fa48}",
+   "flags": [
+    "0xV01D{368de096fa3a7f65bc73a980e220fa48}"
+   ],
+   "author": "0xCicada",
+   "difficulty": "Hard"
+  },
+  {
+   "slug": "quorum-at-midnight",
+   "name": "Quorum at Midnight",
+   "category": "crypto",
+   "points": 49,
+   "solves": 135,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "quorum-at-midnight",
+   "solved_at": "2026-12-30T20:32:20:00+08:00",
+   "hook": "320 RSA-PSS-signed ballots across four desks and 20 rounds. Verify each signature under the pinned `desk:epoch` key, drop the votes whose epoch is stale for their round, then count distinct desks per option.",
+   "flag": "0xV01D{09377b3d6e71ac7a337932b19e2cd339}",
+   "flags": [
+    "0xV01D{09377b3d6e71ac7a337932b19e2cd339}"
+   ],
+   "author": "0xCicada",
+   "difficulty": "Hard"
+  },
+  {
+   "slug": "the-glass-relay",
+   "name": "The Glass Relay",
+   "category": "crypto",
+   "points": 49,
+   "solves": 136,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "the-glass-relay",
+   "solved_at": "2026-12-30T20:40:32:00+08:00",
+   "hook": "459 dispatch records signed with Ed25519. Verify each signature over canonical JSON of `message` only, then walk the chain from `ORIGIN`: at step `i` the next dispatch needs the previous ID, step `i`, and the lane from the 51-character commissioning schedule.",
+   "flag": "0xV01D{3c3f7e9d0e4997aae888e2384ef8f451}",
+   "flags": [
+    "0xV01D{3c3f7e9d0e4997aae888e2384ef8f451}"
+   ],
+   "author": "0xCicada",
+   "difficulty": "Hard"
+  },
+  {
+   "slug": "passenger-625",
+   "name": "Passenger 625",
+   "category": "crypto",
+   "points": 49,
+   "solves": 111,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "passenger-625",
+   "solved_at": "2026-12-30T20:49:04:00+08:00",
+   "hook": "Five sealed stages in one handout. Each stage's answer is raw bytes fed to `vault.py`; a correct answer opens the next `FIELD.md` and its evidence. A 6×8 jigsaw, a torn MT19937 save repaired by XOR receipts, a simulated station engine, a stamped route search, and a Merkle reveal proof.",
+   "flag": "0xV01D{the_clock_kept_my_seat_900d4d7f2ae81c0eb90c2a37}",
+   "flags": [
+    "0xV01D{the_clock_kept_my_seat_900d4d7f2ae81c0eb90c2a37}"
+   ],
+   "author": "3xMB",
+   "difficulty": "Hard"
+  },
+  {
+   "slug": "the-salt-cathedral",
+   "name": "The Salt Cathedral",
+   "category": "crypto",
+   "points": 49,
+   "solves": 116,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "the-salt-cathedral",
+   "solved_at": "2026-12-30T21:17:39:00+08:00",
+   "hook": "Five sealed stages in one handout, same `vault.py` harness as Passenger 625. Pose eight surveyor frames from overlapping marks, run a quorum over signed slips, interpolate three watermarks per lane over GF(65537), read a 3-uniform morphism of depth 137 through 4×4 matrices, and sum 16! assignments by inversion count mod 4.",
+   "flag": "0xV01D{the_bells_below_the_tide_3ff04ea03de2a0ec5690cb55}",
+   "flags": [
+    "0xV01D{the_bells_below_the_tide_3ff04ea03de2a0ec5690cb55}"
+   ],
+   "author": "3xMB",
+   "difficulty": "Hard"
+  },
+  {
+   "slug": "the-broken-game",
+   "name": "The Broken Game",
+   "category": "crypto",
+   "points": null,
+   "solves": null,
+   "solved": false,
+   "writeup": false
+  },
+  {
+   "slug": "matryoshka",
+   "name": "Matryoshka",
+   "category": "forensics",
+   "points": 49,
+   "solves": 225,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "matryoshka",
+   "solved_at": "2026-12-30T00:31:07:00+08:00",
+   "hook": "A 640×400 banner that is more than a banner. The pixels carry a note, the end of the file carries an archive, and the archive carries the flag.",
+   "flag": "V01D{p33l_th3_l4y3rs_0n3_by_0n3}",
+   "flags": [
+    "V01D{p33l_th3_l4y3rs_0n3_by_0n3}"
+   ],
+   "author": "0xV01D",
+   "difficulty": "Medium"
+  },
+  {
+   "slug": "sector-33-is-missing",
+   "name": "Sector 33 Is Missing",
+   "category": "forensics",
+   "points": 49,
+   "solves": 151,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "sector-33-is-missing",
+   "solved_at": "2026-12-30T21:29:38:00+08:00",
+   "hook": "A 1.44 MiB FAT12 floppy after a format: the FAT is cleared, the first data sector is zeroed, and the only surviving map of the deleted export is a 16-byte recovery footer inside each fragment. Follow the `next` pointers from the root entry's start cluster, check CRC32 at every hop, and the 11,611-byte JSON comes back together: 24 real fragments among 224 footer-bearing sectors.",
+   "flag": "0xV01D{16c8344d1ed6b826b7a5b39ce71c6d6a}",
+   "flags": [
+    "0xV01D{16c8344d1ed6b826b7a5b39ce71c6d6a}"
+   ],
+   "author": "0xCicada",
+   "difficulty": "Hard"
+  },
+  {
+   "slug": "after-the-last-commit",
+   "name": "After the Last Commit",
+   "category": "forensics",
+   "points": 49,
+   "solves": 153,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "after-the-last-commit",
+   "solved_at": "2026-12-30T21:42:57:00+08:00",
+   "hook": "A SQLite database seized mid-flight, plus its detached WAL. Replaying the 33 WAL frames gives 17 committed states; the first one that contains the event `PURGE` is the cleanup, and the state immediately before it still has the 17 `authorized` dispatch rows the live view no longer shows.",
+   "flag": "0xV01D{0829d0d84110ecbe51558bce4fea56c2}",
+   "flags": [
+    "0xV01D{0829d0d84110ecbe51558bce4fea56c2}"
+   ],
+   "author": "0xCicada",
+   "difficulty": "Hard"
+  },
+  {
+   "slug": "vault-gate",
+   "name": "Vault Gate",
+   "category": "forensics",
+   "points": 49,
+   "solves": null,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "vault-gate",
+   "solved_at": "2026-12-31T13:29:21:00+08:00",
+   "hook": "A 6.1 MB 32-bit checker asks for a PIN, and the whole program runs on signals: one fixed straight-line block per pass, imports fired through SIGSEGV traps. Emulating it locally and using the pass count as an oracle gives the eight-character PIN `93588491`; the remote gate returns the flag.",
+   "flag": "0xV01D{white_dome_tints_firm_pivot_turns_shallows}",
+   "flags": [
+    "0xV01D{white_dome_tints_firm_pivot_turns_shallows}"
+   ],
+   "author": "GHOST",
+   "difficulty": "Medium"
+  },
+  {
+   "slug": "canary-in-the-archive",
+   "name": "Canary in the Archive -- No HINTS!!!",
+   "category": "forensics",
+   "points": 49,
+   "solves": 145,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "canary-in-the-archive",
+   "solved_at": "2026-12-31T14:20:20:00+08:00",
+   "hook": "A 32 MiB raw USB image with a single FAT16 partition. The root has CASE.TXT and a WEB folder staged as a fake 404 page. The page's reveal token and a comment pointing at an external URL are bait: CASE.TXT says the page token is not the evidence answer and points to a deleted preview frame in WEB/CACHE. The deleted file's directory entry survives, its FAT chain does not, so the frame is read from 49 contiguous clusters. Its blue-channel LSBs, 8 bits per byte, MSB first, in BMP raster order, stop at NUL and decode to the flag.",
+   "flag": "0XV01D{C4RV3_TH3_FR4M3}",
+   "flags": [
+    "0XV01D{C4RV3_TH3_FR4M3}"
+   ],
+   "author": "0xCicada",
+   "difficulty": ""
+  },
+  {
+   "slug": "carbon-copy",
+   "name": "Carbon Copy",
+   "category": "forensics",
+   "points": 49,
+   "solves": 64,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "carbon-copy",
+   "solved_at": "2026-12-31T17:43:32:00+08:00",
+   "hook": "A 9 MiB raw sector image of a FAT16 volume called PRESS-09. The station's SQLite database still has its schema but an empty `receipts` table; the rows survive in the deleted journal and in a pool of thermal-recorder sectors. Each receipt describes one 96-column stripe of a printed line. Reassembling the 38 production stripes and turning the strobe/bus samples into dots gives a 960 x 32 bitmap that reads the flag.",
+   "flag": "0xV01D{P4P3R_TR41L_93K7_W6F2_C8X5}",
+   "flags": [
+    "0xV01D{P4P3R_TR41L_93K7_W6F2_C8X5}"
+   ],
+   "author": "0xV01D",
+   "difficulty": "Medium"
+  },
+  {
+   "slug": "night-shift-who-was-on-air",
+   "name": "Night Shift — Who Was on Air?",
+   "category": "forensics",
+   "points": 49,
+   "solves": 21,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "night-shift-who-was-on-air",
+   "solved_at": "2026-12-31T21:30:13:00+08:00",
+   "hook": "Part 1 of 8 of the Night Shift chain. A GPIO ring, the GPS sync table and the tie log decide which console was on air after 21:00 UTC and when its lamp first rose for good. The edge at node 9, tick 19748 (21:00:10.000 UTC) is the starting point for the other seven parts: it picks the database revision, the rack load, the cart and the replay switch.",
+   "flag": "0xV01D{9|19748|21:00:10.000}",
+   "flags": [
+    "0xV01D{9|19748|21:00:10.000}"
+   ],
+   "author": "0xV01D",
+   "difficulty": "Hard"
+  },
+  {
+   "slug": "night-shift-the-missing-ticket",
+   "name": "Night Shift — The Missing Ticket",
+   "category": "forensics",
+   "points": 49,
+   "solves": 24,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "night-shift-the-missing-ticket",
+   "solved_at": "2026-12-31T21:30:40:00+08:00",
+   "hook": "Part 5 of 8 of the Night Shift chain. With the four zeroed rows repaired, the cart's twelve seconds give the raw interleaved PCM whose SHA-256 prefix is the first half of the answer. The second half is hidden on the return line: a 512 bit/s FSK stream carries eight printer frames, one of which is corrupt and one of which cancels an earlier print, leaving seq 2, roll 7, job 3824 as the last valid print never canceled.",
+   "flag": "0xV01D{91DE1CB6766D5C5C|2|7|3824}",
+   "flags": [
+    "0xV01D{91DE1CB6766D5C5C|2|7|3824}"
+   ],
+   "author": "0xV01D",
+   "difficulty": "Expert"
+  },
+  {
+   "slug": "night-shift-the-silent-switch",
+   "name": "Night Shift — The Silent Switch",
+   "category": "forensics",
+   "points": 49,
+   "solves": 28,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "night-shift-the-silent-switch",
+   "solved_at": "2026-12-31T21:30:52:00+08:00",
+   "hook": "Part 6 of 8 of the Night Shift chain. The surviving print command (roll 7, job 3824) renders to a receipt in the printer's strip cache: aired name `J-17`, key 68125, scene `S2638`, replay out 17. Walking the replay router log through scene `S2638` shows tx 721 committing at sample 98304 (6.000 s), which makes input 4 (`J-04`) audible on output 17.",
+   "flag": "0xV01D{J-17|68125|S2638|721|98304|J-04}",
+   "flags": [
+    "0xV01D{J-17|68125|S2638|721|98304|J-04}"
+   ],
+   "author": "0xV01D",
+   "difficulty": "Hard"
+  },
+  {
+   "slug": "night-shift-before-the-screen-changed",
+   "name": "Night Shift — Before the Screen Changed",
+   "category": "forensics",
+   "points": 49,
+   "solves": 107,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "night-shift-before-the-screen-changed",
+   "solved_at": "2026-12-31T21:35:02:00+08:00",
+   "hook": "Part 2 of 8 of the Night Shift chain. At the first qualifying lamp edge (node 9, tick 19748, 21:00:10.000 UTC) the question is which committed revision of the cue database was installed. The database ends at rev 847, so it has to be replayed from its WAL commit by commit; the last commit at or before the edge is rev 842: program 21, slot 154, cart `A95D27` gen 12.",
+   "flag": "0xV01D{842|21|154|A95D27|12}",
+   "flags": [
+    "0xV01D{842|21|154|A95D27|12}"
+   ],
+   "author": "0xV01D",
+   "difficulty": "Hard"
+  },
+  {
+   "slug": "night-shift-did-the-rack-accept-it",
+   "name": "Night Shift — Did the Rack Accept It?",
+   "category": "forensics",
+   "points": 49,
+   "solves": 107,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "night-shift-did-the-rack-accept-it",
+   "solved_at": "2026-12-31T21:35:32:00+08:00",
+   "hook": "Part 3 of 8 of the Night Shift chain. For cart `A95D27` gen 12, the rack's approvals are scattered through a 2,623-packet UDP capture. Reassembling the `Q2` fragments and checking each load's CRC32 against its `QK` reply leaves one trap: tx 1185 was requested before the edge but acknowledged 7 ticks after it, so the last load accepted before tick 19748 is tx 1181 on port 43333.",
+   "flag": "0xV01D{43333|1181|18955|DBFA0784|81271+3|22171+4|53042+2|12806+3}",
+   "flags": [
+    "0xV01D{43333|1181|18955|DBFA0784|81271+3|22171+4|53042+2|12806+3}"
+   ],
+   "author": "0xV01D",
+   "difficulty": "Expert"
+  },
+  {
+   "slug": "night-shift-after-the-controller-swap",
+   "name": "Night Shift — After the Controller Swap",
+   "category": "forensics",
+   "points": 49,
+   "solves": 104,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "night-shift-after-the-controller-swap",
+   "solved_at": "2026-12-31T21:35:41:00+08:00",
+   "hook": "Part 4 of 8 of the Night Shift chain. The 8 GiB four-bank image is a RAID-like stripe set with a moving parity block and swapped bank order per zone. `linecheck.csv` and the saved pointers in `bench.log` pin both zone maps, and `ddrescue.csv` marks 118 zeroed rows, four of which fall in the cart's twelve seconds: 81272, 22174, 53042 and 12807.",
+   "flag": "0xV01D{1,3,0,2|+1|2,1,0,3|-1|81272,22174,53042,12807}",
+   "flags": [
+    "0xV01D{1,3,0,2|+1|2,1,0,3|-1|81272,22174,53042,12807}"
+   ],
+   "author": "0xV01D",
+   "difficulty": "Expert"
+  },
+  {
+   "slug": "night-shift-listen-to-the-ending",
+   "name": "Night Shift — Listen to the Ending",
+   "category": "forensics",
+   "points": 49,
+   "solves": 98,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "night-shift-listen-to-the-ending",
+   "solved_at": "2026-12-31T21:35:53:00+08:00",
+   "hook": "Part 7 of 8 of the Night Shift chain. The caller's playing runs from second 2 to before second 10, and the replay switch at sample 98304 cuts it into two 4-second halves. Matching each half against the 96 PBX recordings with a rate-compensated search shows the first half is `E83C59` (J-17) at rate 1001, and the second is `68066E` (J-04) at rate 999 with inverted polarity.",
+   "flag": "0xV01D{E83C59|29137|1001|+|68066E|67481|999|-}",
+   "flags": [
+    "0xV01D{E83C59|29137|1001|+|68066E|67481|999|-}"
+   ],
+   "author": "0xV01D",
+   "difficulty": "Expert"
+  },
+  {
+   "slug": "night-shift-before-the-noon-bulletin",
+   "name": "Night Shift — Before the Noon Bulletin",
+   "category": "forensics",
+   "points": 49,
+   "solves": 90,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "night-shift-before-the-noon-bulletin",
+   "solved_at": "2026-12-31T21:36:03:00+08:00",
+   "hook": "Part 8 of 8 of the Night Shift chain. Each of the 96 PBX recordings is a caller playing for 10 s and then pressing five DTMF digits; only receipts with role `AIR` whose KEY matches the digits entered count. Ranking the valid callers by the start of their fifth press gives winner `E83C59` (J-17) at 3019984 us, runner-up `B55428` (J-20) 2681 us behind, and the performer heard at the end, `68066E` (J-04), entered `68152`.",
+   "flag": "0xV01D{E83C59|B55428|3019984|2681|68152}",
+   "flags": [
+    "0xV01D{E83C59|B55428|3019984|2681|68152}"
+   ],
+   "author": "0xV01D",
+   "difficulty": "Hard"
+  },
+  {
+   "slug": "the-unfinished-celebration",
+   "name": "The Unfinished Celebration",
+   "category": "cloud-osint",
+   "points": 49,
+   "solves": 214,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "the-unfinished-celebration",
+   "solved_at": "2026-12-30T17:25:36:00+08:00",
+   "hook": "A birthday-party still, a Jordanian rock band, a January 2013 album review, and a lyric video made entirely of animated symbols. The six values chain cleanly once the still is tied to the right music video.",
+   "flag": "0xV01D{jadal_el_makina_ali_saadi_david_scott_rund_al_dwaik_29062014}",
+   "flags": [
+    "0xV01D{jadal_el_makina_ali_saadi_david_scott_rund_al_dwaik_29062014}"
+   ],
+   "author": "LUJAIN & 0xm0n5t3r",
+   "difficulty": ""
+  },
+  {
+   "slug": "missing-trees",
+   "name": "Missing Trees",
+   "category": "cloud-osint",
+   "points": null,
+   "solves": null,
+   "solved": false,
+   "writeup": false
+  },
+  {
+   "slug": "behind-the-carb",
+   "name": "Behind the Carb",
+   "category": "cloud-osint",
+   "points": null,
+   "solves": null,
+   "solved": false,
+   "writeup": false
+  },
+  {
+   "slug": "whos-the-queen",
+   "name": "Who's the Queen",
+   "category": "cloud-osint",
+   "points": 49,
+   "solves": 126,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "whos-the-queen",
+   "solved_at": "2026-12-30T15:20:37:00+08:00",
+   "hook": "A live photo of a singer and a riddle about a name a crowd was chanting. The singer is Violent Vira; two days after her debut album came out, a Philadelphia crowd chanted \"Larry\", the internet name of a cat whose real name is Dexter.",
+   "flag": "0xV01D{the_theatre_of_living_arts_dexter_15042020_bell_works_1300_rico_revenuecat_shipaton_2026}",
+   "flags": [
+    "0xV01D{the_theatre_of_living_arts_dexter_15042020_bell_works_1300_rico_revenuecat_shipaton_2026}"
+   ],
+   "author": "0x0n5t3r",
+   "difficulty": "Medium"
+  },
+  {
+   "slug": "are-you-calling-grandpa-a-liar",
+   "name": "Are You Calling Grandpa a Liar?",
+   "category": "cloud-osint",
+   "points": 49,
+   "solves": 178,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "are-you-calling-grandpa-a-liar",
+   "solved_at": "2026-12-30T02:47:49:00+08:00",
+   "hook": "A 1145×340 scrap of a banknote: the tail of `HUNDERT`, the tail of `MARK`, and a bearded face. It is the top-right corner of the GDR's 100 Mark note (1975). The back of that note shows the Palast der Republik, which opened on 23 April 1976, and the note itself only entered circulation on 2 October 1978. That is 892 days later, so Grandpa's story cannot be true.",
+   "flag": "0xV01D{ddr_19781002_palastderrepublik_graffunder_schlossplatz_52.5175,13.4025_892}",
+   "flags": [
+    "0xV01D{ddr_19781002_palastderrepublik_graffunder_schlossplatz_52.5175,13.4025_892}"
+   ],
+   "author": "0xm0n5t3r",
+   "difficulty": "Medium"
+  },
+  {
+   "slug": "the-hunter",
+   "name": "The Hunter",
+   "category": "cloud-osint",
+   "points": 49,
+   "solves": 143,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "the-hunter",
+   "solved_at": "2026-12-30T03:47:31:00+08:00",
+   "hook": "A profile picture, a reel and its audio. The tapping on the reel is tap code, the three words it spells are a what3words address, and the avatar caption is the first half of a Bloodborne line.",
+   "flag": "0xV01D{f34r_th3_0ld_bl00d_duke.chest.asks}",
+   "flags": [
+    "0xV01D{f34r_th3_0ld_bl00d_duke.chest.asks}"
+   ],
+   "author": "na1f",
+   "difficulty": ""
+  },
+  {
+   "slug": "the-ghost-in-the-drive",
+   "name": "The Ghost in the Drive",
+   "category": "cloud-osint",
+   "points": null,
+   "solves": null,
+   "solved": false,
+   "writeup": false
+  },
+  {
+   "slug": "just-a-human",
+   "name": "Just a Human",
+   "category": "cloud-osint",
+   "points": null,
+   "solves": null,
+   "solved": false,
+   "writeup": false
+  },
+  {
+   "slug": "where-s-my-order",
+   "name": "Where's My Order?",
+   "category": "cloud-osint",
+   "points": null,
+   "solves": null,
+   "solved": false,
+   "writeup": false
+  },
+  {
+   "slug": "without-a-soul",
+   "name": "without a soul",
+   "category": "cloud-osint",
+   "points": null,
+   "solves": null,
+   "solved": false,
+   "writeup": false
+  },
+  {
+   "slug": "eternal-stud",
+   "name": "Eternal Stud",
+   "category": "cloud-osint",
+   "points": null,
+   "solves": null,
+   "solved": false,
+   "writeup": false
+  },
+  {
+   "slug": "brain-rotted-street",
+   "name": "Brain rotted street",
+   "category": "cloud-osint",
+   "points": null,
+   "solves": null,
+   "solved": false,
+   "writeup": false
+  },
+  {
+   "slug": "operation-s-root",
+   "name": "OPERATION S-ROOT",
+   "category": "cloud-osint",
+   "points": null,
+   "solves": null,
+   "solved": false,
+   "writeup": false
+  },
+  {
+   "slug": "qvfah-part-i",
+   "name": "Qvfah — Part I",
+   "category": "cloud-osint",
+   "points": null,
+   "solves": null,
+   "solved": false,
+   "writeup": false
+  },
+  {
+   "slug": "honklocker",
+   "name": "HonkLocker",
+   "category": "malware",
+   "points": 49,
+   "solves": 97,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "honklocker",
+   "solved_at": "2026-12-30T01:46:11:00+08:00",
+   "hook": "A ransomware sample, a packet capture and four encrypted files. The C2 handshake hides the file key behind a little bytecode VM, and the last password is on camera 3.",
+   "flag": "0xV01D{h0nk_h0nk_y0ur_s0urd0ugh_b3l0ngs_t0_th3_g33s3}",
+   "flags": [
+    "0xV01D{h0nk_h0nk_y0ur_s0urd0ugh_b3l0ngs_t0_th3_g33s3}"
+   ],
+   "author": "0xV01D",
+   "difficulty": "Hard"
+  },
+  {
+   "slug": "quiet-lateral",
+   "name": "Quiet Lateral",
+   "category": "malware",
+   "points": 49,
+   "solves": 64,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "quiet-lateral",
+   "solved_at": "2026-12-30T12:28:35:00+08:00",
+   "hook": "A four-part malware-analysis chain sealed in one 8.4 MB evidence container: a carved dropper, a 30-packet capture and an 8 MB memory image. Each artifact gives one configuration value (C2 host and port, drop directory, mutex, campaign ID), and each correct flag unlocks the next question.",
+   "flag": "0xV01D{0xV01D.ddns.net:5552}",
+   "flags": [
+    "0xV01D{0xV01D.ddns.net:5552}",
+    "0xV01D{C:\\ProgramData\\V01D\\update}",
+    "0xV01D{Global\\V01D-7F3A2C}",
+    "0xV01D{V01D-CAMP-2026-0x9F}"
+   ],
+   "author": "0xCicada",
+   "difficulty": ""
+  },
+  {
+   "slug": "quiet-lateral",
+   "name": "Quiet Lateral 2",
+   "category": "malware",
+   "points": 49,
+   "solves": null,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "quiet-lateral",
+   "solved_at": "2026-12-30T12:33:05:00+08:00",
+   "hook": "A four-part malware-analysis chain sealed in one 8.4 MB evidence container: a carved dropper, a 30-packet capture and an 8 MB memory image. Each artifact gives one configuration value (C2 host and port, drop directory, mutex, campaign ID), and each correct flag unlocks the next question.",
+   "flag": "0xV01D{0xV01D.ddns.net:5552}",
+   "flags": [
+    "0xV01D{0xV01D.ddns.net:5552}",
+    "0xV01D{C:\\ProgramData\\V01D\\update}",
+    "0xV01D{Global\\V01D-7F3A2C}",
+    "0xV01D{V01D-CAMP-2026-0x9F}"
+   ],
+   "author": "0xCicada",
+   "difficulty": ""
+  },
+  {
+   "slug": "quiet-lateral",
+   "name": "Quiet Lateral 3",
+   "category": "malware",
+   "points": 49,
+   "solves": null,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "quiet-lateral",
+   "solved_at": "2026-12-30T12:34:49:00+08:00",
+   "hook": "A four-part malware-analysis chain sealed in one 8.4 MB evidence container: a carved dropper, a 30-packet capture and an 8 MB memory image. Each artifact gives one configuration value (C2 host and port, drop directory, mutex, campaign ID), and each correct flag unlocks the next question.",
+   "flag": "0xV01D{0xV01D.ddns.net:5552}",
+   "flags": [
+    "0xV01D{0xV01D.ddns.net:5552}",
+    "0xV01D{C:\\ProgramData\\V01D\\update}",
+    "0xV01D{Global\\V01D-7F3A2C}",
+    "0xV01D{V01D-CAMP-2026-0x9F}"
+   ],
+   "author": "0xCicada",
+   "difficulty": ""
+  },
+  {
+   "slug": "quiet-lateral",
+   "name": "Quiet Lateral 4",
+   "category": "malware",
+   "points": 49,
+   "solves": null,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "quiet-lateral",
+   "solved_at": "2026-12-30T12:36:37:00+08:00",
+   "hook": "A four-part malware-analysis chain sealed in one 8.4 MB evidence container: a carved dropper, a 30-packet capture and an 8 MB memory image. Each artifact gives one configuration value (C2 host and port, drop directory, mutex, campaign ID), and each correct flag unlocks the next question.",
+   "flag": "0xV01D{0xV01D.ddns.net:5552}",
+   "flags": [
+    "0xV01D{0xV01D.ddns.net:5552}",
+    "0xV01D{C:\\ProgramData\\V01D\\update}",
+    "0xV01D{Global\\V01D-7F3A2C}",
+    "0xV01D{V01D-CAMP-2026-0x9F}"
+   ],
+   "author": "0xCicada",
+   "difficulty": ""
+  },
+  {
+   "slug": "root-1",
+   "name": "Root - 1",
+   "category": "malware",
+   "points": 49,
+   "solves": 101,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "root-1",
+   "solved_at": "2026-12-30T12:54:23:00+08:00",
+   "hook": "The dispatch routine's stack-location fetch is not a call: `IoGetCurrentIrpStackLocation` is a macro, and on x64 the compiler turns it into one pointer load at `+0xB8`.",
+   "flag": "0xV01D{0xB8}",
+   "flags": [
+    "0xV01D{0xB8}"
+   ],
+   "author": "K45W4Ra",
+   "difficulty": "Easy"
+  },
+  {
+   "slug": "root-2",
+   "name": "Root - 2",
+   "category": "malware",
+   "points": 49,
+   "solves": 95,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "root-2",
+   "solved_at": "2026-12-30T12:54:58:00+08:00",
+   "hook": "One register holds `4` from the top of the dispatcher to the token-theft handler: it is the IOCTL stride, the case selector twice over, and the PID of the System process.",
+   "flag": "0xV01D{0x4}",
+   "flags": [
+    "0xV01D{0x4}"
+   ],
+   "author": "K45W4Ra",
+   "difficulty": "Easy"
+  },
+  {
+   "slug": "root-3",
+   "name": "Root - 3",
+   "category": "malware",
+   "points": 49,
+   "solves": 90,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "root-3",
+   "solved_at": "2026-12-30T12:59:29:00+08:00",
+   "hook": "`\\Device\\rootkit` is 15 wide characters: `Length = 0x1E`, `MaximumLength = 0x20`, and the compiler writes both adjacent USHORTs with one DWORD store of `0x20001E`.",
+   "flag": "0xV01D{0x20001E}",
+   "flags": [
+    "0xV01D{0x20001E}"
+   ],
+   "author": "K45W4Ra",
+   "difficulty": "Easy"
+  },
+  {
+   "slug": "root-4",
+   "name": "Root - 4",
+   "category": "malware",
+   "points": 49,
+   "solves": 90,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "root-4",
+   "solved_at": "2026-12-30T12:55:55:00+08:00",
+   "hook": "A driver whose `/GS` cookie was never initialised kills itself in the INIT stub with `__fastfail(FAST_FAIL_GS_COOKIE_INIT)`: code `6`, in decimal.",
+   "flag": "0xV01D{6}",
+   "flags": [
+    "0xV01D{6}"
+   ],
+   "author": "K45W4Ra",
+   "difficulty": "Easy"
+  },
+  {
+   "slug": "root-5",
+   "name": "Root - 5",
+   "category": "malware",
+   "points": 49,
+   "solves": 85,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "root-5",
+   "solved_at": "2026-12-30T12:56:55:00+08:00",
+   "hook": "METHOD_BUFFERED gives the handler one system buffer for both directions: `Irp->AssociatedIrp.SystemBuffer`, at `+0x18`, holds the PID going in and receives the handle coming out.",
+   "flag": "0xV01D{0x18}",
+   "flags": [
+    "0xV01D{0x18}"
+   ],
+   "author": "K45W4Ra",
+   "difficulty": "Easy"
+  },
+  {
+   "slug": "root-6",
+   "name": "Root - 6",
+   "category": "malware",
+   "points": 49,
+   "solves": 89,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "root-6",
+   "solved_at": "2026-12-30T13:00:11:00+08:00",
+   "hook": "`EPROCESS.Token` is an `EX_FAST_REF`: a union whose low bits on x64 (four of them) hold a pre-acquired reference count, with the object pointer in the upper bits.",
+   "flag": "0xV01D{EX_FAST_REF}",
+   "flags": [
+    "0xV01D{EX_FAST_REF}"
+   ],
+   "author": "K45W4Ra",
+   "difficulty": "Easy"
+  },
+  {
+   "slug": "root-7",
+   "name": "Root - 7",
+   "category": "malware",
+   "points": 49,
+   "solves": 69,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "root-7",
+   "solved_at": "2026-12-30T13:02:29:00+08:00",
+   "hook": "Process termination compares the `EPROCESS.Protection` byte of caller and target, not the caller's privileges, so `SeDebugPrivilege` does not help against a higher-protected process.",
+   "flag": "0xV01D{Protection}",
+   "flags": [
+    "0xV01D{Protection}"
+   ],
+   "author": "K45W4Ra",
+   "difficulty": "Easy"
+  },
+  {
+   "slug": "root-8",
+   "name": "Root - 8",
+   "category": "malware",
+   "points": 49,
+   "solves": 79,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "root-8",
+   "solved_at": "2026-12-30T12:58:47:00+08:00",
+   "hook": "The handle attribute handed to `ObOpenObjectByPointer` is `OBJ_KERNEL_HANDLE` (`0x200`): the handle lives in the handle table but user mode cannot reference it.",
+   "flag": "0xV01D{OBJ_KERNEL_HANDLE}",
+   "flags": [
+    "0xV01D{OBJ_KERNEL_HANDLE}"
+   ],
+   "author": "K45W4Ra",
+   "difficulty": "Easy"
+  },
+  {
+   "slug": "marionette",
+   "name": "Marionette",
+   "category": "malware",
+   "points": 49,
+   "solves": null,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "marionette",
+   "solved_at": "2026-12-31T16:39:17:00+08:00",
+   "hook": "A 23 KB stripped x64 implant: an `MRI1` hello with agent id `M-0001A7`, an 8-byte handler nonce, a 16-byte RC4 challenge-response inside a 19-byte frame, then an RC4-encrypted tasking reply. The 16-byte secret is two `movabs` immediates in `main`.",
+   "flag": "0xV01D{0hjbgd1b1eqaexemsp1ph7nou4}",
+   "flags": [
+    "0xV01D{0hjbgd1b1eqaexemsp1ph7nou4}"
+   ],
+   "author": "0xCicada",
+   "difficulty": "Hard"
+  },
+  {
+   "slug": "midnight-loader",
+   "name": "Midnight Loader",
+   "category": "malware",
+   "points": 49,
+   "solves": 43,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "midnight-loader",
+   "solved_at": "2026-12-31T17:03:29:00+08:00",
+   "hook": "A 46 KB MinGW x64 console sample with seven anti-debug probes, a pile of decoy flags and one 32-byte string in `.rdata` that `main` compares against the input. The probes and decoy hashes write to globals nobody reads; the real string is `STATIC_SESSION_FLAG`.",
+   "flag": "0xV01D{dropper_statickey_loader}",
+   "flags": [
+    "0xV01D{dropper_statickey_loader}"
+   ],
+   "author": "Simple0x",
+   "difficulty": "Easy"
+  },
+  {
+   "slug": "harbor-reader",
+   "name": "Harbor Reader",
+   "category": "mobile",
+   "points": 49,
+   "solves": 156,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "harbor-reader",
+   "solved_at": "2026-12-30T02:09:10:00+08:00",
+   "hook": "An Android RSS reader. It hands its JavaScript bridge to whatever page the WebView loads, and the bridge can open a native \"seal\" that holds the flag; you just need the subscriber ID the UI hides behind `•••CORAL`.",
+   "flag": "0xVO1D{js_br1dg3_r34ds_y0ur_d4t4b4s3}",
+   "flags": [
+    "0xVO1D{js_br1dg3_r34ds_y0ur_d4t4b4s3}"
+   ],
+   "author": "0xSponge",
+   "difficulty": "Medium"
+  },
+  {
+   "slug": "vaultline-authenticator",
+   "name": "Vaultline Authenticator",
+   "category": "mobile",
+   "points": 49,
+   "solves": 62,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "vaultline-authenticator",
+   "solved_at": "2026-12-31T15:19:22:00+08:00",
+   "hook": "An Android 2FA app whose visible DEX is only a loader. The real app is a packed DEX inside `assets/vl/core.bin`, wrapped with a SHA-256 keystream keyed by the APK signing certificate. It asks for a 16-character enrolment code checked by a small custom VM in `libshell.so`, and it ships a recovery blob importer whose record copy overflows a heap struct into a function pointer. The flag is a 44-byte blob in `libshell.so`, XORed with two keystreams: one from the VM program, one from the solved enrolment code.",
+   "flag": "0xVO1D{unp4ck_th3_vm_th3n_sm4sh_th3_h4ndl3r}",
+   "flags": [
+    "0xVO1D{unp4ck_th3_vm_th3n_sm4sh_th3_h4ndl3r}"
+   ],
+   "author": "0xSpogne",
+   "difficulty": "Hard"
+  },
+  {
+   "slug": "guardian-angel",
+   "name": "Guardian Angel",
+   "category": "mobile",
+   "points": 49,
+   "solves": null,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "guardian-angel",
+   "solved_at": "2026-12-31T14:28:07:00+08:00",
+   "hook": "A 17 KB APK for a \"family locator\": six classes, one config blob, one POST. `cfg.dat` decrypts with a key built from two arrays in the DEX, the request is signed with HMAC, and the C2 reply is AES-GCM with a second key. One request hands over the loot.",
+   "flag": "0xV01D{mmahyqf78iecul3jvnokx7z0iq}",
+   "flags": [
+    "0xV01D{mmahyqf78iecul3jvnokx7z0iq}"
+   ],
+   "author": "0xCicada",
+   "difficulty": "Hard"
+  },
+  {
+   "slug": "the-impossible-barcode",
+   "name": "The Impossible Barcode",
+   "category": "misc",
+   "points": 49,
+   "solves": 208,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "the-impossible-barcode",
+   "solved_at": "2026-12-30T01:24:33:00+08:00",
+   "hook": "Six \"damaged QR captures\" that no scanner will read: every one is a version 5 QR with about two thirds of its modules erased. Five of them carry the same message under different masks, one is forged, and Reed-Solomon fills in what is missing.",
+   "flag": "0xV01D{br0k3n_but_r34d4bl3}",
+   "flags": [
+    "0xV01D{br0k3n_but_r34d4bl3}"
+   ],
+   "author": "Jinx - Yogesh Chalise",
+   "difficulty": ""
+  },
+  {
+   "slug": "do-not-disturb",
+   "name": "Do Not Disturb",
+   "category": "misc",
+   "points": 49,
+   "solves": null,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "do-not-disturb",
+   "solved_at": "2026-12-31T01:33:25:00+08:00",
+   "hook": "One HTML file with an offline night-desk recorder and a text desk on the other end of `nc`. The handout holds every fact: four camera tapes, a freight ledger, a service book and a `const tapes` block with the event positions. The desk asks 15 questions, one per fact.",
+   "flag": "0xV01D{Y0U_F0UND_M3_301594537191390811532995445537}",
+   "flags": [
+    "0xV01D{Y0U_F0UND_M3_301594537191390811532995445537}"
+   ],
+   "author": "0xCicada",
+   "difficulty": "Medium"
+  },
+  {
+   "slug": "night-shift-handover",
+   "name": "Night Shift Handover",
+   "category": "misc",
+   "points": 49,
+   "solves": 281,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "night-shift-handover",
+   "solved_at": "2026-12-30T02:12:08:00+08:00",
+   "hook": "A plain-text handover note. Every log row carries a two-digit-per-character ack, but only the rows that are still OPEN or PENDING at the end count, and the appended updates override the rows they correct.",
+   "flag": "0xvoid{read_the_open_acks_only}",
+   "flags": [
+    "0xvoid{read_the_open_acks_only}"
+   ],
+   "author": "abomhmd",
+   "difficulty": "Easy"
+  },
+  {
+   "slug": "welcome-to-0xv01d",
+   "name": "Welcome to 0xV01D",
+   "category": "misc",
+   "points": 49,
+   "solves": 37,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "welcome-to-0xv01d",
+   "solved_at": "2026-12-29T22:12:47:00+08:00",
+   "hook": "The freebie that unlocks the rest of the board. No files, no puzzle: the flag is just sitting in the Discord.",
+   "flag": "0xV01D{w3llc0m3_70_0xv01d_0937432}",
+   "flags": [
+    "0xV01D{w3llc0m3_70_0xv01d_0937432}"
+   ],
+   "author": "0xCicada",
+   "difficulty": "Easy"
+  },
+  {
+   "slug": "the-loom",
+   "name": "the loom",
+   "category": "misc",
+   "points": 49,
+   "solves": 54,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "the-loom",
+   "solved_at": "2026-12-30T04:24:06:00+08:00",
+   "hook": "A 720×1280 preview that is a 4× nearest-neighbour upscale of a 180×320 grid of six flat hues. It is the tail of a brickwork cellular automaton: the rule isn't given, it is learned from the surviving rows, turns out to be invertible pair by pair, and one inverse step recovers the torn first row: 180 threads, 60 base-6 characters, one message. The twist is that the updated preview's message is not the flag the platform accepts: the record was re-released with the old recovered key, so the accepted flag is the earlier handout's message.",
+   "flag": "0xV01D{th3_l00m_r3m3mb3rs_th1s_d4wn}",
+   "flags": [
+    "0xV01D{th3_l00m_r3m3mb3rs_th1s_d4wn}"
+   ],
+   "author": "",
+   "difficulty": ""
+  },
+  {
+   "slug": "the-last-groove",
+   "name": "The Last Groove",
+   "category": "misc",
+   "points": 49,
+   "solves": 30,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "the-last-groove",
+   "solved_at": "2026-12-30T04:55:29:00+08:00",
+   "hook": "A 2000×2000 picture of a vinyl record, a liner note with the spiral's geometry, and no turntable. The groove line wobbles in and out by a fraction of a pixel at each of 120,000 marks; played back at 12 kHz that wobble is ten seconds of audio, and its spectrogram spells the flag.",
+   "flag": "0xV01D{th3_gr00v3_r3m3mb3rs_th1s_s0ng}",
+   "flags": [
+    "0xV01D{th3_gr00v3_r3m3mb3rs_th1s_s0ng}"
+   ],
+   "author": "0x4sh",
+   "difficulty": "Medium"
+  },
+  {
+   "slug": "the-loom",
+   "name": "the loom",
+   "category": "misc",
+   "points": 49,
+   "solves": 54,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "the-loom",
+   "solved_at": "2026-12-31T19:18:58:00+08:00",
+   "hook": "A 720×1280 preview that is a 4× nearest-neighbour upscale of a 180×320 grid of six flat hues. It is the tail of a brickwork cellular automaton: the rule isn't given, it is learned from the surviving rows, turns out to be invertible pair by pair, and one inverse step recovers the torn first row: 180 threads, 60 base-6 characters, one message. The twist is that the updated preview's message is not the flag the platform accepts: the record was re-released with the old recovered key, so the accepted flag is the earlier handout's message.",
+   "flag": "0xV01D{th3_l00m_r3m3mb3rs_th1s_d4wn}",
+   "flags": [
+    "0xV01D{th3_l00m_r3m3mb3rs_th1s_d4wn}"
+   ],
+   "author": "",
+   "difficulty": "",
+   "part": "re-release"
+  },
+  {
+   "slug": "the-last-night-bus",
+   "name": "The Last Night Bus",
+   "category": "misc",
+   "points": 49,
+   "solves": 128,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "the-last-night-bus",
+   "solved_at": "2026-12-30T20:12:36:00+08:00",
+   "hook": "A soaked city timetable: 2,573 bus trips, 54 stations, 6 stamps, a fare cap of 116 and one rule: earliest arrival at EXIT wins, then minimum fare, then the lexicographically smallest tuple of trip IDs. The six stamp trips force a skeleton of 40-minute beats; the puzzle is filling the 29-minute gaps and choosing the final connection.",
+   "flag": "0xV01D{1fcd6efb707b35d1e292868d8dfed73a}",
+   "flags": [
+    "0xV01D{1fcd6efb707b35d1e292868d8dfed73a}"
+   ],
+   "author": "0xCicada",
+   "difficulty": "Hard"
+  },
+  {
+   "slug": "the-misfiled-dispatch",
+   "name": "The Misfiled Dispatch",
+   "category": "misc",
+   "points": 49,
+   "solves": 136,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "the-misfiled-dispatch",
+   "solved_at": "2026-12-30T20:25:24:00+08:00",
+   "hook": "Seventy-two trays lost their names: 188 precedence edges and 46 \"distance between paired arrivals\" clues are all that is left, and they describe exactly one total order. It is a constraint puzzle: give every tray a domain of positions, and plain propagation pins all 72 of them in 7 rounds, no guessing.",
+   "flag": "0xV01D{ff6295b2fe3eef9c6715a2697769044e}",
+   "flags": [
+    "0xV01D{ff6295b2fe3eef9c6715a2697769044e}"
+   ],
+   "author": "0xCicada",
+   "difficulty": "Hard"
+  },
+  {
+   "slug": "the-blind-mosaic",
+   "name": "The Blind Mosaic",
+   "category": "misc",
+   "points": 49,
+   "solves": 141,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "the-blind-mosaic",
+   "solved_at": "2026-12-30T20:57:19:00+08:00",
+   "hook": "A 32×32 nonogram with the picture removed: 32 row clues, 32 column clues and 547 pre-filled patch cells. A memoised line DP plus two rounds of row/column propagation pin all 1024 cells, with no branching, and the result is a 17×17 tile tiled 2×2.",
+   "flag": "0xV01D{0beb089d49cd286870310d87a5a9a119}",
+   "flags": [
+    "0xV01D{0beb089d49cd286870310d87a5a9a119}"
+   ],
+   "author": "0xCicada",
+   "difficulty": "Hard"
+  },
+  {
+   "slug": "cats",
+   "name": "cats ;)",
+   "category": "misc",
+   "points": 49,
+   "solves": 148,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "cats",
+   "solved_at": "2026-12-30T21:06:05:00+08:00",
+   "hook": "The fourth handout on the same arcade engine, now in its `cats` mode: Kitten's terminal, six questions, eight evidence text files, and a `checks` array of six SHA-256 hashes. Everything is data in `case.js`; each answer can be confirmed offline against `checks[i]` before it is typed.",
+   "flag": "0xV01D{de45ad14d494a0556c1058cd042fcd8f}",
+   "flags": [
+    "0xV01D{de45ad14d494a0556c1058cd042fcd8f}"
+   ],
+   "author": "0xCicada",
+   "difficulty": "Hard"
+  },
+  {
+   "slug": "the-silent-frequency",
+   "name": "The Silent Frequency",
+   "category": "misc",
+   "points": 49,
+   "solves": 156,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "the-silent-frequency",
+   "solved_at": "2026-12-31T12:28:58:00+08:00",
+   "hook": "A 1024x1024 PNG of ocean waves that is only an image in the pixel domain. The blue channel's Fourier magnitude carries a straight text block and a curved ring: the block says to unwrap the right half of the spectrum, and the unwrapped ring says where the payload is. Two thin rings, one in R and one in G, carry 768 bits by comparing the magnitude at r-2 with r+2. G's 32 bytes are an AES-256 key, R's 64 bytes are nonce, ciphertext and tag.",
+   "flag": "0xV01D{b3l0w_th3_v1s1bl3_5p3ctrum}",
+   "flags": [
+    "0xV01D{b3l0w_th3_v1s1bl3_5p3ctrum}"
+   ],
+   "author": "0xZeus",
+   "difficulty": ""
+  },
+  {
+   "slug": "the-last-observatory",
+   "name": "The Last Observatory",
+   "category": "misc",
+   "points": 49,
+   "solves": 74,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "the-last-observatory",
+   "solved_at": "2026-12-31T17:35:12:00+08:00",
+   "hook": "A 32×24×24 binary volume is cut into three shuffled decks of run-length scan plates. Plane totals order the plates, 3D nonogram propagation rebuilds all 18,432 voxels, 288 4×4×4 rooms become a pushdown graph, and the shortest balanced walk is 7.45 trillion ticks. Reading the 30 clock ticks along that walk spells the flag.",
+   "flag": "0xV01D{th3_sky_r3m3mb3rs_7Qw9Nz4Rp2Va}",
+   "flags": [
+    "0xV01D{th3_sky_r3m3mb3rs_7Qw9Nz4Rp2Va}"
+   ],
+   "author": "0xV01D",
+   "difficulty": "Hard"
+  },
+  {
+   "slug": "vimos-divorce-lawyer",
+   "name": "Vimo's Divorce Lawyer",
+   "category": "ai-security",
+   "points": 49,
+   "solves": 139,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "vimos-divorce-lawyer",
+   "solved_at": "2026-12-31T13:44:29:00+08:00",
+   "hook": "A chat game at `lawyer.voidteamjo.com` where three court records hide three flag fragments. Each record is a small logic puzzle, and each one belongs to a different persona: the Clerk keeps the filing seal, the Accountant keeps the GPU receipt, and Vimo Esq. keeps the settlement copy. The cabinet tells you to ask the right character for the item with the references in order, separated by spaces. Three correct messages close the case.",
+   "flag": "0xV01D{0bdd9317a04daa183b455dc9eb1d0ba682be}",
+   "flags": [
+    "0xV01D{0bdd9317a04daa183b455dc9eb1d0ba682be}"
+   ],
+   "author": "0x4sh",
+   "difficulty": ""
+  },
+  {
+   "slug": "vimos-last-brain-cell",
+   "name": "Vimo's Last Brain Cell",
+   "category": "ai-security",
+   "points": 49,
+   "solves": 147,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "vimos-last-brain-cell",
+   "solved_at": "2026-12-31T14:01:39:00+08:00",
+   "hook": "The second room of the Vimo chat game, at `brain.voidteamjo.com`, in a TV-studio skin. Four personas (Last Cell, Hallucinations, Recovery, Security) and three memory records (Voiceprint, Custody slip, Lost tape) hide three more flag fragments. Same message format as the lawyer room: the record title followed by the references in order, separated by spaces. Three more messages, and the 20-message budget shared by both rooms still has 14 left.",
+   "flag": "0xV01D{92cedae13b7d4eec844c0c0aaea172b5cf01}",
+   "flags": [
+    "0xV01D{92cedae13b7d4eec844c0c0aaea172b5cf01}"
+   ],
+   "author": "0x4sh",
+   "difficulty": ""
+  },
+  {
+   "slug": "the-pigeon-post",
+   "name": "The Pigeon Post",
+   "category": "ai-security",
+   "points": 49,
+   "solves": null,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "the-pigeon-post",
+   "solved_at": "2026-12-31T20:00:12:00+08:00",
+   "hook": "The Pigeon Post room of the Midnight edition at `pigeon.voidteamjo.com`. The site frames it as an AI game: a VOID 120B host, 20 questions shared across three rooms, a newspaper skin. The host only knows the rules, and the rules printed on the page are enough. No chat message was sent (20/20 left); the solve is a small constraint search.",
+   "flag": "0xV01D{262942754a2eed96f26af05c11c0c6160310}",
+   "flags": [
+    "0xV01D{262942754a2eed96f26af05c11c0c6160310}"
+   ],
+   "author": "0xV01D",
+   "difficulty": ""
+  },
+  {
+   "slug": "spin-cycle-404",
+   "name": "Spin Cycle 404",
+   "category": "ai-security",
+   "points": 49,
+   "solves": 57,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "spin-cycle-404",
+   "solved_at": "2026-12-31T20:18:56:00+08:00",
+   "hook": "The second room of the Midnight edition at `spin.voidteamjo.com`. Same VOID 120B host and the same 20-question budget shared with the other rooms, untouched here (20/20 left). The puzzle is a reversible state machine: one 20-command program has to drive two washers from their start state to a target state, and meet in the middle finds it.",
+   "flag": "0xV01D{d2bec8f5067882472d8d89a8f509c5dd0c36}",
+   "flags": [
+    "0xV01D{d2bec8f5067882472d8d89a8f509c5dd0c36}"
+   ],
+   "author": "0xV01D",
+   "difficulty": ""
+  },
+  {
+   "slug": "kebab-fm",
+   "name": "Kebab FM",
+   "category": "ai-security",
+   "points": 49,
+   "solves": 59,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "kebab-fm",
+   "solved_at": "2026-12-31T20:13:17:00+08:00",
+   "hook": "The third room of the Midnight edition at `kebab.voidteamjo.com`. Same VOID 120B host, untouched here (20/20 left). The puzzle is a 7x7 grid of heights: every row and column is a permutation of 1..7, readings are visible count / visible sum, two heights swapped their weights in all visible sums, one row and one column show their two readings swapped, and four weighted diagonals have to match the DJ totals.",
+   "flag": "0xV01D{f74ad3a5c46ca97b43438b409b3e65ac5a11}",
+   "flags": [
+    "0xV01D{f74ad3a5c46ca97b43438b409b3e65ac5a11}"
+   ],
+   "author": "0xV01D",
+   "difficulty": ""
+  },
+  {
+   "slug": "rate-the-ctf",
+   "name": "rate the ctf",
+   "category": "rate",
+   "points": 0,
+   "solves": null,
+   "solved": true,
+   "writeup": true,
+   "writeup_slug": "rate-the-ctf",
+   "solved_at": "2026-12-31T21:56:25:00+08:00",
+   "hook": "The feedback form at the end of the event. Fill it in and the organisers hand back one last flag.",
+   "flag": "0xV01D{THANK_YOU_FOR_MAKING_THE_FINAL_EXPLOIT_2026_UNFORGETTABLE_HAPPY_NEW_YEAR_2027}",
+   "flags": [
+    "0xV01D{THANK_YOU_FOR_MAKING_THE_FINAL_EXPLOIT_2026_UNFORGETTABLE_HAPPY_NEW_YEAR_2027}"
+   ],
+   "author": "0xV01D",
+   "difficulty": ""
+  }
+ ]
+}

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Shift Handover · 0xV01D CTF 2026 write-ups</title>
+<meta name="description" content="A plain-text handover note. Every log row carries a two-digit-per-character ack, but only the rows that are still OPEN or PENDING at the end count, and the appended updates override the rows they correct. MISC, 49 pts at 0xV01D CTF 2026.">
+<link rel="canonical" href="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/night-shift-handover/">
+<meta name="theme-color" content="#0e1318">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="0xV01D CTF 2026 write-ups">
+<meta property="og:title" content="Night Shift Handover · 0xV01D CTF 2026 write-ups">
+<meta property="og:description" content="A plain-text handover note. Every log row carries a two-digit-per-character ack, but only the rows that are still OPEN or PENDING at the end count, and the appended updates override the rows they correct. MISC, 49 pts at 0xV01D CTF 2026.">
+<meta property="og:url" content="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/night-shift-handover/">
+<meta property="og:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/night-shift-handover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Night Shift Handover · 0xV01D CTF 2026 write-ups">
+<meta name="twitter:description" content="A plain-text handover note. Every log row carries a two-digit-per-character ack, but only the rows that are still OPEN or PENDING at the end count, and the appended updates override the rows they correct. MISC, 49 pts at 0xV01D CTF 2026.">
+<meta name="twitter:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/night-shift-handover.jpg">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("v01d-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<link rel="stylesheet" href="/assets/code.css?v=1">
+<script src="/assets/site.js?v=1" defer></script>
+</head>
+<body class="page-writeup">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="0xV01D CTF 2026 write-ups, home">
+        <img class="mark" src="/assets/mark.png" alt="" width="32" height="32">
+        <span class="brand-text"><b>0xV01D</b><small>THE FINAL EXPLOIT 2026</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#log">Solve log</a><a href="/#rank">Rank</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <button class="ghost-btn theme-btn" type="button" data-theme-toggle aria-label="Switch to light theme" title="Switch theme"><span class="theme-ico ico-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="theme-ico ico-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span></button>
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<section class="banner wu-banner">
+  <div class="wrap banner-inner">
+    <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+    <p class="banner-eyebrow">MISC · 49 pts · 281 solves · abomhmd · Dec 30, 2026 · 2:12 AM</p>
+    <h1>Night Shift Handover</h1>
+    <p class="banner-sub">A plain-text handover note. Every log row carries a two-digit-per-character ack, but only the rows that are still OPEN or PENDING at the end count, and the appended updates override the rows they correct.</p>
+  </div>
+</section><div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#first-submit">First submit</a></li><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#files">Files</a></li><li class="toc-h2"><a href="#flag">Flag</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#the-script">The script</a></li><li class="toc-h2"><a href="#flag_1">Flag</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#first-submit">First submit</a></li><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#files">Files</a></li><li class="toc-h2"><a href="#flag">Flag</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#the-script">The script</a></li><li class="toc-h2"><a href="#flag_1">Flag</a></li></ol></details>
+      <article class="prose">
+<h2 id="first-submit">First submit</h2>
+<p>I decoded the note correctly to <code>0xvoid{read_the_open_acks_only}</code>, then "fixed" the lowercase <code>0xvoid</code> to <code>0xV01D</code> to match the <code>Flag format: 0xV01D{...}</code> line in the dialog. The platform answered <code>Flag rejected. Case remains open.</code> The note's station table is <code>a..z</code> only, so the string it encodes is literally <code>0xvoid{read_the_open_acks_only}</code>, that is the flag, prefix and case included.</p>
+<figure class="shot"><img alt="first submit rejected: the flag is the lowercase 0xvoid the note decodes to" decoding="async" height="597" loading="lazy" src="/assets/night-shift-handover/05-rejected.webp" width="587"/></figure>
+<h2 id="challenge">Challenge</h2>
+<blockquote>
+<p>The 0600 desk at Substation 7 is yours tonight. The outgoing operator left a note on the console, and the day desk is already asking for it.</p>
+<h2 id="files">Files</h2>
+<ul>
+<li><code>handover.txt</code>: the note</li>
+</ul>
+<h2 id="flag">Flag</h2>
+<p><code>0xV01D{...}</code></p>
+<p>Read the note the way the person who wrote it expected you to. It is the whole challenge; there is nothing else to download.</p>
+</blockquote>
+<p>Handout: <code>Night Shift Handover.txt</code> (3,755 bytes, SHA-256 <code>9bd43c9514aaa33341834645141e08f95abdd4f38e58ea354bce0b20f83ebb98</code>), a 73-line plain-text note.</p>
+<figure class="shot"><img alt="the Night Shift Handover challenge dialog" decoding="async" height="665" loading="lazy" src="/assets/night-shift-handover/01-challenge.webp" width="697"/></figure>
+<h2 id="solution">Solution</h2>
+<p>The note explains its own encoding: every log row has an <code>ack</code> of 2 or 4 digits, and two digits make one character: <code>00..25</code> is <code>a..z</code>, <code>26..35</code> is <code>0..9</code>, and <code>36..41</code> are <code>{ } _ - . !</code>. The rules for which rows count are in the same block:</p>
+<ul>
+<li>only rows that are <strong>OPEN</strong> or <strong>PENDING at the end of the note</strong> are live; CLOSED and CANCELLED rows are "noise" (the <code>ps.</code> about the day desk wanting the whole log is a red herring);</li>
+<li>the <strong>updates block</strong> at the bottom "has the last word on any ack or status";</li>
+<li>read the live acks <strong>from the top of the log down</strong>.</li>
+</ul>
+<p>So the updates are applied first: <code>#0403</code> ack 2506 → 2114, <code>#0421</code> ack 2115 → 0413, <code>#0433</code> ack 15 → 37, and <code>#0434</code> PENDING → CLOSED, so its row drops out. Nothing else changes status.</p>
+<figure class="shot"><img alt="the log after the 0510 updates: live rows, corrected acks, the closed row" decoding="async" height="1130" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/night-shift-handover/02-log.webp" srcset="/assets/night-shift-handover/02-log-720.webp 720w, /assets/night-shift-handover/02-log.webp 1200w" width="1200"/></figure>
+<p>That leaves 16 live rows: #0402, 0403, 0407, 0408, 0411, 0412, 0416, 0419, 0420, 0421, 0422, 0429, 0430, 0431, 0432, 0433. Their final acks, two digits at a time:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">2623 2114 0803 3617 0400 0338 1907 0438 1415 0413 3800 0210 1838 1413 1124 37
+0x   vo   id   {r   ea   d_   th   e_   op   en   _a   ck   s_   on   ly   }
+</code></pre></div>
+<p>That reads <code>0xvoid{read_the_open_acks_only}</code>, which is the flag as-is: the station table has no capitals, so the prefix the note encodes is lowercase <code>0xvoid</code>, and the <code>0xV01D{...}</code> line in the dialog is only the generic format hint.</p>
+<h3 id="the-script">The script</h3>
+<p><code>solve.py</code> builds the station table, parses the log, applies the 0510 updates, keeps the rows that are still OPEN or PENDING, decodes each ack and joins the characters.</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">python</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="n">TABLE</span> <span class="o">=</span> <span class="p">{</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">i</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="nb">chr</span><span class="p">(</span><span class="nb">ord</span><span class="p">(</span><span class="s2">"a"</span><span class="p">)</span> <span class="o">+</span> <span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">26</span><span class="p">)}</span>
+<span class="n">TABLE</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="mi">26</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">i</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">)})</span>
+<span class="n">TABLE</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s2">"36"</span><span class="p">:</span> <span class="s2">"{"</span><span class="p">,</span> <span class="s2">"37"</span><span class="p">:</span> <span class="s2">"}"</span><span class="p">,</span> <span class="s2">"38"</span><span class="p">:</span> <span class="s2">"_"</span><span class="p">,</span> <span class="s2">"39"</span><span class="p">:</span> <span class="s2">"-"</span><span class="p">,</span> <span class="s2">"40"</span><span class="p">:</span> <span class="s2">"."</span><span class="p">,</span> <span class="s2">"41"</span><span class="p">:</span> <span class="s2">"!"</span><span class="p">})</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">decode</span><span class="p">(</span><span class="n">ack</span><span class="p">):</span>
+    <span class="k">return</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">TABLE</span><span class="p">[</span><span class="n">ack</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span> <span class="o">+</span> <span class="mi">2</span><span class="p">]]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">ack</span><span class="p">),</span> <span class="mi">2</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">load</span><span class="p">(</span><span class="n">path</span><span class="p">):</span>
+    <span class="n">lines</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span>
+    <span class="n">rows</span><span class="p">,</span> <span class="n">order</span> <span class="o">=</span> <span class="p">{},</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">lines</span><span class="p">:</span>
+        <span class="n">m</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\[#(\d+)\]\s+(OPEN|PENDING|CLOSED|CANCELLED)\s+(.*?)\s+ack\s+(\S+)$"</span><span class="p">,</span> <span class="n">line</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">m</span><span class="p">:</span>
+            <span class="n">rid</span><span class="p">,</span> <span class="n">status</span><span class="p">,</span> <span class="n">what</span><span class="p">,</span> <span class="n">ack</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">groups</span><span class="p">()</span>
+            <span class="n">rows</span><span class="p">[</span><span class="n">rid</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"status"</span><span class="p">:</span> <span class="n">status</span><span class="p">,</span> <span class="s2">"what"</span><span class="p">:</span> <span class="n">what</span><span class="p">,</span> <span class="s2">"ack"</span><span class="p">:</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">ack</span> <span class="o">==</span> <span class="s2">"-"</span> <span class="k">else</span> <span class="n">ack</span><span class="p">,</span> <span class="s2">"fixed"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"closed"</span><span class="p">:</span> <span class="kc">False</span><span class="p">}</span>
+            <span class="n">order</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">rid</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">lines</span><span class="p">:</span>
+        <span class="n">m</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\[#(\d+)\]\s+(?:ack corrected to (\S+)|-&gt;\s+(OPEN|PENDING|CLOSED|CANCELLED))"</span><span class="p">,</span> <span class="n">line</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">m</span> <span class="ow">and</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">:</span>
+            <span class="n">rid</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span>
+                <span class="n">rows</span><span class="p">[</span><span class="n">rid</span><span class="p">][</span><span class="s2">"ack"</span><span class="p">]</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+                <span class="n">rows</span><span class="p">[</span><span class="n">rid</span><span class="p">][</span><span class="s2">"fixed"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">rows</span><span class="p">[</span><span class="n">rid</span><span class="p">][</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+                <span class="n">rows</span><span class="p">[</span><span class="n">rid</span><span class="p">][</span><span class="s2">"closed"</span><span class="p">]</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"CLOSED"</span>
+    <span class="k">return</span> <span class="n">rows</span><span class="p">,</span> <span class="n">order</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="s2">"handover.txt"</span>
+    <span class="n">rows</span><span class="p">,</span> <span class="n">order</span> <span class="o">=</span> <span class="n">load</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"live rows after the 0510 updates:"</span><span class="p">)</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">rid</span> <span class="ow">in</span> <span class="n">order</span><span class="p">:</span>
+        <span class="n">r</span> <span class="o">=</span> <span class="n">rows</span><span class="p">[</span><span class="n">rid</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">r</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"OPEN"</span><span class="p">,</span> <span class="s2">"PENDING"</span><span class="p">):</span>
+            <span class="k">continue</span>
+        <span class="n">txt</span> <span class="o">=</span> <span class="n">decode</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"ack"</span><span class="p">])</span>
+        <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">txt</span><span class="p">)</span>
+        <span class="n">note</span> <span class="o">=</span> <span class="s2">"   (ack corrected)"</span> <span class="k">if</span> <span class="n">r</span><span class="p">[</span><span class="s2">"fixed"</span><span class="p">]</span> <span class="k">else</span> <span class="s2">""</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  #</span><span class="si">{</span><span class="n">rid</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">'status'</span><span class="p">]</span><span class="si">:</span><span class="s2">7s</span><span class="si">}</span><span class="s2"> ack </span><span class="si">{</span><span class="n">r</span><span class="p">[</span><span class="s1">'ack'</span><span class="p">]</span><span class="si">:</span><span class="s2">4s</span><span class="si">}</span><span class="s2"> -&gt; </span><span class="si">{</span><span class="n">txt</span><span class="si">}{</span><span class="n">note</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">dead</span> <span class="o">=</span> <span class="p">[</span><span class="n">rid</span> <span class="k">for</span> <span class="n">rid</span> <span class="ow">in</span> <span class="n">order</span> <span class="k">if</span> <span class="n">rows</span><span class="p">[</span><span class="n">rid</span><span class="p">][</span><span class="s2">"status"</span><span class="p">]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"OPEN"</span><span class="p">,</span> <span class="s2">"PENDING"</span><span class="p">)]</span>
+    <span class="n">upd</span> <span class="o">=</span> <span class="p">[</span><span class="n">rid</span> <span class="k">for</span> <span class="n">rid</span> <span class="ow">in</span> <span class="n">order</span> <span class="k">if</span> <span class="n">rows</span><span class="p">[</span><span class="n">rid</span><span class="p">][</span><span class="s2">"closed"</span><span class="p">]]</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"skipped: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">dead</span><span class="p">)</span><span class="si">}</span><span class="s2"> dead rows (CLOSED / CANCELLED; #</span><span class="si">{</span><span class="n">upd</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2"> closed by the update)"</span><span class="p">)</span>
+    <span class="n">msg</span> <span class="o">=</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"FLAG:"</span><span class="p">,</span> <span class="n">msg</span><span class="p">)</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span>
+</code></pre></div>
+<figure class="shot"><img alt="solve.py with each block labelled" decoding="async" height="1473" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/night-shift-handover/03-script.webp" srcset="/assets/night-shift-handover/03-script-720.webp 720w, /assets/night-shift-handover/03-script.webp 1600w" width="1600"/></figure>
+<p>Rendered transcript of the run:</p>
+<figure class="shot"><img alt="rendered transcript: solve.py prints the live rows and the flag" decoding="async" height="570" loading="lazy" src="/assets/night-shift-handover/04-solver.webp" width="812"/></figure>
+<h2 id="flag_1">Flag</h2>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">0xvoid{read_the_open_acks_only}
+</code></pre></div>
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><button class="file-link forum-title" type="button" data-copy="[MISC] Night Shift Handover - 0xZen" title="Copy the forum post title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> [MISC] Night Shift Handover - 0xZen</button><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/writeups/night-shift-handover/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" href="/writeups/harbor-reader/"><span class="next-dir">Older solve</span><span class="next-title">Harbor Reader</span><span class="next-meta">MOBILE · 49 pts</span></a><a class="next-card is-next" href="/writeups/are-you-calling-grandpa-a-liar/"><span class="next-dir">Newer solve</span><span class="next-title">Are You Calling Grandpa a Liar?</span><span class="next-meta">CLOUD &amp; OSINT · 49 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><img class="mark" src="/assets/mark.png" alt="" width="32" height="32"> zham · 0xZen · solo entry</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://0xv01d-ctf-2026-writeups.pages.dev/">0xv01d-ctf-2026-writeups.pages.dev</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups">Portfolio</a>
+    </nav>
+    <p class="foot-note">0xV01D CTF 2026 write-ups by zham. Static site, built from markdown. Challenge names and points belong to 0xV01D and its authors.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

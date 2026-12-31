@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kernel Mirage · 0xV01D CTF 2026 write-ups</title>
+<meta name="description" content="A scheduling puzzle wrapped in a 30-second TCP gate. The handout has `puzzle.json`, `submit.py` and the 12 rounds. Each round asks for an interleaving of four five-instruction queues that lands three registers on a target modulo 65521. The 12 schedules are independent once the carried state is noted, and a meet in the middle at tick 10 finds one per round in about a minute. PWN, 49 pts at 0xV01D CTF 2026.">
+<link rel="canonical" href="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/kernel-mirage/">
+<meta name="theme-color" content="#0e1318">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="0xV01D CTF 2026 write-ups">
+<meta property="og:title" content="Kernel Mirage · 0xV01D CTF 2026 write-ups">
+<meta property="og:description" content="A scheduling puzzle wrapped in a 30-second TCP gate. The handout has `puzzle.json`, `submit.py` and the 12 rounds. Each round asks for an interleaving of four five-instruction queues that lands three registers on a target modulo 65521. The 12 schedules are independent once the carried state is noted, and a meet in the middle at tick 10 finds one per round in about a minute. PWN, 49 pts at 0xV01D CTF 2026.">
+<meta property="og:url" content="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/kernel-mirage/">
+<meta property="og:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/kernel-mirage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kernel Mirage · 0xV01D CTF 2026 write-ups">
+<meta name="twitter:description" content="A scheduling puzzle wrapped in a 30-second TCP gate. The handout has `puzzle.json`, `submit.py` and the 12 rounds. Each round asks for an interleaving of four five-instruction queues that lands three registers on a target modulo 65521. The 12 schedules are independent once the carried state is noted, and a meet in the middle at tick 10 finds one per round in about a minute. PWN, 49 pts at 0xV01D CTF 2026.">
+<meta name="twitter:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/kernel-mirage.jpg">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("v01d-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<link rel="stylesheet" href="/assets/code.css?v=1">
+<script src="/assets/site.js?v=1" defer></script>
+</head>
+<body class="page-writeup">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="0xV01D CTF 2026 write-ups, home">
+        <img class="mark" src="/assets/mark.png" alt="" width="32" height="32">
+        <span class="brand-text"><b>0xV01D</b><small>THE FINAL EXPLOIT 2026</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#log">Solve log</a><a href="/#rank">Rank</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <button class="ghost-btn theme-btn" type="button" data-theme-toggle aria-label="Switch to light theme" title="Switch theme"><span class="theme-ico ico-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="theme-ico ico-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span></button>
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<section class="banner wu-banner">
+  <div class="wrap banner-inner">
+    <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+    <p class="banner-eyebrow">PWN · 49 pts · 0xV01D · Dec 31, 2026 · 9:33 PM</p>
+    <h1>Kernel Mirage</h1>
+    <p class="banner-sub">A scheduling puzzle wrapped in a 30-second TCP gate. The handout has `puzzle.json`, `submit.py` and the 12 rounds. Each round asks for an interleaving of four five-instruction queues that lands three registers on a target modulo 65521. The 12 schedules are independent once the carried state is noted, and a meet in the middle at tick 10 finds one per round in about a minute.</p>
+  </div>
+</section><div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#the-puzzle">The puzzle</a></li><li class="toc-h2"><a href="#meet-in-the-middle">Meet in the middle</a></li><li class="toc-h2"><a href="#the-script">The script</a></li><li class="toc-h2"><a href="#the-answer">The answer</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#the-puzzle">The puzzle</a></li><li class="toc-h2"><a href="#meet-in-the-middle">Meet in the middle</a></li><li class="toc-h2"><a href="#the-script">The script</a></li><li class="toc-h2"><a href="#the-answer">The answer</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></details>
+      <article class="prose">
+<h2 id="challenge">Challenge</h2>
+<blockquote>
+<p>Four tasks share three registers. In each round, run each task's instructions in order and choose the interleaving that brings the registers to the required target at the end of the round.</p>
+<p>Start with registers R = [7,11,13]. Process the 12 rounds in order. Each round has four queues ops[0] through ops[3], each with five instructions. For each of the 20 ticks choose one queue ID and execute its next instruction. No queue may run more than five times. Instruction [i,j,a,b] updates only R[i] to (R[i] + a*R[j] + b) modulo 65521. After 20 ticks all three registers must equal target. Registers carry over, queue positions reset. Submit the 12 schedules concatenated into a flat array of 240 queue IDs. Any valid schedule wins.</p>
+<p>Solve offline with puzzle.json from the handout. Then connect to your team's own instance over TCP at the address shown in the Artifact box. Read the greeting and send one newline-terminated JSON array of integers within 30 seconds (at most 16384 bytes including the newline). The reply is Rejected or your flag.</p>
+<p>Flag format: 0xV01D{...}, unique to your team's instance.</p>
+</blockquote>
+<figure class="shot"><img alt="the Kernel Mirage challenge dialog" decoding="async" height="877" loading="lazy" src="/assets/kernel-mirage/00-challenge.webp" width="490"/></figure>
+<h2 id="the-puzzle">The puzzle</h2>
+<p>One round has 4 queues of 5 instructions and 20 ticks, so every queue must run exactly five times. The number of possible schedules is</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">20! / (5!)^4 = 11,732,745,024
+</code></pre></div>
+<p>per round, which is too many to walk directly.</p>
+<figure class="shot"><img alt="one round: four queues, 20 ticks, and the register rule" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/kernel-mirage/01-puzzle.webp" srcset="/assets/kernel-mirage/01-puzzle-720.webp 720w, /assets/kernel-mirage/01-puzzle.webp 1200w" width="1200"/></figure>
+<p>The important detail is that a round ends with <code>R == target</code>, and the next round starts from those same registers. So round 0 starts at <code>[7, 11, 13]</code>, round 1 starts at round 0's target, and so on. Queue positions reset each round, which makes the 12 rounds independent.</p>
+<h2 id="meet-in-the-middle">Meet in the middle</h2>
+<p>Split a round at tick 10.</p>
+<ul>
+<li>Forward from the round start: 10 ticks give <code>4^10 = 1,048,576</code> walks, of which 965,832 never use a queue more than five times. Store each prefix keyed by its queue counts <code>c</code> and the register triple <code>R</code>.</li>
+<li>Backward from the target: undo 10 instructions. The update <code>R[i] = R[i] + a*R[j] + b</code> is invertible with <code>R[i] = R[i] - a*R[j] - b (mod 65521)</code>. Enumerate the suffix backwards with counts <code>d</code>, and look up a prefix whose counts are <code>c = 5 - d</code> and whose seam registers match.</li>
+</ul>
+<p>The key packs the four base-6 counts and the three 16-bit registers into one integer:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">key = (c0 + 6*c1 + 36*c2 + 216*c3) &lt;&lt; 48 | R0 &lt;&lt; 32 | R1 &lt;&lt; 16 | R2
+</code></pre></div>
+<p>Many prefixes collapse to the same <code>(counts, R)</code> key. Across the 12 rounds the forward tables hold 1,255,939 distinct keys, between 66,630 and 169,242 per round. The backward walk hits the planted seam in 0.04 to 3.56 seconds per round, and the whole run takes about a minute.</p>
+<figure class="shot"><img alt="meet in the middle at tick 10" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/kernel-mirage/02-mitm.webp" srcset="/assets/kernel-mirage/02-mitm-720.webp 720w, /assets/kernel-mirage/02-mitm.webp 1200w" width="1200"/></figure>
+<h2 id="the-script">The script</h2>
+<p><code>solve.py</code> builds the forward table recursively, then walks backwards from the target, stopping at the first key that matches. A final replay checks that each schedule reaches its target and uses every queue exactly five times.</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">python</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="n">P</span> <span class="o">=</span> <span class="mi">65521</span>
+<span class="n">HALF</span> <span class="o">=</span> <span class="mi">10</span>
+<span class="n">ROUNDS</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">with_name</span><span class="p">(</span><span class="s2">"puzzle.json"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">())[</span><span class="s2">"rounds"</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">solve_round</span><span class="p">(</span><span class="n">ops</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">idx</span><span class="p">):</span>
+    <span class="n">t0</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+    <span class="n">table</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">R</span><span class="p">,</span> <span class="n">code</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">t</span> <span class="o">==</span> <span class="n">HALF</span><span class="p">:</span>
+            <span class="n">cp</span> <span class="o">=</span> <span class="n">c</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="mi">6</span> <span class="o">*</span> <span class="n">c</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="mi">36</span> <span class="o">*</span> <span class="n">c</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">+</span> <span class="mi">216</span> <span class="o">*</span> <span class="n">c</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span>
+            <span class="n">key</span> <span class="o">=</span> <span class="p">(</span><span class="n">cp</span> <span class="o">&lt;&lt;</span> <span class="mi">48</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">R</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;&lt;</span> <span class="mi">32</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">R</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">&lt;&lt;</span> <span class="mi">16</span><span class="p">)</span> <span class="o">|</span> <span class="n">R</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+            <span class="n">table</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">code</span>
+            <span class="k">return</span>
+        <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">c</span><span class="p">[</span><span class="n">q</span><span class="p">]</span> <span class="o">==</span> <span class="mi">5</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">ops</span><span class="p">[</span><span class="n">q</span><span class="p">][</span><span class="n">c</span><span class="p">[</span><span class="n">q</span><span class="p">]]</span>
+            <span class="n">old</span> <span class="o">=</span> <span class="n">R</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+            <span class="n">R</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">old</span> <span class="o">+</span> <span class="n">a</span> <span class="o">*</span> <span class="n">R</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">+</span> <span class="n">b</span><span class="p">)</span> <span class="o">%</span> <span class="n">P</span>
+            <span class="n">c</span><span class="p">[</span><span class="n">q</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">forward</span><span class="p">(</span><span class="n">t</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">R</span><span class="p">,</span> <span class="p">(</span><span class="n">code</span> <span class="o">&lt;&lt;</span> <span class="mi">2</span><span class="p">)</span> <span class="o">|</span> <span class="n">q</span><span class="p">)</span>
+            <span class="n">c</span><span class="p">[</span><span class="n">q</span><span class="p">]</span> <span class="o">-=</span> <span class="mi">1</span>
+            <span class="n">R</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">old</span>
+
+    <span class="n">forward</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">start</span><span class="p">),</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"round </span><span class="si">{</span><span class="n">idx</span><span class="si">:</span><span class="s2">2d</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">table</span><span class="p">)</span><span class="si">:</span><span class="s2">6d</span><span class="si">}</span><span class="s2"> forward keys  (</span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">t0</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">s)"</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="n">d</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+    <span class="n">found</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">backward</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">R</span><span class="p">,</span> <span class="n">code</span><span class="p">):</span>
+        <span class="k">nonlocal</span> <span class="n">found</span>
+        <span class="k">if</span> <span class="n">found</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span>
+        <span class="k">if</span> <span class="n">t</span> <span class="o">==</span> <span class="n">HALF</span><span class="p">:</span>
+            <span class="n">cp</span> <span class="o">=</span> <span class="p">(</span><span class="mi">5</span> <span class="o">-</span> <span class="n">d</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">+</span> <span class="mi">6</span> <span class="o">*</span> <span class="p">(</span><span class="mi">5</span> <span class="o">-</span> <span class="n">d</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">+</span> <span class="mi">36</span> <span class="o">*</span> <span class="p">(</span><span class="mi">5</span> <span class="o">-</span> <span class="n">d</span><span class="p">[</span><span class="mi">2</span><span class="p">])</span> <span class="o">+</span> <span class="mi">216</span> <span class="o">*</span> <span class="p">(</span><span class="mi">5</span> <span class="o">-</span> <span class="n">d</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span>
+            <span class="n">key</span> <span class="o">=</span> <span class="p">(</span><span class="n">cp</span> <span class="o">&lt;&lt;</span> <span class="mi">48</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">R</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;&lt;</span> <span class="mi">32</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">R</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">&lt;&lt;</span> <span class="mi">16</span><span class="p">)</span> <span class="o">|</span> <span class="n">R</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+            <span class="n">pre</span> <span class="o">=</span> <span class="n">table</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">pre</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">found</span> <span class="o">=</span> <span class="p">(</span><span class="n">pre</span><span class="p">,</span> <span class="n">code</span><span class="p">)</span>
+            <span class="k">return</span>
+        <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">4</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">d</span><span class="p">[</span><span class="n">q</span><span class="p">]</span> <span class="o">==</span> <span class="mi">5</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">ops</span><span class="p">[</span><span class="n">q</span><span class="p">][</span><span class="mi">4</span> <span class="o">-</span> <span class="n">d</span><span class="p">[</span><span class="n">q</span><span class="p">]]</span>
+            <span class="n">old</span> <span class="o">=</span> <span class="n">R</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+            <span class="n">R</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">old</span> <span class="o">-</span> <span class="n">a</span> <span class="o">*</span> <span class="n">R</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">-</span> <span class="n">b</span><span class="p">)</span> <span class="o">%</span> <span class="n">P</span>
+            <span class="n">d</span><span class="p">[</span><span class="n">q</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+            <span class="n">backward</span><span class="p">(</span><span class="n">t</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">R</span><span class="p">,</span> <span class="p">(</span><span class="n">code</span> <span class="o">&lt;&lt;</span> <span class="mi">2</span><span class="p">)</span> <span class="o">|</span> <span class="n">q</span><span class="p">)</span>
+            <span class="n">d</span><span class="p">[</span><span class="n">q</span><span class="p">]</span> <span class="o">-=</span> <span class="mi">1</span>
+            <span class="n">R</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="n">old</span>
+            <span class="k">if</span> <span class="n">found</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">return</span>
+
+    <span class="n">t1</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+    <span class="n">backward</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">target</span><span class="p">),</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">found</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">pre</span><span class="p">,</span> <span class="n">post</span> <span class="o">=</span> <span class="n">found</span>
+    <span class="n">head</span> <span class="o">=</span> <span class="p">[(</span><span class="n">pre</span> <span class="o">&gt;&gt;</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="n">HALF</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">k</span><span class="p">)))</span> <span class="o">&amp;</span> <span class="mi">3</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">HALF</span><span class="p">)]</span>
+    <span class="n">tail</span> <span class="o">=</span> <span class="p">[(</span><span class="n">post</span> <span class="o">&gt;&gt;</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">k</span><span class="p">))</span> <span class="o">&amp;</span> <span class="mi">3</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">HALF</span><span class="p">)]</span>
+    <span class="n">seq</span> <span class="o">=</span> <span class="n">head</span> <span class="o">+</span> <span class="n">tail</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"          </span><span class="si">{</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">t1</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">s backward, match </span><span class="si">{</span><span class="s1">''</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span><span class="w"> </span><span class="n">seq</span><span class="p">))</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">flush</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">seq</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">replay</span><span class="p">(</span><span class="n">ops</span><span class="p">,</span> <span class="n">start</span><span class="p">,</span> <span class="n">seq</span><span class="p">):</span>
+    <span class="n">pos</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span>
+    <span class="n">R</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">start</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="n">seq</span><span class="p">:</span>
+        <span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">ops</span><span class="p">[</span><span class="n">q</span><span class="p">][</span><span class="n">pos</span><span class="p">[</span><span class="n">q</span><span class="p">]]</span>
+        <span class="n">pos</span><span class="p">[</span><span class="n">q</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">R</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">R</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="n">a</span> <span class="o">*</span> <span class="n">R</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">+</span> <span class="n">b</span><span class="p">)</span> <span class="o">%</span> <span class="n">P</span>
+    <span class="k">return</span> <span class="n">R</span><span class="p">,</span> <span class="n">pos</span>
+
+
+<span class="n">answer</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">R</span> <span class="o">=</span> <span class="p">[</span><span class="mi">7</span><span class="p">,</span> <span class="mi">11</span><span class="p">,</span> <span class="mi">13</span><span class="p">]</span>
+<span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">rd</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">ROUNDS</span><span class="p">):</span>
+    <span class="n">seq</span> <span class="o">=</span> <span class="n">solve_round</span><span class="p">(</span><span class="n">rd</span><span class="p">[</span><span class="s2">"ops"</span><span class="p">],</span> <span class="n">R</span><span class="p">,</span> <span class="n">rd</span><span class="p">[</span><span class="s2">"target"</span><span class="p">],</span> <span class="n">idx</span><span class="p">)</span>
+    <span class="n">got</span><span class="p">,</span> <span class="n">pos</span> <span class="o">=</span> <span class="n">replay</span><span class="p">(</span><span class="n">rd</span><span class="p">[</span><span class="s2">"ops"</span><span class="p">],</span> <span class="n">R</span><span class="p">,</span> <span class="n">seq</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">got</span> <span class="o">==</span> <span class="n">rd</span><span class="p">[</span><span class="s2">"target"</span><span class="p">]</span> <span class="ow">and</span> <span class="n">pos</span> <span class="o">==</span> <span class="p">[</span><span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">5</span><span class="p">]</span>
+    <span class="n">answer</span> <span class="o">+=</span> <span class="n">seq</span>
+    <span class="n">R</span> <span class="o">=</span> <span class="n">rd</span><span class="p">[</span><span class="s2">"target"</span><span class="p">]</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"ALL 12 ROUNDS VERIFIED, 240 queue IDs"</span><span class="p">)</span>
+<span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">with_name</span><span class="p">(</span><span class="s2">"answer.json"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">answer</span><span class="p">,</span> <span class="n">separators</span><span class="o">=</span><span class="p">(</span><span class="s2">","</span><span class="p">,</span> <span class="s2">":"</span><span class="p">)))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"wrote answer.json,"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">answer</span><span class="p">),</span> <span class="s2">"entries"</span><span class="p">)</span>
+</code></pre></div>
+<figure class="shot"><img alt="solve.py top: forward table and backward lookup" decoding="async" height="1454" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/kernel-mirage/03-script-1.webp" srcset="/assets/kernel-mirage/03-script-1-720.webp 720w, /assets/kernel-mirage/03-script-1.webp 1376w" width="1376"/></figure>
+<figure class="shot"><img alt="solve.py bottom: backward walk, replay check, and main block" decoding="async" height="1426" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/kernel-mirage/04-script-2.webp" srcset="/assets/kernel-mirage/04-script-2-720.webp 720w, /assets/kernel-mirage/04-script-2.webp 1493w" width="1493"/></figure>
+<figure class="shot"><img alt="the run: 12 forward tables, 12 matches, all rounds verified" decoding="async" height="738" loading="lazy" src="/assets/kernel-mirage/05-run.webp" width="684"/></figure>
+<h2 id="the-answer">The answer</h2>
+<p>The 12 schedules, in order:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>round</th>
+<th>schedule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td><code>12113033202320023011</code></td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>23330310301122200211</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>12131130320223021300</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>21212002011200333331</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>13321120221100332030</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>21002333000313212211</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>12031220332330021110</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>31103103201033222210</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>03101132333002121220</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>31202121120333213000</code></td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>03110232101133200322</code></td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>10021011032032132332</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Each row is 20 digits, every digit 0-3 appears exactly five times, and replaying the row from the carried state lands on that round's target. Concatenating the rows gives the flat array of 240 queue IDs written to <code>answer.json</code>.</p>
+<figure class="shot"><img alt="twelve schedules and the flat array" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/kernel-mirage/06-answer.webp" srcset="/assets/kernel-mirage/06-answer-720.webp 720w, /assets/kernel-mirage/06-answer.webp 1200w" width="1200"/></figure>
+<p>Sent the JSON array to the team instance at <code>5.63.19.105:42407</code>:</p>
+<figure class="shot"><img alt="accepted: the instance prints the flag" decoding="async" height="174" loading="lazy" src="/assets/kernel-mirage/07-solved.webp" width="736"/></figure>
+<p>The service accepted the first array and returned the flag.</p>
+<h2 id="flag">Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code data-copy="0xV01D{harsh_trade_packs_plain_monk_trails_shelter}" title="Click to copy">0xV01D{harsh_trade_packs_plain_monk_trails_shelter}</code>
+<button class="copy-btn" data-copy="0xV01D{harsh_trade_packs_plain_monk_trails_shelter}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><button class="file-link forum-title" type="button" data-copy="[PWN] Kernel Mirage - 0xZen" title="Copy the forum post title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> [PWN] Kernel Mirage - 0xZen</button><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/solve/kernel-mirage/solve.py" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> solve.py</a><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/writeups/kernel-mirage/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" href="/writeups/night-shift-the-silent-switch/"><span class="next-dir">Older solve</span><span class="next-title">Night Shift — The Silent Switch</span><span class="next-meta">FORENSICS · 49 pts</span></a><a class="next-card is-next" href="/writeups/night-shift-before-the-screen-changed/"><span class="next-dir">Newer solve</span><span class="next-title">Night Shift — Before the Screen Changed</span><span class="next-meta">FORENSICS · 49 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><img class="mark" src="/assets/mark.png" alt="" width="32" height="32"> zham · 0xZen · solo entry</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://0xv01d-ctf-2026-writeups.pages.dev/">0xv01d-ctf-2026-writeups.pages.dev</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups">Portfolio</a>
+    </nav>
+    <p class="foot-note">0xV01D CTF 2026 write-ups by zham. Static site, built from markdown. Challenge names and points belong to 0xV01D and its authors.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

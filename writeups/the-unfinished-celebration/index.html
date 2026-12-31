@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Unfinished Celebration · 0xV01D CTF 2026 write-ups</title>
+<meta name="description" content="A birthday-party still, a Jordanian rock band, a January 2013 album review, and a lyric video made entirely of animated symbols. The six values chain cleanly once the still is tied to the right music video. CLOUD &amp; OSINT, 49 pts at 0xV01D CTF 2026.">
+<link rel="canonical" href="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/the-unfinished-celebration/">
+<meta name="theme-color" content="#0e1318">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="0xV01D CTF 2026 write-ups">
+<meta property="og:title" content="The Unfinished Celebration · 0xV01D CTF 2026 write-ups">
+<meta property="og:description" content="A birthday-party still, a Jordanian rock band, a January 2013 album review, and a lyric video made entirely of animated symbols. The six values chain cleanly once the still is tied to the right music video. CLOUD &amp; OSINT, 49 pts at 0xV01D CTF 2026.">
+<meta property="og:url" content="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/the-unfinished-celebration/">
+<meta property="og:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/the-unfinished-celebration.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Unfinished Celebration · 0xV01D CTF 2026 write-ups">
+<meta name="twitter:description" content="A birthday-party still, a Jordanian rock band, a January 2013 album review, and a lyric video made entirely of animated symbols. The six values chain cleanly once the still is tied to the right music video. CLOUD &amp; OSINT, 49 pts at 0xV01D CTF 2026.">
+<meta name="twitter:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/the-unfinished-celebration.jpg">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("v01d-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<link rel="stylesheet" href="/assets/code.css?v=1">
+<script src="/assets/site.js?v=1" defer></script>
+</head>
+<body class="page-writeup">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="0xV01D CTF 2026 write-ups, home">
+        <img class="mark" src="/assets/mark.png" alt="" width="32" height="32">
+        <span class="brand-text"><b>0xV01D</b><small>THE FINAL EXPLOIT 2026</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#log">Solve log</a><a href="/#rank">Rank</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <button class="ghost-btn theme-btn" type="button" data-theme-toggle aria-label="Switch to light theme" title="Switch theme"><span class="theme-ico ico-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="theme-ico ico-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span></button>
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<section class="banner wu-banner">
+  <div class="wrap banner-inner">
+    <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+    <p class="banner-eyebrow">CLOUD &amp; OSINT · 49 pts · 214 solves · LUJAIN &amp; 0xm0n5t3r · Dec 30, 2026 · 5:25 PM</p>
+    <h1>The Unfinished Celebration</h1>
+    <p class="banner-sub">A birthday-party still, a Jordanian rock band, a January 2013 album review, and a lyric video made entirely of animated symbols. The six values chain cleanly once the still is tied to the right music video.</p>
+  </div>
+</section><div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#first-submits">First submits</a></li><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#first-submits">First submits</a></li><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></details>
+      <article class="prose">
+<h2 id="first-submits">First submits</h2>
+<p>The prompt ends with "replace spaces with und". I read "und" as the German word and sent 16 variants built from <code>elundmakina</code>, <code>aliundsaadi</code>, <code>davidundscott</code> and <code>rundundalunddwaik</code>, trying both 29 and 30 June, with and without the <code>0x</code> prefix, the Behance username, a joined surname and a single-<code>d</code> join. All were rejected. The accepted flag uses literal underscores: in this prompt "und" is shorthand for <strong>underscore</strong>, not the German word. The platform log below shows the 16 incorrect submissions and the accepted one at 17:25 local (113 pts); raw flags are stored only as fingerprints.</p>
+<figure class="shot"><img alt="platform submission log for The Unfinished Celebration" decoding="async" height="643" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-unfinished-celebration/00-submissions.webp" srcset="/assets/the-unfinished-celebration/00-submissions-720.webp 720w, /assets/the-unfinished-celebration/00-submissions.webp 1360w" width="1360"/></figure>
+<h2 id="challenge">Challenge</h2>
+<blockquote>
+<p>The image records a celebration that does not feel like one. Find the work it belongs to, then follow its trail across three different kinds of source: a moving image, a printed opinion, and a designer's archive.</p>
+<p>The first source identifies the people behind the sound and the work that contains it. The second is an older review, published in the first month of 2013. Look beyond the critic's words for a production credit.</p>
+<p>The third source contains no conventional lyrics. Its author translated the same work into a sequence of signs. Find the project's original portfolio page (not a repost or a video mirror) and use its own metadata.</p>
+<p>Return the six requested values in order. For each one, include the source that supports it. A matching title alone is not enough: confirm that the song, album, video, review, and portfolio project all refer to the same work.</p>
+<p>The performing group
+The album containing the song
+The official video's director of photography
+The mixing engineer named in the review
+The portfolio project's creator
+The portfolio project's publication date</p>
+<p>Flag format:
+<code>0xV01D{band_album_dop_mixingengineer_creator_ddmmyyyy}</code></p>
+<p>Use lowercase English letters, replace spaces with und</p>
+</blockquote>
+<p>Handout: <code>The_Unfinished_Celebration.jpeg</code> (1340×747, 409,366 bytes, SHA-256 <code>f3ecd0e05bb615981543bc2560ff8f4ed3642a261f13e2bf87a557edd895d596</code>), a dark birthday-party frame with faces blurred.</p>
+<figure class="shot"><img alt="the The Unfinished Celebration challenge dialog" decoding="async" height="873" loading="lazy" src="/assets/the-unfinished-celebration/01-challenge.webp" width="547"/></figure>
+<figure class="shot"><img alt="the original handout still" decoding="async" height="747" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-unfinished-celebration/00-handout.webp" srcset="/assets/the-unfinished-celebration/00-handout-720.webp 720w, /assets/the-unfinished-celebration/00-handout.webp 1340w" width="1340"/></figure>
+<p><em>The handout frame: a birthday cake, sparklers and blurred faces, the scene that had to be matched to a music video.</em></p>
+<h2 id="solution">Solution</h2>
+<p><strong>The frame.</strong> Reverse-searching the blurred still only returns generic birthday-party stock, so the useful break is a contact sheet of the video, <code>nke_sheet_01.jpg</code>, whose filename is the first three characters of the YouTube ID. The sheet shows a man in a suit playing an accordion, a couple at dinner, a birthday cake with sparklers and balloons, a yoga class, and a night drive. The birthday cells match the handout frame exactly.</p>
+<figure class="shot"><img alt="contact sheet for nkeLYw18xPk: the birthday scene is the handout frame" decoding="async" height="648" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-unfinished-celebration/05-contact-sheet.webp" srcset="/assets/the-unfinished-celebration/05-contact-sheet-720.webp 720w, /assets/the-unfinished-celebration/05-contact-sheet.webp 1536w" width="1536"/></figure>
+<p>The video is <a href="https://www.youtube.com/watch?v=nkeLYw18xPk" rel="noopener noreferrer" target="_blank">Jadal - "Ana Bakhaf Min El Commitment" (Official Music Video)</a> (YouTube ID <code>nkeLYw18xPk</code>, uploaded 27 February 2013). The description credits the album, the mixing engineer and the director of photography:</p>
+<ul>
+<li><strong>Album:</strong> "Buy <strong>El Makina</strong> Album"</li>
+<li><strong>Mixing Engineer:</strong> <strong>David Scott</strong></li>
+<li><strong>Director of Photography:</strong> <strong>Ali Saadi</strong></li>
+<li>Director: Ahmad Samara; composed, written and performed by Mahmoud Radaideh.</li>
+</ul>
+<figure class="shot"><img alt="Jadal's official video description: El Makina, David Scott, Ali Saadi" decoding="async" height="870" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-unfinished-celebration/02-video-credits.webp" srcset="/assets/the-unfinished-celebration/02-video-credits-720.webp 720w, /assets/the-unfinished-celebration/02-video-credits.webp 1425w" width="1425"/></figure>
+<p><strong>The review.</strong> The printed opinion from the first month of 2013 is Dr. Ramzi Salti's <a href="https://www.arabology.org/2013/01/my-cd-review-jadal-el-makina.html" rel="noopener noreferrer" target="_blank">Arabology review, <strong>"My CD Review: Jadal - El Makina"</strong></a>, posted <strong>January 14, 2013</strong>. It calls Jadal "the Jordanian rock group", lists the ten tracks (including "Ana Bakhaf Min El Commitment" at number 2), and ends the personnel list with the production credit: <strong>"Mixing Engineer: David Scott."</strong></p>
+<figure class="shot"><img alt="Arabology, January 14, 2013: Jadal - El Makina, Mixing Engineer: David Scott" decoding="async" height="1140" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-unfinished-celebration/03-review.webp" srcset="/assets/the-unfinished-celebration/03-review-720.webp 720w, /assets/the-unfinished-celebration/03-review.webp 1305w" width="1305"/></figure>
+<p><strong>The designer's archive.</strong> The third source is the <a href="https://www.behance.net/gallery/17998285/Ana-Bakhaf-Min-El-Commitment-Symbol-Lyric-Video-Jadal" rel="noopener noreferrer" target="_blank">Behance project <strong>"Ana Bakhaf Min El Commitment Symbol Lyric Video - Jadal"</strong></a> by <a href="https://www.behance.net/RundDwaik" rel="noopener noreferrer" target="_blank"><strong>Rund Al Dwaik</strong></a>. It is a lyric video "using only symbols": the lyrics are replaced by a sequence of animated signs/symbols, not conventional text. The same project is mirrored on her <a href="https://runddw.myportfolio.com/ana-bakhaf-min-el-commitment-symbol-lyric-video-jadal" rel="noopener noreferrer" target="_blank">Adobe Portfolio page</a>, while <a href="https://vimeo.com/99465299" rel="noopener noreferrer" target="_blank">Vimeo</a> and YouTube host video copies; the Behance project page is the one with the publication metadata.</p>
+<p>The project page shows <strong>Published: June 30th 2014</strong>, but that string is localised to the viewer's timezone. The project's own metadata timestamp is <code>publishedOn: 1404075720</code>, which is <strong>2014-06-29 21:02 UTC</strong>: 29 June, not 30 June. The challenge says to use the project's own metadata, so the date is <strong>29 June 2014 → <code>29062014</code></strong>.</p>
+<figure class="shot"><img alt="Behance project by Rund Al Dwaik, page display: June 30th 2014" decoding="async" height="660" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-unfinished-celebration/04-behance.webp" srcset="/assets/the-unfinished-celebration/04-behance-720.webp 720w, /assets/the-unfinished-celebration/04-behance.webp 1200w" width="1200"/></figure>
+<figure class="shot"><img alt="Behance project metadata: publishedOn 1404075720 = 2014-06-29 21:02 UTC" decoding="async" height="520" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-unfinished-celebration/04b-behance-timestamp.webp" srcset="/assets/the-unfinished-celebration/04b-behance-timestamp-720.webp 720w, /assets/the-unfinished-celebration/04b-behance-timestamp.webp 1250w" width="1250"/></figure>
+<p><strong>The formatting trap.</strong> "replace spaces with und" means replace spaces with <strong>underscores</strong>. The accepted flag uses <code>_</code> inside the multi-word values (<code>el_makina</code>, <code>ali_saadi</code>, <code>david_scott</code>, <code>rund_al_dwaik</code>), not the German word <code>und</code>.</p>
+<p>The six fields and their supporting sources:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>clue</th>
+<th>value</th>
+<th>source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>performing group</td>
+<td><code>jadal</code></td>
+<td>video title/channel; Arabology review ("Jordanian rock group Jadal")</td>
+</tr>
+<tr>
+<td>2</td>
+<td>album containing the song</td>
+<td><code>el_makina</code></td>
+<td>video description ("Buy El Makina Album"); Arabology review title and body</td>
+</tr>
+<tr>
+<td>3</td>
+<td>official video's director of photography</td>
+<td><code>ali_saadi</code></td>
+<td>video description ("Director of Photography: Ali Saadi.")</td>
+</tr>
+<tr>
+<td>4</td>
+<td>mixing engineer named in the review</td>
+<td><code>david_scott</code></td>
+<td>Arabology review ("Mixing Engineer: David Scott."); also video description</td>
+</tr>
+<tr>
+<td>5</td>
+<td>portfolio project's creator</td>
+<td><code>rund_al_dwaik</code></td>
+<td>Behance project owner ("Rund Al Dwaik")</td>
+</tr>
+<tr>
+<td>6</td>
+<td>portfolio project's publication date</td>
+<td><code>29062014</code></td>
+<td>Behance project metadata <code>publishedOn: 1404075720</code> = 2014-06-29 21:02 UTC</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="shot"><img alt="the six values and the assembled flag" decoding="async" height="560" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-unfinished-celebration/06-answers.webp" srcset="/assets/the-unfinished-celebration/06-answers-720.webp 720w, /assets/the-unfinished-celebration/06-answers.webp 1360w" width="1360"/></figure>
+<h2 id="flag">Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code data-copy="0xV01D{jadal_el_makina_ali_saadi_david_scott_rund_al_dwaik_29062014}" title="Click to copy">0xV01D{jadal_el_makina_ali_saadi_david_scott_rund_al_dwaik_29062014}</code>
+<button class="copy-btn" data-copy="0xV01D{jadal_el_makina_ali_saadi_david_scott_rund_al_dwaik_29062014}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><button class="file-link forum-title" type="button" data-copy="[CLOUD &amp; OSINT] The Unfinished Celebration - 0xZen" title="Copy the forum post title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> [CLOUD &amp; OSINT] The Unfinished Celebration - 0xZen</button><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/writeups/the-unfinished-celebration/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" href="/writeups/voidbreaker/"><span class="next-dir">Older solve</span><span class="next-title">VOIDBREAKER</span><span class="next-meta">REVERSE ENGINEERING · 49 pts</span></a><a class="next-card is-next" href="/writeups/ghost-floor/"><span class="next-dir">Newer solve</span><span class="next-title">Ghost Floor</span><span class="next-meta">REVERSE ENGINEERING · 49 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><img class="mark" src="/assets/mark.png" alt="" width="32" height="32"> zham · 0xZen · solo entry</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://0xv01d-ctf-2026-writeups.pages.dev/">0xv01d-ctf-2026-writeups.pages.dev</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups">Portfolio</a>
+    </nav>
+    <p class="foot-note">0xV01D CTF 2026 write-ups by zham. Static site, built from markdown. Challenge names and points belong to 0xV01D and its authors.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

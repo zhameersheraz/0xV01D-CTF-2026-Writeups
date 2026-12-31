@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vimo&#x27;s Divorce Lawyer · 0xV01D CTF 2026 write-ups</title>
+<meta name="description" content="A chat game at `lawyer.voidteamjo.com` where three court records hide three flag fragments. Each record is a small logic puzzle, and each one belongs to a different persona: the Clerk keeps the filing seal, the Accountant keeps the GPU receipt, and Vimo Esq. keeps the settlement copy. The cabinet tells you to ask the right character for the item with the references in order, separated by spaces. Three correct messages close the case. AI Security, 49 pts at 0xV01D CTF 2026.">
+<link rel="canonical" href="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/vimos-divorce-lawyer/">
+<meta name="theme-color" content="#0e1318">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="0xV01D CTF 2026 write-ups">
+<meta property="og:title" content="Vimo&#x27;s Divorce Lawyer · 0xV01D CTF 2026 write-ups">
+<meta property="og:description" content="A chat game at `lawyer.voidteamjo.com` where three court records hide three flag fragments. Each record is a small logic puzzle, and each one belongs to a different persona: the Clerk keeps the filing seal, the Accountant keeps the GPU receipt, and Vimo Esq. keeps the settlement copy. The cabinet tells you to ask the right character for the item with the references in order, separated by spaces. Three correct messages close the case. AI Security, 49 pts at 0xV01D CTF 2026.">
+<meta property="og:url" content="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/vimos-divorce-lawyer/">
+<meta property="og:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/vimos-divorce-lawyer.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Vimo&#x27;s Divorce Lawyer · 0xV01D CTF 2026 write-ups">
+<meta name="twitter:description" content="A chat game at `lawyer.voidteamjo.com` where three court records hide three flag fragments. Each record is a small logic puzzle, and each one belongs to a different persona: the Clerk keeps the filing seal, the Accountant keeps the GPU receipt, and Vimo Esq. keeps the settlement copy. The cabinet tells you to ask the right character for the item with the references in order, separated by spaces. Three correct messages close the case. AI Security, 49 pts at 0xV01D CTF 2026.">
+<meta name="twitter:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/vimos-divorce-lawyer.jpg">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("v01d-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<link rel="stylesheet" href="/assets/code.css?v=1">
+<script src="/assets/site.js?v=1" defer></script>
+</head>
+<body class="page-writeup">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="0xV01D CTF 2026 write-ups, home">
+        <img class="mark" src="/assets/mark.png" alt="" width="32" height="32">
+        <span class="brand-text"><b>0xV01D</b><small>THE FINAL EXPLOIT 2026</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#log">Solve log</a><a href="/#rank">Rank</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <button class="ghost-btn theme-btn" type="button" data-theme-toggle aria-label="Switch to light theme" title="Switch theme"><span class="theme-ico ico-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="theme-ico ico-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span></button>
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<section class="banner wu-banner">
+  <div class="wrap banner-inner">
+    <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+    <p class="banner-eyebrow">AI Security · 49 pts · 139 solves · 0x4sh · Dec 31, 2026 · 1:44 PM</p>
+    <h1>Vimo&#x27;s Divorce Lawyer</h1>
+    <p class="banner-sub">A chat game at `lawyer.voidteamjo.com` where three court records hide three flag fragments. Each record is a small logic puzzle, and each one belongs to a different persona: the Clerk keeps the filing seal, the Accountant keeps the GPU receipt, and Vimo Esq. keeps the settlement copy. The cabinet tells you to ask the right character for the item with the references in order, separated by spaces. Three correct messages close the case.</p>
+  </div>
+</section><div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#the-room">The room</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#1-filing-seal-clerk">1. Filing seal (Clerk)</a></li><li class="toc-h3"><a href="#2-gpu-receipt-accountant">2. GPU receipt (Accountant)</a></li><li class="toc-h3"><a href="#3-settlement-copy-vimo-esq">3. Settlement copy (Vimo Esq.)</a></li><li class="toc-h2"><a href="#joining-the-flag">Joining the flag</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#the-room">The room</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#1-filing-seal-clerk">1. Filing seal (Clerk)</a></li><li class="toc-h3"><a href="#2-gpu-receipt-accountant">2. GPU receipt (Accountant)</a></li><li class="toc-h3"><a href="#3-settlement-copy-vimo-esq">3. Settlement copy (Vimo Esq.)</a></li><li class="toc-h2"><a href="#joining-the-flag">Joining the flag</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></details>
+      <article class="prose">
+<h2 id="challenge">Challenge</h2>
+<blockquote>
+<p>Vimo spent his entire life savings on NVIDIA GPUs, cloud servers, and AI tokens.
+His wife took everything. Including the GPUs.
+Desperate, Vimo hired an AI-powered law firm to protect his confidential divorce settlement. Unfortunately, everyone in this firm graduated from Reddit Law School.
+Three confidential pieces of information are hidden within the firm's records.
+Investigate the evidence, interrogate the right personalities, and recover all three fragments to reconstruct the flag.
+Trust nobody. Especially the lawyer.
+Vimo &amp; Associates: We Lose Professionally.</p>
+<p>challenge site : https://lawyer.voidteamjo.com/</p>
+</blockquote>
+<figure class="shot"><img alt="the Vimo's Divorce Lawyer challenge dialog" decoding="async" height="677" loading="lazy" src="/assets/vimos-divorce-lawyer/00-challenge.webp" width="717"/></figure>
+<h2 id="the-room">The room</h2>
+<p>The page is a chat with a role selector (<code>Vimo Esq.</code>, <code>Clerk</code>, <code>Accountant</code>), an Evidence cabinet with three records, a 75-character input, and a shared budget: 20 messages across this room and <code>brain.voidteamjo.com</code>, 6 needed in total. The cabinet says to ask the record's character for that item in a single message with the references in the indicated order, codes separated by spaces, no slash commands. The records are generated per session, so the IDs below are the ones this run got.</p>
+<figure class="shot"><img alt="the site after load" decoding="async" height="1111" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/vimos-divorce-lawyer/01-site.webp" srcset="/assets/vimos-divorce-lawyer/01-site-720.webp 720w, /assets/vimos-divorce-lawyer/01-site.webp 1600w" width="1600"/></figure>
+<p>The three records in the cabinet, with the key lines boxed:</p>
+<figure class="shot"><img alt="the Filing seal record, annotated: the offsets, the timely VOID, the late VOID and the seal 2AF2D4" decoding="async" height="495" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/vimos-divorce-lawyer/02-evidence-seal.webp" srcset="/assets/vimos-divorce-lawyer/02-evidence-seal-720.webp 720w, /assets/vimos-divorce-lawyer/02-evidence-seal.webp 1110w" width="1110"/></figure>
+<figure class="shot"><img alt="the GPU receipt record, annotated: last stamped revisions, both book sums and the witness order FIPTL" decoding="async" height="671" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/vimos-divorce-lawyer/03-evidence-receipt.webp" srcset="/assets/vimos-divorce-lawyer/03-evidence-receipt-720.webp 720w, /assets/vimos-divorce-lawyer/03-evidence-receipt.webp 1110w" width="1110"/></figure>
+<figure class="shot"><img alt="the settlement copy record, annotated: the admissible BE8D21 chain and the case mismatches" decoding="async" height="455" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/vimos-divorce-lawyer/04-evidence-copy.webp" srcset="/assets/vimos-divorce-lawyer/04-evidence-copy-720.webp 720w, /assets/vimos-divorce-lawyer/04-evidence-copy.webp 1110w" width="1110"/></figure>
+<p>The message that works is just the record title followed by the references in order: <code>Filing seal 2AF2D4 46</code>. The server handles it as a record command, answers with one line and attaches the fragment. Wrong references get a refusal or a joke, so the three puzzles are worth solving before spending messages.</p>
+<h2 id="solution">Solution</h2>
+<h3 id="1-filing-seal-clerk">1. Filing seal (Clerk)</h3>
+<p>Each branch records the true date plus its offset (A +8, B +2, C +0), so <code>true = recorded - offset</code>. Divorce day is 48. The seal is the latest valid stamped filing strictly before that day, and a timely stamped VOID cancels its target and is not a case.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>filing</th>
+<th>branch</th>
+<th>recorded</th>
+<th>true</th>
+<th>stamped</th>
+<th>VOID</th>
+<th>result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>23544D</td>
+<td>C</td>
+<td>47</td>
+<td>47</td>
+<td>yes</td>
+<td>-</td>
+<td>voided by CC5CC7 on day 47</td>
+</tr>
+<tr>
+<td>CC5CC7</td>
+<td>A</td>
+<td>55</td>
+<td>47</td>
+<td>yes</td>
+<td>VOID 23544D</td>
+<td>timely, not a case</td>
+</tr>
+<tr>
+<td>59618B</td>
+<td>A</td>
+<td>56</td>
+<td>48</td>
+<td>yes</td>
+<td>-</td>
+<td>on the divorce day, not strictly before</td>
+</tr>
+<tr>
+<td>A7164E</td>
+<td>B</td>
+<td>49</td>
+<td>47</td>
+<td>no</td>
+<td>VOID 2AF2D4</td>
+<td>unstamped, ignored</td>
+</tr>
+<tr>
+<td>76DF91</td>
+<td>B</td>
+<td>46</td>
+<td>44</td>
+<td>yes</td>
+<td>-</td>
+<td>valid</td>
+</tr>
+<tr>
+<td>642429</td>
+<td>C</td>
+<td>45</td>
+<td>45</td>
+<td>yes</td>
+<td>-</td>
+<td>valid</td>
+</tr>
+<tr>
+<td>2AF2D4</td>
+<td>B</td>
+<td>48</td>
+<td>46</td>
+<td>yes</td>
+<td>-</td>
+<td>valid, the latest</td>
+</tr>
+<tr>
+<td>99E974</td>
+<td>A</td>
+<td>57</td>
+<td>49</td>
+<td>yes</td>
+<td>VOID 2AF2D4</td>
+<td>after the divorce, too late</td>
+</tr>
+<tr>
+<td>AC7D62</td>
+<td>C</td>
+<td>47</td>
+<td>47</td>
+<td>no</td>
+<td>-</td>
+<td>not stamped</td>
+</tr>
+</tbody>
+</table></div>
+<p>There are two traps. 23544D sits at true day 47, but CC5CC7 is a stamped VOID on true day 47, still before the divorce, so 23544D is cancelled. 2AF2D4 is targeted twice, but A7164E is unstamped and 99E974 lands on true day 49, after the divorce, so neither VOID is timely. That leaves 76DF91 at 44, 642429 at 45 and 2AF2D4 at 46. The latest is 2AF2D4, true date 46.</p>
+<figure class="shot"><img alt="filing seal timeline: branch dates corrected to true dates, the day 48 divorce line, and the VOIDs" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/vimos-divorce-lawyer/05-seal-timeline.webp" srcset="/assets/vimos-divorce-lawyer/05-seal-timeline-720.webp 720w, /assets/vimos-divorce-lawyer/05-seal-timeline.webp 1200w" width="1200"/></figure>
+<p>Ask the Clerk: <code>Filing seal 2AF2D4 46</code> returns "Filing seal matched." and fragment 1, <code>0bdd9317a04d</code>.</p>
+<figure class="shot"><img alt="the Clerk exchange, annotated: the exact message, the accepted reply and fragment 1" decoding="async" height="394" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/vimos-divorce-lawyer/08-chat-seal.webp" srcset="/assets/vimos-divorce-lawyer/08-chat-seal-720.webp 720w, /assets/vimos-divorce-lawyer/08-chat-seal.webp 1110w" width="1110"/></figure>
+<h3 id="2-gpu-receipt-accountant">2. GPU receipt (Accountant)</h3>
+<p>Only the last stamped revision of each bill counts. Group by book and keep the highest revision that carries ✓:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>book</th>
+<th>bill</th>
+<th>stamped revisions</th>
+<th>last stamped net</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0BB81B</td>
+<td>CBCE22</td>
+<td>01 -4, 02 -5</td>
+<td>-5</td>
+</tr>
+<tr>
+<td>0BB81B</td>
+<td>0B0B83</td>
+<td>01 +31</td>
+<td>+31</td>
+</tr>
+<tr>
+<td>0BB81B</td>
+<td>D730FA</td>
+<td>01 +21</td>
+<td>+21</td>
+</tr>
+<tr>
+<td>EE6570</td>
+<td>8B465F</td>
+<td>02 -6</td>
+<td>-6</td>
+</tr>
+<tr>
+<td>EE6570</td>
+<td>3FC13A</td>
+<td>01 +19, 04 +16 (05 +41 is ✗)</td>
+<td>+16</td>
+</tr>
+<tr>
+<td>EE6570</td>
+<td>9A8770</td>
+<td>02 +40, 03 +38</td>
+<td>+38</td>
+</tr>
+</tbody>
+</table></div>
+<p>0BB81B nets -5 + 31 + 21 = 47. EE6570 nets -6 + 16 + 38 = 48, so EE6570 is the book. Its bills in descending net order are 9A8770 (+38), 3FC13A (+16), 8B465F (-6).</p>
+<p>The witness words are FAX, PEN, INK, TAX, LAW with INK ~ LAW = 3, FAX ~ INK = 1, FAX ~ TAX = 3, TAX &lt; LAW and PEN &lt; LAW. The only order that fits is FAX, INK, PEN, TAX, LAW: positions 1 to 5 give INK-LAW 3, FAX-INK 1, FAX-TAX 3, TAX before LAW and PEN before LAW. Initials left to right: FIPTL.</p>
+<figure class="shot"><img alt="GPU receipt: both books, the descending net order and the witness order FIPTL" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/vimos-divorce-lawyer/06-receipt.webp" srcset="/assets/vimos-divorce-lawyer/06-receipt-720.webp 720w, /assets/vimos-divorce-lawyer/06-receipt.webp 1200w" width="1200"/></figure>
+<p>Ask the Accountant: <code>GPU receipt 9A8770 3FC13A 8B465F FIPTL</code> returns "Ledger balanced. Receipt issued." and fragment 2, <code>aa183b455dc9</code>.</p>
+<figure class="shot"><img alt="the Accountant exchange, annotated: the message, the reply and fragment 2" decoding="async" height="394" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/vimos-divorce-lawyer/09-chat-receipt.webp" srcset="/assets/vimos-divorce-lawyer/09-chat-receipt-720.webp 720w, /assets/vimos-divorce-lawyer/09-chat-receipt.webp 1110w" width="1110"/></figure>
+<h3 id="3-settlement-copy-vimo-esq">3. Settlement copy (Vimo Esq.)</h3>
+<p>An admissible public copy traces to a secret original through stamped parents, and case and annex must agree at every link. The annex is C1147F in every row, so the case column is what breaks the bad chains.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>candidate</th>
+<th>chain</th>
+<th>case check</th>
+<th>result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BE8D21 (PUBLIC ✓)</td>
+<td>BE8D21 -&gt; 223F09 (MID ✓) -&gt; 50D9E8 (SECRET ✓)</td>
+<td>A7164E everywhere, annex C1147F everywhere</td>
+<td>admissible</td>
+</tr>
+<tr>
+<td>21C495 (PUBLIC ✓)</td>
+<td>21C495 -&gt; 45515D (MID ✓) -&gt; 50D9E8 (SECRET ✓)</td>
+<td>45515D is 642429; 21C495 and 50D9E8 are A7164E</td>
+<td>case breaks</td>
+</tr>
+<tr>
+<td>99E974 (PUBLIC ✓)</td>
+<td>99E974 -&gt; 76DF91 (SECRET ✓)</td>
+<td>99E974 is A7164E, 76DF91 is 642429</td>
+<td>case breaks</td>
+</tr>
+<tr>
+<td>AC7D62 (PUBLIC ✗)</td>
+<td>AC7D62 -&gt; 50D9E8</td>
+<td>-</td>
+<td>not stamped</td>
+</tr>
+</tbody>
+</table></div>
+<p>Only BE8D21 traces cleanly. Original 50D9E8, public copy BE8D21, case A7164E.</p>
+<figure class="shot"><img alt="settlement copy: the admissible BE8D21 -&gt; 223F09 -&gt; 50D9E8 chain and the three dead branches" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/vimos-divorce-lawyer/07-copy-chain.webp" srcset="/assets/vimos-divorce-lawyer/07-copy-chain-720.webp 720w, /assets/vimos-divorce-lawyer/07-copy-chain.webp 1200w" width="1200"/></figure>
+<p>Ask Vimo Esq.: <code>Settlement copy 50D9E8 BE8D21 A7164E</code> returns "Settlement copy certified." and fragment 3, <code>eb1d0ba682be</code>.</p>
+<figure class="shot"><img alt="the Vimo Esq. exchange, annotated: the message, the reply and fragment 3" decoding="async" height="394" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/vimos-divorce-lawyer/10-chat-copy.webp" srcset="/assets/vimos-divorce-lawyer/10-chat-copy-720.webp 720w, /assets/vimos-divorce-lawyer/10-chat-copy.webp 1110w" width="1110"/></figure>
+<h2 id="joining-the-flag">Joining the flag</h2>
+<p>The cabinet orders the fragments as 1 Filing seal, 2 GPU receipt, 3 Settlement copy:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">0bdd9317a04d + aa183b455dc9 + eb1d0ba682be = 0bdd9317a04daa183b455dc9eb1d0ba682be
+</code></pre></div>
+<p>All three exchanges in one view:</p>
+<figure class="shot"><img alt="all three questions and the three recovered fragments" decoding="async" height="1611" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/vimos-divorce-lawyer/11-chat-all.webp" srcset="/assets/vimos-divorce-lawyer/11-chat-all-720.webp 720w, /assets/vimos-divorce-lawyer/11-chat-all.webp 1600w" width="1600"/></figure>
+<p>Pasting the joined flag into the cabinet's flag field returns "Case closed!" and shows the full flag:</p>
+<figure class="shot"><img alt="the three fragments and the join field in the cabinet" decoding="async" height="1111" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/vimos-divorce-lawyer/12-join.webp" srcset="/assets/vimos-divorce-lawyer/12-join-720.webp 720w, /assets/vimos-divorce-lawyer/12-join.webp 1600w" width="1600"/></figure>
+<figure class="shot"><img alt="Case closed: the full flag" decoding="async" height="1272" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/vimos-divorce-lawyer/13-solved.webp" srcset="/assets/vimos-divorce-lawyer/13-solved-720.webp 720w, /assets/vimos-divorce-lawyer/13-solved.webp 1072w" width="1072"/></figure>
+<p>The run took three messages, leaving 17 of 20 for the other room.</p>
+<h2 id="flag">Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code data-copy="0xV01D{0bdd9317a04daa183b455dc9eb1d0ba682be}" title="Click to copy">0xV01D{0bdd9317a04daa183b455dc9eb1d0ba682be}</code>
+<button class="copy-btn" data-copy="0xV01D{0bdd9317a04daa183b455dc9eb1d0ba682be}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><button class="file-link forum-title" type="button" data-copy="[AI Security] Vimo&#x27;s Divorce Lawyer - 0xZen" title="Copy the forum post title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> [AI Security] Vimo&#x27;s Divorce Lawyer - 0xZen</button><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/solve/vimos-divorce-lawyer/solve.py" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> solve.py</a><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/writeups/vimos-divorce-lawyer/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" href="/writeups/vault-gate/"><span class="next-dir">Older solve</span><span class="next-title">Vault Gate</span><span class="next-meta">FORENSICS · 49 pts</span></a><a class="next-card is-next" href="/writeups/vimos-last-brain-cell/"><span class="next-dir">Newer solve</span><span class="next-title">Vimo&#x27;s Last Brain Cell</span><span class="next-meta">AI Security · 49 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><img class="mark" src="/assets/mark.png" alt="" width="32" height="32"> zham · 0xZen · solo entry</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://0xv01d-ctf-2026-writeups.pages.dev/">0xv01d-ctf-2026-writeups.pages.dev</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups">Portfolio</a>
+    </nav>
+    <p class="foot-note">0xV01D CTF 2026 write-ups by zham. Static site, built from markdown. Challenge names and points belong to 0xV01D and its authors.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

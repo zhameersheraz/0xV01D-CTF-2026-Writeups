@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Morrow Annex · 0xV01D CTF 2026 write-ups</title>
+<meta name="description" content="The second handout built on the same little arcade engine as Ghost Floor: `index.html`, `ui.js`, `ui.css` and `engine.js` are byte-identical, and only `case.js` changes: this time `type: &quot;night&quot;`. The annex&#x27;s overnight walk must stamp three checkpoints and reach the exit within 95 minutes, with a badge, service doors and camera sweeps on the board. The shortest walk is 38 moves, exactly three replays tie at that length, and the A-Z tie-break picks one of them. REVERSE ENGINEERING, 49 pts at 0xV01D CTF 2026.">
+<link rel="canonical" href="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/the-morrow-annex/">
+<meta name="theme-color" content="#0e1318">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="0xV01D CTF 2026 write-ups">
+<meta property="og:title" content="The Morrow Annex · 0xV01D CTF 2026 write-ups">
+<meta property="og:description" content="The second handout built on the same little arcade engine as Ghost Floor: `index.html`, `ui.js`, `ui.css` and `engine.js` are byte-identical, and only `case.js` changes: this time `type: &quot;night&quot;`. The annex&#x27;s overnight walk must stamp three checkpoints and reach the exit within 95 minutes, with a badge, service doors and camera sweeps on the board. The shortest walk is 38 moves, exactly three replays tie at that length, and the A-Z tie-break picks one of them. REVERSE ENGINEERING, 49 pts at 0xV01D CTF 2026.">
+<meta property="og:url" content="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/the-morrow-annex/">
+<meta property="og:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/the-morrow-annex.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Morrow Annex · 0xV01D CTF 2026 write-ups">
+<meta name="twitter:description" content="The second handout built on the same little arcade engine as Ghost Floor: `index.html`, `ui.js`, `ui.css` and `engine.js` are byte-identical, and only `case.js` changes: this time `type: &quot;night&quot;`. The annex&#x27;s overnight walk must stamp three checkpoints and reach the exit within 95 minutes, with a badge, service doors and camera sweeps on the board. The shortest walk is 38 moves, exactly three replays tie at that length, and the A-Z tie-break picks one of them. REVERSE ENGINEERING, 49 pts at 0xV01D CTF 2026.">
+<meta name="twitter:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/the-morrow-annex.jpg">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("v01d-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<link rel="stylesheet" href="/assets/code.css?v=1">
+<script src="/assets/site.js?v=1" defer></script>
+</head>
+<body class="page-writeup">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="0xV01D CTF 2026 write-ups, home">
+        <img class="mark" src="/assets/mark.png" alt="" width="32" height="32">
+        <span class="brand-text"><b>0xV01D</b><small>THE FINAL EXPLOIT 2026</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#log">Solve log</a><a href="/#rank">Rank</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <button class="ghost-btn theme-btn" type="button" data-theme-toggle aria-label="Switch to light theme" title="Switch theme"><span class="theme-ico ico-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="theme-ico ico-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span></button>
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<section class="banner wu-banner">
+  <div class="wrap banner-inner">
+    <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+    <p class="banner-eyebrow">REVERSE ENGINEERING · 49 pts · 110 solves · 0xCicada · Dec 30, 2026 · 7:31 PM</p>
+    <h1>The Morrow Annex</h1>
+    <p class="banner-sub">The second handout built on the same little arcade engine as Ghost Floor: `index.html`, `ui.js`, `ui.css` and `engine.js` are byte-identical, and only `case.js` changes: this time `type: &quot;night&quot;`. The annex&#x27;s overnight walk must stamp three checkpoints and reach the exit within 95 minutes, with a badge, service doors and camera sweeps on the board. The shortest walk is 38 moves, exactly three replays tie at that length, and the A-Z tie-break picks one of them.</p>
+  </div>
+</section><div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#the-annex">The annex</a></li><li class="toc-h3"><a href="#the-night-rules">The night rules</a></li><li class="toc-h3"><a href="#the-walk">The walk</a></li><li class="toc-h3"><a href="#shortest-then-a-z-first">Shortest, then A-Z first</a></li><li class="toc-h3"><a href="#validating-in-the-game">Validating in the game</a></li><li class="toc-h3"><a href="#the-scripts">The scripts</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#the-annex">The annex</a></li><li class="toc-h3"><a href="#the-night-rules">The night rules</a></li><li class="toc-h3"><a href="#the-walk">The walk</a></li><li class="toc-h3"><a href="#shortest-then-a-z-first">Shortest, then A-Z first</a></li><li class="toc-h3"><a href="#validating-in-the-game">Validating in the game</a></li><li class="toc-h3"><a href="#the-scripts">The scripts</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></details>
+      <article class="prose">
+<h2 id="challenge">Challenge</h2>
+<blockquote>
+<p>The annex lost its overnight sign-off. Replay the missing walk, stamp all three checkpoints and reach the exit before the tape cuts.</p>
+<p>Flag format: 0xV01D{...}</p>
+</blockquote>
+<figure class="shot"><img alt="the Morrow Annex challenge dialog" decoding="async" height="496" loading="lazy" src="/assets/the-morrow-annex/01-challenge.webp" width="783"/></figure>
+<p>Handout: <code>The Morrow Annex.zip</code> (9,954 bytes, SHA-256 <code>cf9069bcedc33f5370d44464e337888ae8c306474e386dc710866256074e1e6b</code>) with the same six local files:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>bytes</th>
+<th>what it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>README.md</code></td>
+<td>677</td>
+<td>same spec: shortest winning replay, A-Z tie-break, SHA-256, first 32 hex</td>
+</tr>
+<tr>
+<td><code>case.js</code></td>
+<td>624</td>
+<td><code>type: "night"</code>, the 17×11 map, <code>deadline: 95</code></td>
+</tr>
+<tr>
+<td><code>engine.js</code></td>
+<td>4,745</td>
+<td><code>Arcade</code>: <code>night</code> / <code>rally</code> / <code>ghost</code> rules, <code>replay()</code>, <code>flag()</code>, identical to Ghost Floor</td>
+</tr>
+<tr>
+<td><code>index.html</code></td>
+<td>1,948</td>
+<td>the page (identical)</td>
+</tr>
+<tr>
+<td><code>ui.js</code></td>
+<td>10,218</td>
+<td>board renderer, replay runner, receipt export (identical)</td>
+</tr>
+<tr>
+<td><code>ui.css</code></td>
+<td>5,202</td>
+<td>styling (identical)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The README is the same spec as before:</p>
+<blockquote>
+<p>Open index.html to play, or inspect engine.js and the puzzle data in case.js to construct a replay. Import your replay in the game to validate it. Choose the shortest winning uppercase sequence. For equal lengths, choose the lexicographically smallest sequence using ordinary A-Z ordering. Hash those characters only with SHA-256 and use the first 32 lowercase hex digits inside 0xV01D{...}. The Candidate Flag button does this for your finished replay.</p>
+</blockquote>
+<h2 id="solution">Solution</h2>
+<h3 id="the-annex">The annex</h3>
+<p><code>case.js</code> is the whole level: 17×11 rows, <code>type: "night"</code>, <code>deadline: 95</code>. There is no <code>start</code> field: <code>nightStart()</code> hard-codes <code>[1,1]</code>.</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">    01234567890123456
+ 0  #################
+ 1  #.B...#....C...E#
+ 2  #.###.#.##.###.##
+ 3  #...#...#......##
+ 4  ###.#####.D.#..##
+ 5  #1......C...#..##
+ 6  #.#####.###.#.###
+ 7  #.....#.3...#2..#
+ 8  ###.#.###D#####.#
+ 9  #...#.....C.....#
+10  #################
+</code></pre></div>
+<ul>
+<li>start (1,1), exit <code>E</code> at (15,1);</li>
+<li>checkpoints <code>1</code> (1,5), <code>3</code> (8,7), <code>2</code> (13,7): note the layout order is 1, 3, 2, not 1, 2, 3;</li>
+<li><code>B</code> badge (2,1); <code>D</code> service doors (10,4) and (9,8); <code>C</code> cameras (11,1), (8,5) and (10,9).</li>
+</ul>
+<figure class="shot"><img alt="the annex with the 38-move walk numbered by minute" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-morrow-annex/02-board.webp" srcset="/assets/the-morrow-annex/02-board-720.webp 720w, /assets/the-morrow-annex/02-board.webp 1200w" width="1200"/></figure>
+<h3 id="the-night-rules">The night rules</h3>
+<p><code>replay(data, "night", route)</code> runs <code>night(data, state, input)</code> once per character and stops when <code>rule.win()</code> is true: <code>win</code> is "standing on <code>E</code>". So a valid replay ends on <code>E</code>.</p>
+<figure class="shot"><img alt="engine.js nightStart() + night(): the complete rule set, annotated" decoding="async" height="742" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-morrow-annex/03-rules.webp" srcset="/assets/the-morrow-annex/03-rules-720.webp 720w, /assets/the-morrow-annex/03-rules.webp 1180w" width="1180"/></figure>
+<ul>
+<li>state is cell, minute, badge token and a 3-bit stamp mask; every control costs one minute, <code>W</code> included;</li>
+<li><code>minute &gt; 95</code> → dead;</li>
+<li><code>B</code> sets the badge; <code>1</code>, <code>2</code>, <code>3</code> OR in bits 1, 2, 4; <code>E</code> needs all three (<code>stamps === 7</code>);</li>
+<li><code>D</code> needs the badge <strong>and</strong> <code>(minute + 2) % 5 ≤ 1</code>, i.e. minute ≡ 3 or 4 (mod 5);</li>
+<li><code>C</code> is only passable on minute ≡ 3 (mod 4).</li>
+</ul>
+<figure class="shot"><img alt="the clock: camera minutes, door minutes, and the stamp bits" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-morrow-annex/04-clock.webp" srcset="/assets/the-morrow-annex/04-clock-720.webp 720w, /assets/the-morrow-annex/04-clock.webp 1200w" width="1200"/></figure>
+<h3 id="the-walk">The walk</h3>
+<p>The map decides almost everything. Ignoring the clock, the shortest distance from the start through the three checkpoints to <code>E</code> is:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>order</th>
+<th>S→first</th>
+<th>→second</th>
+<th>→third</th>
+<th>→E</th>
+<th>total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1 → 3 → 2</strong></td>
+<td>8</td>
+<td>9</td>
+<td>13</td>
+<td>8</td>
+<td><strong>38</strong></td>
+</tr>
+<tr>
+<td>3 → 1 → 2</td>
+<td>13</td>
+<td>9</td>
+<td>18</td>
+<td>8</td>
+<td>48</td>
+</tr>
+<tr>
+<td>1 → 2 → 3</td>
+<td>8</td>
+<td>18</td>
+<td>13</td>
+<td>13</td>
+<td>52</td>
+</tr>
+<tr>
+<td>2 → 3 → 1</td>
+<td>22</td>
+<td>13</td>
+<td>9</td>
+<td>18</td>
+<td>62</td>
+</tr>
+<tr>
+<td>2 → 1 → 3</td>
+<td>22</td>
+<td>18</td>
+<td>9</td>
+<td>13</td>
+<td>62</td>
+</tr>
+<tr>
+<td>3 → 2 → 1</td>
+<td>13</td>
+<td>13</td>
+<td>18</td>
+<td>18</td>
+<td>62</td>
+</tr>
+</tbody>
+</table></div>
+<p>So 1 → 3 → 2 is the only order worth walking, and its 38 static moves are already a legal replay: the clock rules never bind, because the walk steps on no <code>C</code>, no <code>D</code> and no <code>B</code>, and never waits. It reaches <code>E</code> at minute 38 of 95 with stamps <code>111</code> and no badge.</p>
+<p>The optimal replay is 38 moves:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">DDRRDDLLRRRRRRDDRRRRUUUURRDDDDUURUUUUR
+</code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>leg</th>
+<th>minutes</th>
+<th>moves</th>
+<th>length</th>
+<th>what happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>start → 1</td>
+<td>1-8</td>
+<td><code>DDRRDDLL</code></td>
+<td>8</td>
+<td>down to (1,3) ((1,4) is a wall), right to (3,3), down to (3,5), left along row 5 to stamp <code>1</code> at (1,5); stamps <code>001</code></td>
+</tr>
+<tr>
+<td>1 → 3</td>
+<td>9-17</td>
+<td><code>RRRRRRDDR</code></td>
+<td>9</td>
+<td>row 5 to (7,5), down to (7,7), right to stamp <code>3</code> at (8,7); stamps <code>101</code></td>
+</tr>
+<tr>
+<td>3 → 2</td>
+<td>18-30</td>
+<td><code>RRRUUUURRDDDD</code></td>
+<td>13</td>
+<td>right to (11,7), up col 11 to (11,3), right to (13,3), down to stamp <code>2</code> at (13,7); stamps <code>111</code></td>
+</tr>
+<tr>
+<td>2 → E</td>
+<td>31-38</td>
+<td><code>UURUUUUR</code></td>
+<td>8</td>
+<td>up to (13,5), right to (14,5), up to (14,1), right into <code>E</code> at (15,1)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every minute:</p>
+<figure class="shot"><img alt="the 38-minute trace: minute, move, cell, tile, badge, stamp bits" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-morrow-annex/05-trace.webp" srcset="/assets/the-morrow-annex/05-trace-720.webp 720w, /assets/the-morrow-annex/05-trace.webp 1200w" width="1200"/></figure>
+<h3 id="shortest-then-a-z-first">Shortest, then A-Z first</h3>
+<p>Two searches agree on the answer:</p>
+<ol>
+<li><strong>Forward BFS</strong> over <code>(cell, minute, badge, stamps)</code> (minute is the depth, since every control costs one), expanding <code>D, L, R, U, W</code> in that order and keeping the frontier in path order. The first win generated is both shortest and lexicographically smallest.</li>
+<li><strong>Backward DP</strong> over the same state plus a greedy walk that always takes the first legal move keeping the distance decreasing; same string.</li>
+</ol>
+<p>A DP count over the state space shows there are only <strong>three</strong> winning replays of length 38 (the next length, 39, has 114; each is one of the three shortest with a single extra step inserted). All three share the first 32 moves and differ only in how they get from (13,5) to <code>E</code>:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">DDRRDDLLRRRRRRDDRRRRUUUURRDDDDUU + RUUUUR   &lt;- answer: R at minute 33
+                                   URUUUR
+                                   UURUUR
+</code></pre></div>
+<p><code>R &lt; U</code>, so the first is the A-Z-first 38-move replay. The other two are valid and finish in the same time, but their receipts (<code>0xV01D{e927259e70ffadad359bc82570fa8db3}</code> and <code>0xV01D{991e55d38f53431e50e6511de893c8f2}</code>) are not the flag.</p>
+<h3 id="validating-in-the-game">Validating in the game</h3>
+<p>The page was opened locally in headless Chromium, the sequence pasted into <strong>Replay sequence</strong>, <strong>Replay</strong> pressed, then <strong>Candidate flag</strong>:</p>
+<ul>
+<li>metrics: <code>Minute 38 / 95 · Badge - · Stamps 111</code></li>
+<li>status: <code>Replay reached the finish. Export a candidate flag after checking its time and tie-break.</code></li>
+<li>receipt: <code>0xV01D{a33392f45b995a93e5966963bbdabf4b}</code></li>
+</ul>
+<figure class="shot"><img alt="the real page after replaying the 38-move walk and exporting the candidate flag" decoding="async" height="936" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-morrow-annex/06-replay.webp" srcset="/assets/the-morrow-annex/06-replay-720.webp 720w, /assets/the-morrow-annex/06-replay.webp 1180w" width="1180"/></figure>
+<h3 id="the-scripts">The scripts</h3>
+<p><code>solve.js</code> loads <code>case.js</code> and <code>engine.js</code> and runs the ordered BFS; <code>verify.js</code> is the backward DP plus greedy walk; <code>all38.js</code> uses the DP table to enumerate every shortest replay.</p>
+<figure class="shot"><img alt="solve.js: ordered BFS over (cell, minute, badge, stamps) → shortest + A-Z-first walk → SHA-256 → flag" decoding="async" height="1168" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-morrow-annex/07-script.webp" srcset="/assets/the-morrow-annex/07-script-720.webp 720w, /assets/the-morrow-annex/07-script.webp 1201w" width="1201"/></figure>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">$ node solve.js
+shortest length : 38
+sequence        : DDRRDDLLRRRRRRDDRRRRUUUURRDDDDUURUUUUR
+replay check    : OK  t=38  pos=15,1  stamps=7
+sha256          : a33392f45b995a93e5966963bbdabf4bdbf0dab3b0c4f4e8c5082707705b8066
+flag            : 0xV01D{a33392f45b995a93e5966963bbdabf4b}
+$ node verify.js
+backward dp     : 38 moves
+greedy replay   : DDRRDDLLRRRRRRDDRRRRUUUURRDDDDUURUUUUR
+matches bfs     : true
+$ node all38.js
+shortest 38  count 3
+DDRRDDLLRRRRRRDDRRRRUUUURRDDDDUURUUUUR  0xV01D{a33392f45b995a93e5966963bbdabf4b}
+DDRRDDLLRRRRRRDDRRRRUUUURRDDDDUUURUUUR  0xV01D{e927259e70ffadad359bc82570fa8db3}
+DDRRDDLLRRRRRRDDRRRRUUUURRDDDDUUUURUUR  0xV01D{991e55d38f53431e50e6511de893c8f2}
+$ printf '%s' DDRRDDLLRRRRRRDDRRRRUUUURRDDDDUURUUUUR | sha256sum
+a33392f45b995a93e5966963bbdabf4bdbf0dab3b0c4f4e8c5082707705b8066 *-
+</code></pre></div>
+<figure class="shot"><img alt="rendered transcript: solve.js, verify.js, all38.js, sha256sum" decoding="async" height="564" loading="lazy" src="/assets/the-morrow-annex/08-solver.webp" width="852"/></figure>
+<h2 id="flag">Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code data-copy="0xV01D{a33392f45b995a93e5966963bbdabf4b}" title="Click to copy">0xV01D{a33392f45b995a93e5966963bbdabf4b}</code>
+<button class="copy-btn" data-copy="0xV01D{a33392f45b995a93e5966963bbdabf4b}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><button class="file-link forum-title" type="button" data-copy="[REVERSE ENGINEERING] The Morrow Annex - 0xZen" title="Copy the forum post title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> [REVERSE ENGINEERING] The Morrow Annex - 0xZen</button><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/solve/the-morrow-annex/solve.js" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> solve.js</a><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/writeups/the-morrow-annex/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" href="/writeups/ghost-floor/"><span class="next-dir">Older solve</span><span class="next-title">Ghost Floor</span><span class="next-meta">REVERSE ENGINEERING · 49 pts</span></a><a class="next-card is-next" href="/writeups/overclock-circuit/"><span class="next-dir">Newer solve</span><span class="next-title">Overclock Circuit</span><span class="next-meta">REVERSE ENGINEERING · 49 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><img class="mark" src="/assets/mark.png" alt="" width="32" height="32"> zham · 0xZen · solo entry</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://0xv01d-ctf-2026-writeups.pages.dev/">0xv01d-ctf-2026-writeups.pages.dev</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups">Portfolio</a>
+    </nav>
+    <p class="foot-note">0xV01D CTF 2026 write-ups by zham. Static site, built from markdown. Challenge names and points belong to 0xV01D and its authors.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

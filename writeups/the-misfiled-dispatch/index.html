@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Misfiled Dispatch · 0xV01D CTF 2026 write-ups</title>
+<meta name="description" content="Seventy-two trays lost their names: 188 precedence edges and 46 &quot;distance between paired arrivals&quot; clues are all that is left, and they describe exactly one total order. It is a constraint puzzle: give every tray a domain of positions, and plain propagation pins all 72 of them in 7 rounds, no guessing. MISC, 49 pts at 0xV01D CTF 2026.">
+<link rel="canonical" href="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/the-misfiled-dispatch/">
+<meta name="theme-color" content="#0e1318">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="0xV01D CTF 2026 write-ups">
+<meta property="og:title" content="The Misfiled Dispatch · 0xV01D CTF 2026 write-ups">
+<meta property="og:description" content="Seventy-two trays lost their names: 188 precedence edges and 46 &quot;distance between paired arrivals&quot; clues are all that is left, and they describe exactly one total order. It is a constraint puzzle: give every tray a domain of positions, and plain propagation pins all 72 of them in 7 rounds, no guessing. MISC, 49 pts at 0xV01D CTF 2026.">
+<meta property="og:url" content="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/the-misfiled-dispatch/">
+<meta property="og:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/the-misfiled-dispatch.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Misfiled Dispatch · 0xV01D CTF 2026 write-ups">
+<meta name="twitter:description" content="Seventy-two trays lost their names: 188 precedence edges and 46 &quot;distance between paired arrivals&quot; clues are all that is left, and they describe exactly one total order. It is a constraint puzzle: give every tray a domain of positions, and plain propagation pins all 72 of them in 7 rounds, no guessing. MISC, 49 pts at 0xV01D CTF 2026.">
+<meta name="twitter:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/the-misfiled-dispatch.jpg">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("v01d-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<link rel="stylesheet" href="/assets/code.css?v=1">
+<script src="/assets/site.js?v=1" defer></script>
+</head>
+<body class="page-writeup">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="0xV01D CTF 2026 write-ups, home">
+        <img class="mark" src="/assets/mark.png" alt="" width="32" height="32">
+        <span class="brand-text"><b>0xV01D</b><small>THE FINAL EXPLOIT 2026</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#log">Solve log</a><a href="/#rank">Rank</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <button class="ghost-btn theme-btn" type="button" data-theme-toggle aria-label="Switch to light theme" title="Switch theme"><span class="theme-ico ico-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="theme-ico ico-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span></button>
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<section class="banner wu-banner">
+  <div class="wrap banner-inner">
+    <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+    <p class="banner-eyebrow">MISC · 49 pts · 136 solves · 0xCicada · Dec 30, 2026 · 8:25 PM</p>
+    <h1>The Misfiled Dispatch</h1>
+    <p class="banner-sub">Seventy-two trays lost their names: 188 precedence edges and 46 &quot;distance between paired arrivals&quot; clues are all that is left, and they describe exactly one total order. It is a constraint puzzle: give every tray a domain of positions, and plain propagation pins all 72 of them in 7 rounds, no guessing.</p>
+  </div>
+</section><div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#the-clues">The clues</a></li><li class="toc-h3"><a href="#domains-and-propagation">Domains and propagation</a></li><li class="toc-h3"><a href="#the-order">The order</a></li><li class="toc-h3"><a href="#a-second-independent-search">A second, independent search</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#the-clues">The clues</a></li><li class="toc-h3"><a href="#domains-and-propagation">Domains and propagation</a></li><li class="toc-h3"><a href="#the-order">The order</a></li><li class="toc-h3"><a href="#a-second-independent-search">A second, independent search</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></details>
+      <article class="prose">
+<h2 id="challenge">Challenge</h2>
+<blockquote>
+<p>A pneumatic mailroom lost the names of its trays. Its monitoring log preserved precedence rules and the distance between paired arrivals.</p>
+<p>Flag format: 0xV01D{...}</p>
+</blockquote>
+<figure class="shot"><img alt="the Misfiled Dispatch challenge dialog" decoding="async" height="428" loading="lazy" src="/assets/the-misfiled-dispatch/01-challenge.webp" width="686"/></figure>
+<p>Handout: <code>The Misfiled Dispatch.zip</code> (2,518 bytes, SHA-256 <code>8d2a7a5abe1ce114642a5e768d04bcd86061e3a3ad897afbd4935744cafd9c8d</code>) with two files:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>bytes</th>
+<th>SHA-256</th>
+<th>what it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>README.md</code></td>
+<td>455</td>
+<td><code>5c0dc773…691102f</code></td>
+<td>the rules and the flag recipe</td>
+</tr>
+<tr>
+<td><code>trays.json</code></td>
+<td>16,093</td>
+<td><code>749332c5…1093a2e</code></td>
+<td><code>ids</code> (72), <code>edges</code> (188), <code>spacing</code> (46)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The README states the rules:</p>
+<blockquote>
+<p>Arrange all 72 tray IDs exactly once. Each edge [a,b] means a precedes b. Each spacing [a,b,k] means b is exactly k positions after a. The clues have one total order. Join the IDs in that order using colons. SHA-256 and wrap the first 32 lowercase hex characters in <code>0xV01D{...}</code>.</p>
+</blockquote>
+<h2 id="solution">Solution</h2>
+<h3 id="the-clues">The clues</h3>
+<ul>
+<li><strong>72 tray ids</strong>, 12 lowercase hex characters each, all distinct.</li>
+<li><strong>188 edges</strong> <code>[a, b]</code>: <code>pos[a] &lt; pos[b]</code>.</li>
+<li><strong>46 spacing clues</strong> <code>[a, b, k]</code>: <code>pos[b] = pos[a] + k</code>, with <code>k</code> between 1 and 60; 19 of them are <code>k = 1</code> (b is the very next tray).</li>
+</ul>
+<p>The precedence edges alone are weak: their transitive closure compares 1429 of the 2556 tray pairs, and propagating the edge bounds to a fixpoint (14 rounds) leaves 3,884 candidate <code>(tray, position)</code> pairs with <strong>zero</strong> positions pinned. The spacing clues are what turn the partial order into a single chain.</p>
+<h3 id="domains-and-propagation">Domains and propagation</h3>
+<p>Give every tray a 72-bit domain of positions, initially all 72 bits set. Three sound rules are applied until nothing changes:</p>
+<ul>
+<li><strong>edge</strong> <code>a → b</code>: <code>dom[a]</code> loses every position <code>p ≥ max(dom[b])</code>, and <code>dom[b]</code> loses every position <code>q ≤ min(dom[a])</code>, arc consistency for <code>pos[a] &lt; pos[b]</code>;</li>
+<li><strong>spacing</strong> <code>[a, b, k]</code>: <code>dom[b] &amp;= dom[a] &lt;&lt; k</code> and <code>dom[a] &amp;= dom[b] &gt;&gt; k</code>: only pairs exactly <code>k</code> apart survive;</li>
+<li><strong>singleton</strong>: when a tray has a single position left, remove that position from every other tray.</li>
+</ul>
+<figure class="shot"><img alt="constraint propagation: candidate pairs per round and positions pinned per round" decoding="async" height="590" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-misfiled-dispatch/02-propagation.webp" srcset="/assets/the-misfiled-dispatch/02-propagation-720.webp 720w, /assets/the-misfiled-dispatch/02-propagation.webp 1200w" width="1200"/></figure>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>round</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+<th>7</th>
+<th>8</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>candidate pairs</td>
+<td>5184</td>
+<td>3417</td>
+<td>1208</td>
+<td>526</td>
+<td>233</td>
+<td>120</td>
+<td>82</td>
+<td>72</td>
+<td>72</td>
+</tr>
+<tr>
+<td>positions pinned</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>21</td>
+<td>49</td>
+<td>64</td>
+<td><strong>72</strong></td>
+<td>72</td>
+</tr>
+</tbody>
+</table></div>
+<p>Round 7 leaves exactly one position per tray; round 8 changes nothing, so the fixpoint is reached. Every rule only removes values that cannot occur in any solution, and the fixpoint assigns every tray a single position, so that assignment is the <strong>unique</strong> total order. No branching, no backtracking, no solver library.</p>
+<h3 id="the-order">The order</h3>
+<p>The 72 trays in order (position 0 top-left, position 71 bottom-right):</p>
+<figure class="shot"><img alt="the unique order: 72 trays in 8 rows of 9, amber bars mark the k=1 clues" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-misfiled-dispatch/03-order.webp" srcset="/assets/the-misfiled-dispatch/03-order-720.webp 720w, /assets/the-misfiled-dispatch/03-order.webp 1200w" width="1200"/></figure>
+<p>The 46 spacing clues drawn on that order, each arc joins <code>a</code> to <code>b = a + k</code>:</p>
+<figure class="shot"><img alt="arc diagram of the 46 spacing clues over the final order" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-misfiled-dispatch/04-arcs.webp" srcset="/assets/the-misfiled-dispatch/04-arcs-720.webp 720w, /assets/the-misfiled-dispatch/04-arcs.webp 1200w" width="1200"/></figure>
+<p>The long arcs are the anchors: <code>k = 60</code> ties position 11 to 71, <code>k = 59</code> ties 7 to 66, <code>k = 58</code> ties 10 to 68, <code>k = 57</code> ties 12 to 69. The 19 amber <code>k = 1</code> pairs stitch the rest together.</p>
+<p>The sequence to hash (72 ids, 71 colons, 935 characters):</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">d2331e42b24c:ac8870344c70:22fb9f12a674:5d9ca83e4e1a:13ae746fcb34:a2220c6c601a:f7e1da34c359:be85e43333d8:e8caace2361b:312115bbc912:d7c43a09aa17:81efa671f12a:78bf796e6c5a:d1274c299a55:57feea143381:7d44e59f9e2e:55fa8d97ea9a:669e3e7796c7:5b4bb802020c:3ba944f145a3:57e0edada675:5b2d26facc35:bf9b81397b14:e6cacc2bc313:1ae2ee66be18:be0608b19f27:dd20940b1cce:f3db790424db:ba8c6ddb604b:62bed851b8b0:ba4549b80f5a:7875db99ea6c:a548601a85a4:d9a835ca3f9f:81952c2239fe:a3c7391473a2:1840a62fccac:950fc69c06e5:9c32fe761ee7:6907ae771582:f73bb3a85333:e085c68cfd6b:15116dab3952:0add7f07fc43:1d3b37b34b38:861b14ec2cd2:c138191966b7:a07b864e2c34:a675d5d38e7d:9a7d7ad219d9:cfed78dde229:54c3508b8f1a:6a8c52117498:1f57d795d597:8602451cb6b7:76d8ffba41cb:700824270524:e5a4036bf961:e396174fbc96:4d9e9aeb2ff6:20dc6c0e5675:b742d61bdd63:d9801bcccc22:5e24dbd8db43:d1191d35843e:d26429051921:255c9c269321:5e77639af939:b7da1f559f17:10da2e1b7675:c3a8f4a8a5a1:f87f6c2e915c
+</code></pre></div>
+<p>Check: all 72 ids appear exactly once, 188 / 188 edges hold, 46 / 46 spacing clues hold.</p>
+<h3 id="a-second-independent-search">A second, independent search</h3>
+<ul>
+<li><code>solve.py</code>: the propagation-only solver above. It asserts that every domain ends as a singleton, builds the order, re-checks all 188 edges and 46 spacing clues, joins the ids with colons and hashes.</li>
+<li><code>verify.py</code>: a completely different search: place trays left to right into the first free position (predecessors must already be placed, spacing clues force the partner's position both forwards and backwards), enumerate solutions capped at two. It finds <strong>exactly one</strong> solution and confirms every constraint.</li>
+</ul>
+<p>Both produce the same 935-character sequence and the same SHA-256.</p>
+<figure class="shot"><img alt="solve.py: 72-bit domains → edge bounds + spacing shifts + singleton elimination → order → SHA-256 → flag" decoding="async" height="1435" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-misfiled-dispatch/05-script.webp" srcset="/assets/the-misfiled-dispatch/05-script-720.webp 720w, /assets/the-misfiled-dispatch/05-script.webp 1257w" width="1257"/></figure>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">$ python solve.py
+pinned  : 72 / 72 positions
+edges   : 188 / 188 hold
+spacing : 46 / 46 hold
+sha256  : ff6295b2fe3eef9c6715a2697769044ec60fbf79991ec8b21725e21100c99fda
+flag    : 0xV01D{ff6295b2fe3eef9c6715a2697769044e}
+$ python verify.py
+solutions found (capped at 2): 1
+all 72 ids exactly once: True | 188 edges hold: True | 46 spacings hold: True
+sha256: ff6295b2fe3eef9c6715a2697769044ec60fbf79991ec8b21725e21100c99fda
+flag: 0xV01D{ff6295b2fe3eef9c6715a2697769044e}
+</code></pre></div>
+<figure class="shot"><img alt="rendered transcript: solve.py, verify.py" decoding="async" height="364" loading="lazy" src="/assets/the-misfiled-dispatch/06-solver.webp" width="812"/></figure>
+<h2 id="flag">Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code data-copy="0xV01D{ff6295b2fe3eef9c6715a2697769044e}" title="Click to copy">0xV01D{ff6295b2fe3eef9c6715a2697769044e}</code>
+<button class="copy-btn" data-copy="0xV01D{ff6295b2fe3eef9c6715a2697769044e}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><button class="file-link forum-title" type="button" data-copy="[MISC] The Misfiled Dispatch - 0xZen" title="Copy the forum post title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> [MISC] The Misfiled Dispatch - 0xZen</button><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/solve/the-misfiled-dispatch/solve.py" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> solve.py</a><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/writeups/the-misfiled-dispatch/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" href="/writeups/the-last-postmark/"><span class="next-dir">Older solve</span><span class="next-title">The Last Postmark</span><span class="next-meta">CRYPTOGRAPHY · 49 pts</span></a><a class="next-card is-next" href="/writeups/quorum-at-midnight/"><span class="next-dir">Newer solve</span><span class="next-title">Quorum at Midnight</span><span class="next-meta">CRYPTOGRAPHY · 49 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><img class="mark" src="/assets/mark.png" alt="" width="32" height="32"> zham · 0xZen · solo entry</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://0xv01d-ctf-2026-writeups.pages.dev/">0xv01d-ctf-2026-writeups.pages.dev</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups">Portfolio</a>
+    </nav>
+    <p class="foot-note">0xV01D CTF 2026 write-ups by zham. Static site, built from markdown. Challenge names and points belong to 0xV01D and its authors.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

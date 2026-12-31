@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quorum at Midnight · 0xV01D CTF 2026 write-ups</title>
+<meta name="description" content="320 RSA-PSS-signed ballots across four desks and 20 rounds. Verify each signature under the pinned `desk:epoch` key, drop the votes whose epoch is stale for their round, then count distinct desks per option. CRYPTOGRAPHY, 49 pts at 0xV01D CTF 2026.">
+<link rel="canonical" href="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/quorum-at-midnight/">
+<meta name="theme-color" content="#0e1318">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="0xV01D CTF 2026 write-ups">
+<meta property="og:title" content="Quorum at Midnight · 0xV01D CTF 2026 write-ups">
+<meta property="og:description" content="320 RSA-PSS-signed ballots across four desks and 20 rounds. Verify each signature under the pinned `desk:epoch` key, drop the votes whose epoch is stale for their round, then count distinct desks per option. CRYPTOGRAPHY, 49 pts at 0xV01D CTF 2026.">
+<meta property="og:url" content="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/quorum-at-midnight/">
+<meta property="og:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/quorum-at-midnight.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Quorum at Midnight · 0xV01D CTF 2026 write-ups">
+<meta name="twitter:description" content="320 RSA-PSS-signed ballots across four desks and 20 rounds. Verify each signature under the pinned `desk:epoch` key, drop the votes whose epoch is stale for their round, then count distinct desks per option. CRYPTOGRAPHY, 49 pts at 0xV01D CTF 2026.">
+<meta name="twitter:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/quorum-at-midnight.jpg">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("v01d-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<link rel="stylesheet" href="/assets/code.css?v=1">
+<script src="/assets/site.js?v=1" defer></script>
+</head>
+<body class="page-writeup">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="0xV01D CTF 2026 write-ups, home">
+        <img class="mark" src="/assets/mark.png" alt="" width="32" height="32">
+        <span class="brand-text"><b>0xV01D</b><small>THE FINAL EXPLOIT 2026</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#log">Solve log</a><a href="/#rank">Rank</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <button class="ghost-btn theme-btn" type="button" data-theme-toggle aria-label="Switch to light theme" title="Switch theme"><span class="theme-ico ico-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="theme-ico ico-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span></button>
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<section class="banner wu-banner">
+  <div class="wrap banner-inner">
+    <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+    <p class="banner-eyebrow">CRYPTOGRAPHY · 49 pts · 135 solves · 0xCicada · Dec 30, 2026 · 8:32 PM</p>
+    <h1>Quorum at Midnight</h1>
+    <p class="banner-sub">320 RSA-PSS-signed ballots across four desks and 20 rounds. Verify each signature under the pinned `desk:epoch` key, drop the votes whose epoch is stale for their round, then count distinct desks per option.</p>
+  </div>
+</section><div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#the-script">The script</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#the-script">The script</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></details>
+      <article class="prose">
+<h2 id="challenge">Challenge</h2>
+<blockquote>
+<p>Four desks voted on the observatory's final schedule. The radio repeated old votes, rejected messages and redundant approvals. Recover the winning dispatch in every round.</p>
+<p>Flag format: 0xV01D{...}</p>
+</blockquote>
+<p>Handout (<code>Quorum at Midnight.zip</code>): <code>README.md</code>, <code>keyring.json</code> (16 public keys, <code>A:0</code> … <code>D:3</code>, four desks × four epochs) and <code>ballots.json</code> (320 ballots, each a <code>vote</code> and a hex <code>signature</code>).</p>
+<figure class="shot"><img alt="Quorum at Midnight challenge dialog" decoding="async" height="465" loading="lazy" src="/assets/quorum-at-midnight/01-challenge.webp" width="691"/></figure>
+<h2 id="solution">Solution</h2>
+<p>The README fixes every rule: a desk's valid epoch at round <code>r</code> is <code>r // 5</code> (so rounds 0-4 use epoch 0, 5-9 epoch 1, 10-14 epoch 2, 15-19 epoch 3); RSA-PSS uses SHA-256, MGF1-SHA256 and exactly 32 bytes of salt; the signed message is canonical JSON of <code>vote</code> (sorted keys, compact separators, ASCII escapes); and the key is pinned by <code>desk:epoch</code>.</p>
+<figure class="shot"><img alt="ballot anatomy: canonical JSON, pinned key, RSA-PSS, two checks" decoding="async" height="690" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/quorum-at-midnight/02-ballot.webp" srcset="/assets/quorum-at-midnight/02-ballot-720.webp 720w, /assets/quorum-at-midnight/02-ballot.webp 1200w" width="1200"/></figure>
+<p>Running the checks over all 320 ballots splits them cleanly in three:</p>
+<ul>
+<li><strong>160 valid</strong>: PSS verifies and <code>epoch == round // 5</code>.</li>
+<li><strong>80 wrong epoch</strong>: the signature is genuine under the claimed <code>desk:epoch</code> key, but the epoch is the desk's <em>previous</em> one (<code>(round // 5 - 1) mod 4</code>). Old votes replayed across a rotation.</li>
+<li><strong>80 bad signature</strong>: correct epoch, but the signature fails under every one of the 16 keys in the ring.</li>
+</ul>
+<p>Every round has 16 ballots: 8 valid, 4 wrong-epoch, 4 bad-signature. The valid ones are four desks voting twice each (A, B and C for one option, D for another), so after counting distinct desks the winner has 3 desks (A, B, C) and the other option has 1 (D). Both rejection piles vote <em>for the loser</em>: the 4 stale votes cover all four desks, and so do the 4 forged ones.</p>
+<figure class="shot"><img alt="filter: 320 ballots, per-round composition, and the stale-vote trap" decoding="async" height="700" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/quorum-at-midnight/03-filter.webp" srcset="/assets/quorum-at-midnight/03-filter-720.webp 720w, /assets/quorum-at-midnight/03-filter.webp 1200w" width="1200"/></figure>
+<p>That is the trap: if the epoch check is skipped, the replayed votes give the losing option desks A, B, C, D (4 desks against the winner's 3), and it would "win" all 20 rounds. With the rule applied, the winner is the ABC option in every round.</p>
+<figure class="shot"><img alt="the 20 winners, canonical answer and flag" decoding="async" height="780" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/quorum-at-midnight/04-tally.webp" srcset="/assets/quorum-at-midnight/04-tally-720.webp 720w, /assets/quorum-at-midnight/04-tally.webp 1200w" width="1200"/></figure>
+<h3 id="the-script">The script</h3>
+<p>320 RSA-PSS verifications against pinned keys, an epoch rule and a distinct-desk tally: that is a script, not a CyberChef recipe.</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">python</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">defaultdict</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">cryptography.hazmat.primitives</span><span class="w"> </span><span class="kn">import</span> <span class="n">hashes</span><span class="p">,</span> <span class="n">serialization</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">cryptography.hazmat.primitives.asymmetric</span><span class="w"> </span><span class="kn">import</span> <span class="n">padding</span>
+
+<span class="n">HERE</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span>
+<span class="n">ring</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">serialization</span><span class="o">.</span><span class="n">load_pem_public_key</span><span class="p">(</span><span class="n">v</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">((</span><span class="n">HERE</span> <span class="o">/</span> <span class="s2">"keyring.json"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">())</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+<span class="n">ballots</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">((</span><span class="n">HERE</span> <span class="o">/</span> <span class="s2">"ballots.json"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">())</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">canonical</span><span class="p">(</span><span class="n">vote</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">vote</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">separators</span><span class="o">=</span><span class="p">(</span><span class="s2">","</span><span class="p">,</span> <span class="s2">":"</span><span class="p">),</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"ascii"</span><span class="p">)</span>
+
+
+<span class="n">valid</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">stale</span> <span class="o">=</span> <span class="n">forged</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">ballots</span><span class="p">:</span>
+    <span class="n">vote</span> <span class="o">=</span> <span class="n">b</span><span class="p">[</span><span class="s2">"vote"</span><span class="p">]</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="n">ring</span><span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">vote</span><span class="p">[</span><span class="s1">'desk'</span><span class="p">]</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">vote</span><span class="p">[</span><span class="s1">'epoch'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">key</span><span class="o">.</span><span class="n">verify</span><span class="p">(</span>
+            <span class="nb">bytes</span><span class="o">.</span><span class="n">fromhex</span><span class="p">(</span><span class="n">b</span><span class="p">[</span><span class="s2">"signature"</span><span class="p">]),</span>
+            <span class="n">canonical</span><span class="p">(</span><span class="n">vote</span><span class="p">),</span>
+            <span class="n">padding</span><span class="o">.</span><span class="n">PSS</span><span class="p">(</span><span class="n">mgf</span><span class="o">=</span><span class="n">padding</span><span class="o">.</span><span class="n">MGF1</span><span class="p">(</span><span class="n">hashes</span><span class="o">.</span><span class="n">SHA256</span><span class="p">()),</span> <span class="n">salt_length</span><span class="o">=</span><span class="mi">32</span><span class="p">),</span>
+            <span class="n">hashes</span><span class="o">.</span><span class="n">SHA256</span><span class="p">(),</span>
+        <span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+        <span class="n">forged</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">continue</span>
+    <span class="k">if</span> <span class="n">vote</span><span class="p">[</span><span class="s2">"epoch"</span><span class="p">]</span> <span class="o">!=</span> <span class="n">vote</span><span class="p">[</span><span class="s2">"round"</span><span class="p">]</span> <span class="o">//</span> <span class="mi">5</span><span class="p">:</span>
+        <span class="n">stale</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="k">continue</span>
+    <span class="n">valid</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">vote</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ballots: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">ballots</span><span class="p">)</span><span class="si">}</span><span class="s2">  valid: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">valid</span><span class="p">)</span><span class="si">}</span><span class="s2">  wrong epoch: </span><span class="si">{</span><span class="n">stale</span><span class="si">}</span><span class="s2">  bad signature: </span><span class="si">{</span><span class="n">forged</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">tally</span> <span class="o">=</span> <span class="n">defaultdict</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="n">defaultdict</span><span class="p">(</span><span class="nb">set</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">valid</span><span class="p">:</span>
+    <span class="n">tally</span><span class="p">[</span><span class="n">v</span><span class="p">[</span><span class="s2">"round"</span><span class="p">]][</span><span class="n">v</span><span class="p">[</span><span class="s2">"option"</span><span class="p">]]</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="s2">"desk"</span><span class="p">])</span>
+
+<span class="n">winners</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">tally</span><span class="p">):</span>
+    <span class="n">win</span> <span class="o">=</span> <span class="p">[</span><span class="n">o</span> <span class="k">for</span> <span class="n">o</span><span class="p">,</span> <span class="n">desks</span> <span class="ow">in</span> <span class="n">tally</span><span class="p">[</span><span class="n">r</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">desks</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">3</span><span class="p">]</span>
+    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">win</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  round </span><span class="si">{</span><span class="n">r</span><span class="si">:</span><span class="s2">2d</span><span class="si">}</span><span class="s2">  </span><span class="si">{</span><span class="n">win</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">  desks </span><span class="si">{</span><span class="s1">''</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">tally</span><span class="p">[</span><span class="n">r</span><span class="p">][</span><span class="n">win</span><span class="p">[</span><span class="mi">0</span><span class="p">]]))</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">winners</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">win</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+
+<span class="n">answer</span> <span class="o">=</span> <span class="s2">":"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">winners</span><span class="p">)</span>
+<span class="n">digest</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">answer</span><span class="o">.</span><span class="n">encode</span><span class="p">())</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"answer:"</span><span class="p">,</span> <span class="n">answer</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"flag: 0xV01D</span><span class="se">{{</span><span class="si">{</span><span class="n">digest</span><span class="p">[:</span><span class="mi">32</span><span class="p">]</span><span class="si">}</span><span class="se">}}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+<figure class="shot"><img alt="solve.py with each block labelled" decoding="async" height="1331" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/quorum-at-midnight/05-script.webp" srcset="/assets/quorum-at-midnight/05-script-720.webp 720w, /assets/quorum-at-midnight/05-script.webp 1600w" width="1600"/></figure>
+<figure class="shot"><img alt="solver output" decoding="async" height="336" loading="lazy" src="/assets/quorum-at-midnight/06-solver.webp" width="806"/></figure>
+<p>The canonical answer is <code>d1e9c18f8d7a690b:c4a3e3de3a7964be:5661bd122ee9cfd9:3924e7118e4280db:774799984668f709:4fb999f52a97e651:215981b7e5d43e0c:3d8b31fb9a206803:7f934ac6a07e2b87:09fc060d9a7c31d1:264615b419e8ef39:49eb396ad5f8b0fc:52e619c19408eecb:b526dfb96eca49df:dc121f59c9f6b03a:d553fab2708d21dd:19a54f259caeadd0:3c59051871fb7172:1af64914eebfbb6a:68645d185c0bd469</code>.</p>
+<h2 id="flag">Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code data-copy="0xV01D{09377b3d6e71ac7a337932b19e2cd339}" title="Click to copy">0xV01D{09377b3d6e71ac7a337932b19e2cd339}</code>
+<button class="copy-btn" data-copy="0xV01D{09377b3d6e71ac7a337932b19e2cd339}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><button class="file-link forum-title" type="button" data-copy="[CRYPTOGRAPHY] Quorum at Midnight - 0xZen" title="Copy the forum post title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> [CRYPTOGRAPHY] Quorum at Midnight - 0xZen</button><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/solve/quorum-at-midnight/solve.py" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> solve.py</a><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/writeups/quorum-at-midnight/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" href="/writeups/the-misfiled-dispatch/"><span class="next-dir">Older solve</span><span class="next-title">The Misfiled Dispatch</span><span class="next-meta">MISC · 49 pts</span></a><a class="next-card is-next" href="/writeups/the-glass-relay/"><span class="next-dir">Newer solve</span><span class="next-title">The Glass Relay</span><span class="next-meta">CRYPTOGRAPHY · 49 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><img class="mark" src="/assets/mark.png" alt="" width="32" height="32"> zham · 0xZen · solo entry</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://0xv01d-ctf-2026-writeups.pages.dev/">0xv01d-ctf-2026-writeups.pages.dev</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups">Portfolio</a>
+    </nav>
+    <p class="foot-note">0xV01D CTF 2026 write-ups by zham. Static site, built from markdown. Challenge names and points belong to 0xV01D and its authors.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

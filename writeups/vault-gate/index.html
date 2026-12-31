@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vault Gate · 0xV01D CTF 2026 write-ups</title>
+<meta name="description" content="A 6.1 MB 32-bit checker asks for a PIN, and the whole program runs on signals: one fixed straight-line block per pass, imports fired through SIGSEGV traps. Emulating it locally and using the pass count as an oracle gives the eight-character PIN `93588491`; the remote gate returns the flag. FORENSICS, 49 pts at 0xV01D CTF 2026.">
+<link rel="canonical" href="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/vault-gate/">
+<meta name="theme-color" content="#0e1318">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="0xV01D CTF 2026 write-ups">
+<meta property="og:title" content="Vault Gate · 0xV01D CTF 2026 write-ups">
+<meta property="og:description" content="A 6.1 MB 32-bit checker asks for a PIN, and the whole program runs on signals: one fixed straight-line block per pass, imports fired through SIGSEGV traps. Emulating it locally and using the pass count as an oracle gives the eight-character PIN `93588491`; the remote gate returns the flag. FORENSICS, 49 pts at 0xV01D CTF 2026.">
+<meta property="og:url" content="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/vault-gate/">
+<meta property="og:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/vault-gate.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Vault Gate · 0xV01D CTF 2026 write-ups">
+<meta name="twitter:description" content="A 6.1 MB 32-bit checker asks for a PIN, and the whole program runs on signals: one fixed straight-line block per pass, imports fired through SIGSEGV traps. Emulating it locally and using the pass count as an oracle gives the eight-character PIN `93588491`; the remote gate returns the flag. FORENSICS, 49 pts at 0xV01D CTF 2026.">
+<meta name="twitter:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/vault-gate.jpg">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("v01d-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<link rel="stylesheet" href="/assets/code.css?v=1">
+<script src="/assets/site.js?v=1" defer></script>
+</head>
+<body class="page-writeup">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="0xV01D CTF 2026 write-ups, home">
+        <img class="mark" src="/assets/mark.png" alt="" width="32" height="32">
+        <span class="brand-text"><b>0xV01D</b><small>THE FINAL EXPLOIT 2026</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#log">Solve log</a><a href="/#rank">Rank</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <button class="ghost-btn theme-btn" type="button" data-theme-toggle aria-label="Switch to light theme" title="Switch theme"><span class="theme-ico ico-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="theme-ico ico-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span></button>
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<section class="banner wu-banner">
+  <div class="wrap banner-inner">
+    <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+    <p class="banner-eyebrow">FORENSICS · 49 pts · GHOST · Dec 31, 2026 · 1:29 PM</p>
+    <h1>Vault Gate</h1>
+    <p class="banner-sub">A 6.1 MB 32-bit checker asks for a PIN, and the whole program runs on signals: one fixed straight-line block per pass, imports fired through SIGSEGV traps. Emulating it locally and using the pass count as an oracle gives the eight-character PIN `93588491`; the remote gate returns the flag.</p>
+  </div>
+</section><div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#the-checker-runs-on-signals">The checker runs on signals</a></li><li class="toc-h3"><a href="#what-the-program-does">What the program does</a></li><li class="toc-h3"><a href="#the-oracle">The oracle</a></li><li class="toc-h3"><a href="#verify-and-submit">Verify and submit</a></li><li class="toc-h3"><a href="#the-script">The script</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#the-checker-runs-on-signals">The checker runs on signals</a></li><li class="toc-h3"><a href="#what-the-program-does">What the program does</a></li><li class="toc-h3"><a href="#the-oracle">The oracle</a></li><li class="toc-h3"><a href="#verify-and-submit">Verify and submit</a></li><li class="toc-h3"><a href="#the-script">The script</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></details>
+      <article class="prose">
+<h2 id="challenge">Challenge</h2>
+<blockquote>
+<p>Find the PIN. Open the gate.</p>
+<p>Flag format: 0xV01D{...}</p>
+</blockquote>
+<figure class="shot"><img alt="The Vault Gate challenge dialog" decoding="async" height="797" loading="lazy" src="/assets/vault-gate/01-challenge.webp" width="683"/></figure>
+<p>Handout: <code>Vault Gate</code> (6,121,100 bytes, SHA-256 <code>d73c0203037ab15024a24425fe263ed9b81046fe4d0501eab3380b547df890a1</code>). The page also starts a remote gate reached with <code>nc</code>: it prints <code>== vault remote gate ==</code>, asks <code>PIN:</code>, and answers <code>REJECTED</code> to a wrong one.</p>
+<h2 id="solution">Solution</h2>
+<h3 id="the-checker-runs-on-signals">The checker runs on signals</h3>
+<p><code>checker</code> is a 32-bit x86 ELF whose only imports are <code>open</code>, <code>read</code>, <code>write</code>, <code>close</code>, <code>sbrk</code>, <code>getpid</code>, <code>gettimeofday</code>, <code>clock</code>, <code>sigaction</code> and <code>exit</code>. Entry <code>0x80490bc</code> installs two handlers (<code>SIGSEGV</code> at <code>0x80490b0</code>, <code>SIGILL</code> at <code>0x8049137</code>) and then never leaves one fixed block: each pass runs <code>0x8049137 -&gt; 0x8073811</code> straight-line (31,403 instructions, no branches), ends with <code>mov cs, eax</code> (<code>8e c8</code>) at <code>0x8073811</code>, the kernel raises SIGILL and re-enters at <code>0x8049137</code>. A failing run is 2891 passes, a successful one 4571.</p>
+<p>Libc calls use a second trick. The code stores the PLT target in <code>0x861e264</code>, puts the arguments on the VM stack at <code>0x861e1xx</code>, then dereferences a null pointer. The SIGSEGV handler runs <code>mov esp, [0x841e1c0]; jmp [0x861e264]</code>, and the call returns to the instruction after the fault. Every import in the log comes from one of these traps: <code>open</code> at <code>0x80577b6</code>, <code>read</code> at <code>0x806cc58</code>, <code>write</code> at <code>0x8072f74</code>, <code>exit</code> at <code>0x8049638</code>.</p>
+<figure class="shot"><img alt="the signal-driven checker: one pass per SIGILL, imports via a SIGSEGV trap" decoding="async" height="800" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/vault-gate/02-vm.webp" srcset="/assets/vault-gate/02-vm-720.webp 720w, /assets/vault-gate/02-vm.webp 1200w" width="1200"/></figure>
+<p>Most of the 5.9 MB <code>.data</code> is arithmetic camouflage: <code>0x8088fc0</code> is 131,072 pointers into <code>0x8108fc4</code>, which holds the identity <code>0..0x1ffff</code>; <code>0x8078690</code> points at 256 rows of a 257-byte identity matrix; <code>0x821dc00</code> is a 256-entry identity. The interesting bytes sit at the start. <code>0x8075030</code> holds the 32-byte constant <code>e05440cd452f85ca4b6d6e26321c28bdf4fcb6c8eb0e49db43fed8a4093c664d</code>, eight little-endian dwords. <code>0x8075050</code> holds 13 bytes that XOR <code>0x5a</code> into <code>/dev/urandom</code>.</p>
+<p>The handout is a Linux ELF and this box is Windows, so the checker runs under a small unicorn harness: map the ELF, stub the ten imports, send <code>UC_ERR_INSN_INVALID</code> to <code>0x8049137</code> and unmapped accesses to <code>0x80490b0</code>.</p>
+<h3 id="what-the-program-does">What the program does</h3>
+<p>The pass numbers tell the story (fallback run, <code>open("/dev/urandom")</code> fails):</p>
+<ul>
+<li>22: <code>open("/dev/urandom")</code>. When the open succeeds the checker reads 8 random bytes and closes the fd; those bytes change the pass count (2891 becomes 2446 on a failing input) but not the accept/reject decision. When it fails, an 8-byte fallback seed from <code>getpid</code>, <code>gettimeofday</code> and <code>clock</code> is built at <code>0x861e390</code>.</li>
+<li>2556: <code>write(1, "vault-gate&gt; PIN: ", 17)</code> then <code>read(0, buf, 40)</code> into <code>0x861e1b0</code>, then the first byte is scanned at <code>0x806d8f7</code>.</li>
+<li>2557..2564: the remaining bytes are scanned one per pass; <code>\n</code> (10) and <code>\r</code> (13) end the scan. The index is at <code>0x861e1ac</code>, the byte count at <code>0x861e188</code>.</li>
+<li>2564: if the newline sits at index 8 (an 8-character PIN), <code>0x861e184</code> is set to 1 and the check starts. Every other length falls through to the fail path: total passes are <code>332 + L</code> for an <code>L</code>-character PIN, while <code>L = 8</code> gives 343, the three extra passes being the check entry.</li>
+<li>2567: the first compare reads blob dword 0 at <code>0x80539cf</code> and <code>buf[0]</code> at <code>0x806ec45</code>. A mismatch sets <code>0x861e184 = 0</code> and leaves. A match runs 98 to 328 more passes in this run (the gap varies with the seed-driven loop), then compares <code>buf[1]</code> with blob dword 1. The compare passes for the eight positions are 2567, 2700, 2966, 3177, 3284, 3467, 3565 and 3893.</li>
+<li>After the eighth match the checker prints <code>vault-gate&gt; seal released. relay this PIN to the remote gate.</code>; any mismatch prints <code>vault-gate&gt; seal holds.</code>. Both end with <code>exit(1)</code>.</li>
+</ul>
+<figure class="shot"><img alt="the check: length 8, then one dword per character, early exit" decoding="async" height="730" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/vault-gate/03-check.webp" srcset="/assets/vault-gate/03-check-720.webp 720w, /assets/vault-gate/03-check.webp 1240w" width="1240"/></figure>
+<h3 id="the-oracle">The oracle</h3>
+<p>The early exit makes the pass count an oracle, but a full run per candidate is slow. The faster way is to snapshot the emulator right before a compare pass, restore it for each of the 256 byte values, run exactly one pass, and keep the value that leaves <code>0x861e184</code> at 1. The compare pass is found automatically: a read hook on <code>0x8075030..0x807504f</code> fires when the pass reads blob dword <code>i</code>.</p>
+<figure class="shot"><img alt="the oracle: snapshot, try 0..255, keep flag == 1" decoding="async" height="790" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/vault-gate/04-oracle.webp" srcset="/assets/vault-gate/04-oracle-720.webp 720w, /assets/vault-gate/04-oracle.webp 1240w" width="1240"/></figure>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>pos</th>
+<th>compare pass</th>
+<th>blob dword</th>
+<th>byte</th>
+<th>prefix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>2567</td>
+<td><code>0xcd4054e0</code></td>
+<td><code>9</code></td>
+<td><code>9</code></td>
+</tr>
+<tr>
+<td>1</td>
+<td>2700</td>
+<td><code>0xca852f45</code></td>
+<td><code>3</code></td>
+<td><code>93</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>2966</td>
+<td><code>0x266e6d4b</code></td>
+<td><code>5</code></td>
+<td><code>935</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>3177</td>
+<td><code>0xbd281c32</code></td>
+<td><code>8</code></td>
+<td><code>9358</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>3284</td>
+<td><code>0xc8b6fcf4</code></td>
+<td><code>8</code></td>
+<td><code>93588</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>3467</td>
+<td><code>0xdb490eeb</code></td>
+<td><code>4</code></td>
+<td><code>935884</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>3565</td>
+<td><code>0xa4d8fe43</code></td>
+<td><code>9</code></td>
+<td><code>9358849</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>3893</td>
+<td><code>0x4d663c09</code></td>
+<td><code>1</code></td>
+<td><code>93588491</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="verify-and-submit">Verify and submit</h3>
+<p><code>solve_final.py</code> runs the whole thing from the handout: emulate to pass 2564, recover the eight bytes, then replay the finished PIN and print the checker's line.</p>
+<figure class="shot"><img alt="rendered transcript: solve_final.py recovers 93588491 and the local checker prints seal released" decoding="async" height="402" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/vault-gate/05-local.webp" srcset="/assets/vault-gate/05-local-720.webp 720w, /assets/vault-gate/05-local.webp 925w" width="925"/></figure>
+<p>The PIN also passes when <code>/dev/urandom</code> succeeds (that path reaches <code>seal released</code> at pass 4164 instead of 4571). The remote gate was first probed with <code>test</code>, which printed <code>REJECTED</code>, then given the recovered PIN:</p>
+<figure class="shot"><img alt="rendered transcript: remote gate REJECTED for test, flag for 93588491" decoding="async" height="328" loading="lazy" src="/assets/vault-gate/06-remote.webp" width="676"/></figure>
+<h3 id="the-script">The script</h3>
+<p>The oracle loop from <code>solve_final.py</code>; the rest of the file is the unicorn ELF loader, the PLT stubs and the signal handling.</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">python</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-python"><span class="n">prefix</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">""</span>
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">):</span>
+    <span class="n">target</span> <span class="o">=</span> <span class="n">BLOB</span> <span class="o">+</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">i</span>
+    <span class="n">restore</span><span class="p">(</span><span class="n">ctx0</span><span class="p">,</span> <span class="n">mem0</span><span class="p">,</span> <span class="n">stk0</span><span class="p">)</span>
+    <span class="n">set_input</span><span class="p">(</span><span class="n">prefix</span><span class="p">)</span>
+    <span class="n">blob_read</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">k</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="k">while</span> <span class="n">blob_read</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="n">target</span><span class="p">:</span>
+        <span class="n">k</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="n">blob_read</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">run_pass</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">k</span> <span class="o">&gt;</span> <span class="mi">5000</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">"compare pass not found at position </span><span class="si">%d</span><span class="s2">"</span> <span class="o">%</span> <span class="n">i</span><span class="p">)</span>
+    <span class="n">restore</span><span class="p">(</span><span class="n">ctx0</span><span class="p">,</span> <span class="n">mem0</span><span class="p">,</span> <span class="n">stk0</span><span class="p">)</span>
+    <span class="n">set_input</span><span class="p">(</span><span class="n">prefix</span><span class="p">)</span>
+    <span class="n">run_passes</span><span class="p">(</span><span class="n">k</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="n">ctx_i</span> <span class="o">=</span> <span class="n">mu</span><span class="o">.</span><span class="n">context_save</span><span class="p">()</span>
+    <span class="n">mem_i</span> <span class="o">=</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">mu</span><span class="o">.</span><span class="n">mem_read</span><span class="p">(</span><span class="n">MEM_LO</span><span class="p">,</span> <span class="n">MEM_HI</span> <span class="o">-</span> <span class="n">MEM_LO</span><span class="p">))</span>
+    <span class="n">stk_i</span> <span class="o">=</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">mu</span><span class="o">.</span><span class="n">mem_read</span><span class="p">(</span><span class="n">STACK_BASE</span><span class="p">,</span> <span class="n">STACK_SIZE</span><span class="p">))</span>
+    <span class="n">hits</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">256</span><span class="p">):</span>
+        <span class="n">restore</span><span class="p">(</span><span class="n">ctx_i</span><span class="p">,</span> <span class="n">mem_i</span><span class="p">,</span> <span class="n">stk_i</span><span class="p">)</span>
+        <span class="n">mu</span><span class="o">.</span><span class="n">mem_write</span><span class="p">(</span><span class="n">INBUF</span> <span class="o">+</span> <span class="n">i</span><span class="p">,</span> <span class="nb">bytes</span><span class="p">([</span><span class="n">c</span><span class="p">]))</span>
+        <span class="n">run_pass</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">read_flag</span><span class="p">()</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="n">hits</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">c</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">hits</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">SystemExit</span><span class="p">(</span><span class="s2">"position </span><span class="si">%d</span><span class="s2">: </span><span class="si">%d</span><span class="s2"> candidates"</span> <span class="o">%</span> <span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">hits</span><span class="p">)))</span>
+    <span class="n">prefix</span> <span class="o">+=</span> <span class="nb">bytes</span><span class="p">([</span><span class="n">hits</span><span class="p">[</span><span class="mi">0</span><span class="p">]])</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"position </span><span class="si">%d</span><span class="s2">: compare at pass </span><span class="si">%d</span><span class="s2">, byte </span><span class="si">%r</span><span class="s2"> (0x</span><span class="si">%02x</span><span class="s2">), prefix </span><span class="si">%s</span><span class="s2">"</span> <span class="o">%</span> <span class="p">(</span><span class="n">i</span><span class="p">,</span> <span class="mi">2564</span> <span class="o">+</span> <span class="n">k</span><span class="p">,</span> <span class="nb">chr</span><span class="p">(</span><span class="n">hits</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span> <span class="n">hits</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">prefix</span><span class="o">.</span><span class="n">decode</span><span class="p">()))</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"PIN:"</span><span class="p">,</span> <span class="n">prefix</span><span class="o">.</span><span class="n">decode</span><span class="p">())</span>
+</code></pre></div>
+<figure class="shot"><img alt="solve_final.py: the oracle loop, annotated" decoding="async" height="989" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/vault-gate/07-script.webp" srcset="/assets/vault-gate/07-script-720.webp 720w, /assets/vault-gate/07-script.webp 1600w" width="1600"/></figure>
+<h2 id="flag">Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code data-copy="0xV01D{white_dome_tints_firm_pivot_turns_shallows}" title="Click to copy">0xV01D{white_dome_tints_firm_pivot_turns_shallows}</code>
+<button class="copy-btn" data-copy="0xV01D{white_dome_tints_firm_pivot_turns_shallows}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><button class="file-link forum-title" type="button" data-copy="[FORENSICS] Vault Gate - 0xZen" title="Copy the forum post title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> [FORENSICS] Vault Gate - 0xZen</button><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/solve/vault-gate/solve.py" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> solve.py</a><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/writeups/vault-gate/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" href="/writeups/the-silent-frequency/"><span class="next-dir">Older solve</span><span class="next-title">The Silent Frequency</span><span class="next-meta">MISC · 49 pts</span></a><a class="next-card is-next" href="/writeups/vimos-divorce-lawyer/"><span class="next-dir">Newer solve</span><span class="next-title">Vimo&#x27;s Divorce Lawyer</span><span class="next-meta">AI Security · 49 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><img class="mark" src="/assets/mark.png" alt="" width="32" height="32"> zham · 0xZen · solo entry</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://0xv01d-ctf-2026-writeups.pages.dev/">0xv01d-ctf-2026-writeups.pages.dev</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups">Portfolio</a>
+    </nav>
+    <p class="foot-note">0xV01D CTF 2026 write-ups by zham. Static site, built from markdown. Challenge names and points belong to 0xV01D and its authors.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

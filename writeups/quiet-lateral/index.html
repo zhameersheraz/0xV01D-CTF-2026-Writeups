@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiet Lateral · 0xV01D CTF 2026 write-ups</title>
+<meta name="description" content="A four-part malware-analysis chain sealed in one 8.4 MB evidence container: a carved dropper, a 30-packet capture and an 8 MB memory image. Each artifact gives one configuration value (C2 host and port, drop directory, mutex, campaign ID), and each correct flag unlocks the next question. Malware Analysis, 49 pts at 0xV01D CTF 2026.">
+<link rel="canonical" href="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/quiet-lateral/">
+<meta name="theme-color" content="#0e1318">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="0xV01D CTF 2026 write-ups">
+<meta property="og:title" content="Quiet Lateral · 0xV01D CTF 2026 write-ups">
+<meta property="og:description" content="A four-part malware-analysis chain sealed in one 8.4 MB evidence container: a carved dropper, a 30-packet capture and an 8 MB memory image. Each artifact gives one configuration value (C2 host and port, drop directory, mutex, campaign ID), and each correct flag unlocks the next question. Malware Analysis, 49 pts at 0xV01D CTF 2026.">
+<meta property="og:url" content="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/quiet-lateral/">
+<meta property="og:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/quiet-lateral.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Quiet Lateral · 0xV01D CTF 2026 write-ups">
+<meta name="twitter:description" content="A four-part malware-analysis chain sealed in one 8.4 MB evidence container: a carved dropper, a 30-packet capture and an 8 MB memory image. Each artifact gives one configuration value (C2 host and port, drop directory, mutex, campaign ID), and each correct flag unlocks the next question. Malware Analysis, 49 pts at 0xV01D CTF 2026.">
+<meta name="twitter:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/quiet-lateral.jpg">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("v01d-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<link rel="stylesheet" href="/assets/code.css?v=1">
+<script src="/assets/site.js?v=1" defer></script>
+</head>
+<body class="page-writeup">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="0xV01D CTF 2026 write-ups, home">
+        <img class="mark" src="/assets/mark.png" alt="" width="32" height="32">
+        <span class="brand-text"><b>0xV01D</b><small>THE FINAL EXPLOIT 2026</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#log">Solve log</a><a href="/#rank">Rank</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <button class="ghost-btn theme-btn" type="button" data-theme-toggle aria-label="Switch to light theme" title="Switch theme"><span class="theme-ico ico-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="theme-ico ico-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span></button>
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<section class="banner wu-banner">
+  <div class="wrap banner-inner">
+    <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+    <p class="banner-eyebrow">Malware Analysis · 49 pts · 64 solves · 0xCicada · Dec 30, 2026 · 12:28 PM</p>
+    <h1>Quiet Lateral</h1>
+    <p class="banner-sub">A four-part malware-analysis chain sealed in one 8.4 MB evidence container: a carved dropper, a 30-packet capture and an 8 MB memory image. Each artifact gives one configuration value (C2 host and port, drop directory, mutex, campaign ID), and each correct flag unlocks the next question.</p>
+  </div>
+</section><div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#the-script">The script</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#the-script">The script</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></details>
+      <article class="prose">
+<h2 id="challenge">Challenge</h2>
+<blockquote>
+<p>A finance workstation browsed a compromised site. The SOC sealed the recovered artifacts into a single evidence file.</p>
+<p>Analyze the evidence, reconstruct the sequence of events, and identify four configuration values: the command-and-control host and port, the drop directory, the mutex, and the campaign ID.</p>
+<p>All artifacts are synthetic. Analyze them offline. No outbound connections are required.</p>
+<p>Flag Format: 0xV01D{...}</p>
+<p>What is the command-and-control host and port?</p>
+</blockquote>
+<p>Handout: <code>Quiet Lateral.evidence</code> (8,393,401 bytes, SHA-256 <code>e1a9f95a102aa21834d2bf862899b0a6d966b416d8f773c87728838c05e5b59d</code>). Four dialogs in sequence: the first asks for the C2 host and port (404 pts, 64 solves), then each correct flag opens the next: drop directory (398 pts), mutex (395 pts), campaign ID (395 pts).</p>
+<figure class="shot"><img alt="the Quiet Lateral challenge dialog" decoding="async" height="612" loading="lazy" src="/assets/quiet-lateral/01-challenge.webp" width="645"/></figure>
+<figure class="shot"><img alt="the three follow-up dialogs, one unlock each" decoding="async" height="1080" loading="lazy" src="/assets/quiet-lateral/02-questions.webp" width="732"/></figure>
+<h2 id="solution">Solution</h2>
+<p><strong>The container.</strong> <code>V01D-EVIDENCE</code> at 0, u16 version, u16 entry count = 5, then five 64-byte index entries at 0x20. An entry is <code>name[32] ^ 0x5A</code>, u32 offset, u32 size, and the crc32 split across two u32s (<code>lo = crc &lt;&lt; 8</code>, <code>hi = crc &gt;&gt; 24</code>). All five CRCs check out, and the artifacts are carved back to back with <code>0xDEADBEEF</code> padding between them:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>name</th>
+<th>offset</th>
+<th>size</th>
+<th>crc32</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>README.txt</td>
+<td>0x000260</td>
+<td>932</td>
+<td>ae0ac28c</td>
+</tr>
+<tr>
+<td>dropper.img</td>
+<td>0x000644</td>
+<td>401</td>
+<td>a8a82b67</td>
+</tr>
+<tr>
+<td>capture.pcap</td>
+<td>0x000815</td>
+<td>2,431</td>
+<td>95c5ccf6</td>
+</tr>
+<tr>
+<td>triage.raw</td>
+<td>0x0011d4</td>
+<td>8,388,608</td>
+<td>fc7dc2e3</td>
+</tr>
+<tr>
+<td>_DECOY.cfg</td>
+<td>0x801214</td>
+<td>101</td>
+<td>efa23e58</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>README.txt</code> is the SOC's note: the artifacts are "a carved packed image with configuration blobs", "a short packet capture", "a triage memory image" and the README itself; the index names are "lightly obscured"; everything is synthetic and nothing should be contacted or executed.</p>
+<figure class="shot"><img alt="the container index, the XOR 0x5A name encoding, and where each artifact sits" decoding="async" height="700" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/quiet-lateral/03-evidence.webp" srcset="/assets/quiet-lateral/03-evidence-720.webp 720w, /assets/quiet-lateral/03-evidence.webp 1200w" width="1200"/></figure>
+<p><strong>Part 1: C2 host and port.</strong> <code>dropper.img</code> is an <code>MZ</code> header, 62 zeros, <code>V01DIMG</code>, <code>EV01DSTUB</code>, then tagged sections. The only key material in the whole case is here:</p>
+<ul>
+<li><code>SEED:</code> 20 bytes XOR <code>0xA5</code> → <code>0xV01D.ddns.net:5552</code></li>
+<li><code>KCRC:</code> 4 bytes <code>8e 75 6a af</code> = crc32(<code>sha256(seed)[:16]</code>), the key check that confirms the key</li>
+<li><code>PAY:</code> 51 bytes, repeating-key XOR with key <code>94ffe503bd5c909e14ac95594a936b90</code> = <code>sha256(seed)[:16]</code> → <code>V01D-STAGE2</code> · <code>C:\ProgramData\V01D\update</code> · <code>SLEEPMASK=1</code></li>
+<li><code>CFG:</code> 104 bytes and <code>IDCY:</code> 101 bytes: opaque blobs that the seed key does not open; the container calls IDCY <code>_DECOY.cfg</code>, and neither is needed for the four values</li>
+</ul>
+<p>The pcap agrees with the seed: DNS <code>0xV01D.ddns.net</code> → <code>10.66.66.9</code>, then a TCP session to <code>10.66.66.9:5552</code>. The memory page <code>V01DNET</code> says <code>10.66.66.9:5552</code> too.</p>
+<p>Flag 1: the host and port exactly as the SEED writes them:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">0xV01D{0xV01D.ddns.net:5552}
+</code></pre></div>
+<figure class="shot"><img alt="dropper.img: layout, SEED ^ 0xA5, the key check, and PAY ^ key" decoding="async" height="680" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/quiet-lateral/04-dropper.webp" srcset="/assets/quiet-lateral/04-dropper-720.webp 720w, /assets/quiet-lateral/04-dropper.webp 1200w" width="1200"/></figure>
+<p><strong>Part 2: drop directory.</strong> The decrypted PAY blob is three null-terminated strings: the stage-2 marker, the path the loader drops stage 2 to, and a sleep hint. The question asks what drop directory the loader uses, and the path in the blob is the answer: <code>C:\ProgramData\V01D\update</code>, single backslashes:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">0xV01D{C:\ProgramData\V01D\update}
+</code></pre></div>
+<p><strong>Part 3: mutex.</strong> <code>triage.raw</code> is a sparse 8 MB image: six live 4 KB pages and <code>0xCC</code> filler. Each live page starts with a tag:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>page</th>
+<th>tag</th>
+<th>content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0x100000</td>
+<td>V01DPROC</td>
+<td>explorer.exe (pid 4), V01D-updater.exe (pid 3412)</td>
+</tr>
+<tr>
+<td>0x200000</td>
+<td>V01DMUTEX</td>
+<td><code>Global\V01D-7F3A2C</code></td>
+</tr>
+<tr>
+<td>0x300000</td>
+<td>V01DNET</td>
+<td><code>10.66.66.9:5552</code></td>
+</tr>
+<tr>
+<td>0x400000</td>
+<td>MZ + PAY</td>
+<td>the same 51-byte stage-2 blob as in dropper.img</td>
+</tr>
+<tr>
+<td>0x500000</td>
+<td>V01DSLEEP</td>
+<td>105-byte blob + <code>SLEEPMASK=KEY3</code></td>
+</tr>
+<tr>
+<td>0x600000</td>
+<td>V01DPROC / MUTEX / NET</td>
+<td><code>svchost.exe</code> · <code>Global\DECOY-1A2B3C</code> · <code>decoy.ddns.net:8443</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The 0x600000 page is the planted decoy: its process, mutex and host are the "DECOY" ones. The implant's mutex is the one on the V01DMUTEX page:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">0xV01D{Global\V01D-7F3A2C}
+</code></pre></div>
+<figure class="shot"><img alt="triage.raw: the tagged pages, the real mutex and the decoy page" decoding="async" height="660" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/quiet-lateral/05-memory.webp" srcset="/assets/quiet-lateral/05-memory-720.webp 720w, /assets/quiet-lateral/05-memory.webp 1200w" width="1200"/></figure>
+<p><strong>Part 4: campaign ID.</strong> <code>capture.pcap</code> is 30 packets. The first few are noise (DNS <code>www.google.com</code>, an HTTP <code>GET /</code> to <code>93.184.216.34</code> with <code>Host: example.com</code>). The real traffic is DNS <code>0xV01D.ddns.net</code> → <code>10.66.66.9</code>, then a TCP session from <code>192.168.1.42:51234</code> to <code>10.66.66.9:5552</code> carrying 156 bytes in four frames. Reassembled by sequence number, each frame is <code>V1</code> · type · u16 length · body · 4-byte trailer:</p>
+<ul>
+<li><code>01</code>: three TLVs: <code>01 000f "0xV01D.ddns.net"</code> (host), <code>02 0002 15 b0</code> (port 5552), <code>05 001c "ws/UR5Af0dNEgadpeKVGoOzGow=="</code></li>
+<li><code>02</code>: <code>01 00 00 00 "sleep=60000"</code></li>
+<li><code>09</code>: <code>"JK8vTPdLcp6axPAA8+nyq1CSXDM="</code> (20 bytes, opaque)</li>
+<li><code>03</code>: <code>"upload:0xV01D\notes.txt"</code></li>
+</ul>
+<p>TLV 05 base64-decodes to 19 bytes (<code>c2cfd447901fd1d34481a76978a546a0ecc6a3</code>); XOR with the same 16-byte key as PAY gives the campaign ID:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">0xV01D{V01D-CAMP-2026-0x9F}
+</code></pre></div>
+<figure class="shot"><img alt="capture.pcap: the noise, the DNS lookup, the four V1 frames and the campaign decode" decoding="async" height="700" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/quiet-lateral/06-pcap.webp" srcset="/assets/quiet-lateral/06-pcap-720.webp 720w, /assets/quiet-lateral/06-pcap.webp 1200w" width="1200"/></figure>
+<p><strong>The four values.</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>part</th>
+<th>question</th>
+<th>value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>C2 host and port</td>
+<td><code>0xV01D.ddns.net:5552</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>drop directory</td>
+<td><code>C:\ProgramData\V01D\update</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>mutex</td>
+<td><code>Global\V01D-7F3A2C</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>campaign ID</td>
+<td><code>V01D-CAMP-2026-0x9F</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The decoys are the <code>_DECOY.cfg</code> artifact, the 0x600000 memory page (<code>svchost.exe</code>, <code>Global\DECOY-1A2B3C</code>, <code>decoy.ddns.net:8443</code>), the Google/example.com packets, and the opaque blobs (CFG, IDCY, the sleep blob, frame 09). The container index, the XOR layers and the <code>V1</code> framing are all custom, so the solve is one script.</p>
+<h3 id="the-script">The script</h3>
+<p><code>solve.py</code> walks the container, verifies every CRC, unpacks the dropper and its PAY blob, reassembles the TCP stream and decodes the <code>V1</code> frames, then reads the tagged pages out of <code>triage.raw</code> and prints the four flags.</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">python</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">base64</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">hashlib</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">struct</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">zlib</span>
+
+<span class="n">SRC</span> <span class="o">=</span> <span class="s2">"evidence.bin"</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="n">SRC</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">data</span><span class="p">[:</span><span class="mi">13</span><span class="p">]</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">"V01D-EVIDENCE"</span>
+<span class="n">count</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="s2">"&lt;H"</span><span class="p">,</span> <span class="n">data</span><span class="p">[</span><span class="mh">0x12</span><span class="p">:</span><span class="mh">0x14</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"container: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="si">}</span><span class="s2"> bytes, </span><span class="si">{</span><span class="n">count</span><span class="si">}</span><span class="s2"> entries"</span><span class="p">)</span>
+
+<span class="n">arts</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">count</span><span class="p">):</span>
+    <span class="n">off</span> <span class="o">=</span> <span class="mh">0x20</span> <span class="o">+</span> <span class="n">k</span> <span class="o">*</span> <span class="mh">0x40</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">b</span> <span class="o">^</span> <span class="mh">0x5A</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">data</span><span class="p">[</span><span class="n">off</span><span class="p">:</span><span class="n">off</span> <span class="o">+</span> <span class="mi">32</span><span class="p">])</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="sa">b</span><span class="s2">"</span><span class="se">\x00</span><span class="s2">"</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+    <span class="n">pos</span><span class="p">,</span> <span class="n">size</span><span class="p">,</span> <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="s2">"&lt;IIII"</span><span class="p">,</span> <span class="n">data</span><span class="p">[</span><span class="n">off</span> <span class="o">+</span> <span class="mi">32</span><span class="p">:</span><span class="n">off</span> <span class="o">+</span> <span class="mi">48</span><span class="p">])</span>
+    <span class="n">crc</span> <span class="o">=</span> <span class="p">((</span><span class="n">lo</span> <span class="o">&gt;&gt;</span> <span class="mi">8</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">hi</span> <span class="o">&lt;&lt;</span> <span class="mi">24</span><span class="p">))</span> <span class="o">&amp;</span> <span class="mh">0xFFFFFFFF</span>
+    <span class="n">blob</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">pos</span><span class="p">:</span><span class="n">pos</span> <span class="o">+</span> <span class="n">size</span><span class="p">]</span>
+    <span class="k">assert</span> <span class="n">zlib</span><span class="o">.</span><span class="n">crc32</span><span class="p">(</span><span class="n">blob</span><span class="p">)</span> <span class="o">==</span> <span class="n">crc</span>
+    <span class="n">arts</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">blob</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  </span><span class="si">{</span><span class="n">name</span><span class="si">:</span><span class="s2">&lt;14</span><span class="si">}</span><span class="s2"> off 0x</span><span class="si">{</span><span class="n">pos</span><span class="si">:</span><span class="s2">06x</span><span class="si">}</span><span class="s2">  size </span><span class="si">{</span><span class="n">size</span><span class="si">:</span><span class="s2">&gt;8</span><span class="si">}</span><span class="s2">  crc32 </span><span class="si">{</span><span class="n">crc</span><span class="si">:</span><span class="s2">08x</span><span class="si">}</span><span class="s2"> ok"</span><span class="p">)</span>
+
+<span class="n">img</span> <span class="o">=</span> <span class="n">arts</span><span class="p">[</span><span class="s2">"dropper.img"</span><span class="p">]</span>
+<span class="n">i</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="sa">b</span><span class="s2">"SEED:"</span><span class="p">)</span> <span class="o">+</span> <span class="mi">5</span>
+<span class="n">seed</span> <span class="o">=</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">b</span> <span class="o">^</span> <span class="mh">0xA5</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">img</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span> <span class="o">+</span> <span class="mi">20</span><span class="p">])</span>
+<span class="n">key</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">seed</span><span class="p">)</span><span class="o">.</span><span class="n">digest</span><span class="p">()[:</span><span class="mi">16</span><span class="p">]</span>
+<span class="n">i</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="sa">b</span><span class="s2">"KCRC:"</span><span class="p">)</span> <span class="o">+</span> <span class="mi">5</span>
+<span class="n">kcrc</span> <span class="o">=</span> <span class="nb">int</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span><span class="n">img</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span> <span class="o">+</span> <span class="mi">4</span><span class="p">],</span> <span class="s2">"big"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"SEED  ^0xA5 -&gt; </span><span class="si">{</span><span class="n">seed</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"key   = sha256(seed)[:16] = </span><span class="si">{</span><span class="n">key</span><span class="o">.</span><span class="n">hex</span><span class="p">()</span><span class="si">}</span><span class="s2">  crc32 </span><span class="si">{</span><span class="n">zlib</span><span class="o">.</span><span class="n">crc32</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="si">:</span><span class="s2">08x</span><span class="si">}</span><span class="s2"> "</span>
+      <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'ok'</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">zlib</span><span class="o">.</span><span class="n">crc32</span><span class="p">(</span><span class="n">key</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">kcrc</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="s1">'BAD'</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="n">tags</span> <span class="o">=</span> <span class="p">[</span><span class="sa">b</span><span class="s2">"PAY:"</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"CFG:"</span><span class="p">,</span> <span class="sa">b</span><span class="s2">"IDCY:"</span><span class="p">]</span>
+<span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">tags</span><span class="p">:</span>
+    <span class="n">i</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">t</span><span class="p">)</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="nb">int</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span><span class="n">img</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span> <span class="o">+</span> <span class="mi">4</span><span class="p">],</span> <span class="s2">"big"</span><span class="p">)</span>
+    <span class="n">later</span> <span class="o">=</span> <span class="p">[</span><span class="n">img</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">tags</span> <span class="k">if</span> <span class="n">x</span> <span class="o">!=</span> <span class="n">t</span><span class="p">]</span>
+    <span class="n">j</span> <span class="o">=</span> <span class="nb">min</span><span class="p">([</span><span class="n">x</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">later</span> <span class="k">if</span> <span class="n">x</span> <span class="o">!=</span> <span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">img</span><span class="p">)])</span>
+    <span class="n">body</span> <span class="o">=</span> <span class="n">img</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">4</span><span class="p">:</span><span class="nb">min</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">4</span> <span class="o">+</span> <span class="n">n</span><span class="p">,</span> <span class="n">j</span><span class="p">)]</span>
+    <span class="k">if</span> <span class="n">t</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">"PAY:"</span><span class="p">:</span>
+        <span class="n">plain</span> <span class="o">=</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">b</span> <span class="o">^</span> <span class="n">key</span><span class="p">[</span><span class="n">k</span> <span class="o">%</span> <span class="mi">16</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">body</span><span class="p">))</span>
+        <span class="n">parts</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">plain</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="sa">b</span><span class="s2">"</span><span class="se">\x00</span><span class="s2">"</span><span class="p">)</span> <span class="k">if</span> <span class="n">p</span><span class="p">]</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"PAY   ^key -&gt; "</span> <span class="o">+</span> <span class="s2">"  |  "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">parts</span><span class="p">))</span>
+        <span class="n">drop</span> <span class="o">=</span> <span class="p">[</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">parts</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"C:</span><span class="se">\\</span><span class="s2">"</span><span class="p">)][</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">t</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span><span class="si">:</span><span class="s2">&lt;5</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">body</span><span class="p">)</span><span class="si">}</span><span class="s2"> bytes (opaque)"</span><span class="p">)</span>
+
+<span class="n">pcap</span> <span class="o">=</span> <span class="n">arts</span><span class="p">[</span><span class="s2">"capture.pcap"</span><span class="p">]</span>
+<span class="n">off</span><span class="p">,</span> <span class="n">segs</span> <span class="o">=</span> <span class="mi">24</span><span class="p">,</span> <span class="p">[]</span>
+<span class="k">while</span> <span class="n">off</span> <span class="o">+</span> <span class="mi">16</span> <span class="o">&lt;=</span> <span class="nb">len</span><span class="p">(</span><span class="n">pcap</span><span class="p">):</span>
+    <span class="n">ts</span><span class="p">,</span> <span class="n">us</span><span class="p">,</span> <span class="n">incl</span><span class="p">,</span> <span class="n">orig</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="s2">"&lt;IIII"</span><span class="p">,</span> <span class="n">pcap</span><span class="p">[</span><span class="n">off</span><span class="p">:</span><span class="n">off</span> <span class="o">+</span> <span class="mi">16</span><span class="p">])</span>
+    <span class="n">pkt</span> <span class="o">=</span> <span class="n">pcap</span><span class="p">[</span><span class="n">off</span> <span class="o">+</span> <span class="mi">16</span><span class="p">:</span><span class="n">off</span> <span class="o">+</span> <span class="mi">16</span> <span class="o">+</span> <span class="n">incl</span><span class="p">]</span>
+    <span class="n">off</span> <span class="o">+=</span> <span class="mi">16</span> <span class="o">+</span> <span class="n">incl</span>
+    <span class="k">if</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="s2">"&gt;H"</span><span class="p">,</span> <span class="n">pkt</span><span class="p">[</span><span class="mi">12</span><span class="p">:</span><span class="mi">14</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="mh">0x0800</span><span class="p">:</span>
+        <span class="k">continue</span>
+    <span class="n">ip</span> <span class="o">=</span> <span class="n">pkt</span><span class="p">[</span><span class="mi">14</span><span class="p">:]</span>
+    <span class="k">if</span> <span class="n">ip</span><span class="p">[</span><span class="mi">9</span><span class="p">]</span> <span class="o">==</span> <span class="mi">17</span> <span class="ow">and</span> <span class="n">ip</span><span class="p">[</span><span class="mi">28</span> <span class="o">+</span> <span class="mi">2</span><span class="p">]</span> <span class="o">&amp;</span> <span class="mh">0x80</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">labels</span><span class="p">,</span> <span class="n">p</span> <span class="o">=</span> <span class="p">[],</span> <span class="mi">40</span>
+        <span class="k">while</span> <span class="n">ip</span><span class="p">[</span><span class="n">p</span><span class="p">]:</span>
+            <span class="n">labels</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">ip</span><span class="p">[</span><span class="n">p</span> <span class="o">+</span> <span class="mi">1</span><span class="p">:</span><span class="n">p</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">ip</span><span class="p">[</span><span class="n">p</span><span class="p">]]</span><span class="o">.</span><span class="n">decode</span><span class="p">())</span>
+            <span class="n">p</span> <span class="o">+=</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">ip</span><span class="p">[</span><span class="n">p</span><span class="p">]</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"DNS   query "</span> <span class="o">+</span> <span class="s2">"."</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">labels</span><span class="p">))</span>
+    <span class="k">elif</span> <span class="n">ip</span><span class="p">[</span><span class="mi">9</span><span class="p">]</span> <span class="o">==</span> <span class="mi">6</span><span class="p">:</span>
+        <span class="n">ihl</span> <span class="o">=</span> <span class="p">(</span><span class="n">ip</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&amp;</span> <span class="mh">0xF</span><span class="p">)</span> <span class="o">*</span> <span class="mi">4</span>
+        <span class="n">sp</span><span class="p">,</span> <span class="n">dp</span><span class="p">,</span> <span class="n">seq</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="s2">"&gt;HHI"</span><span class="p">,</span> <span class="n">ip</span><span class="p">[</span><span class="n">ihl</span><span class="p">:</span><span class="n">ihl</span> <span class="o">+</span> <span class="mi">8</span><span class="p">])</span>
+        <span class="n">doff</span> <span class="o">=</span> <span class="p">(</span><span class="n">ip</span><span class="p">[</span><span class="n">ihl</span> <span class="o">+</span> <span class="mi">12</span><span class="p">]</span> <span class="o">&gt;&gt;</span> <span class="mi">4</span><span class="p">)</span> <span class="o">*</span> <span class="mi">4</span>
+        <span class="n">pay</span> <span class="o">=</span> <span class="n">ip</span><span class="p">[</span><span class="n">ihl</span> <span class="o">+</span> <span class="n">doff</span><span class="p">:</span><span class="n">struct</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="s2">"&gt;H"</span><span class="p">,</span> <span class="n">ip</span><span class="p">[</span><span class="mi">2</span><span class="p">:</span><span class="mi">4</span><span class="p">])[</span><span class="mi">0</span><span class="p">]]</span>
+        <span class="k">if</span> <span class="n">sp</span> <span class="o">==</span> <span class="mi">51234</span> <span class="ow">and</span> <span class="n">pay</span><span class="p">:</span>
+            <span class="n">segs</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">seq</span><span class="p">,</span> <span class="n">pay</span><span class="p">))</span>
+<span class="n">segs</span><span class="o">.</span><span class="n">sort</span><span class="p">()</span>
+<span class="n">stream</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">p</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">segs</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"TCP   stream to 10.66.66.9:5552: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span><span class="si">}</span><span class="s2"> bytes"</span><span class="p">)</span>
+
+<span class="n">p</span><span class="p">,</span> <span class="n">frames</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="p">[]</span>
+<span class="k">while</span> <span class="n">p</span> <span class="o">+</span> <span class="mi">5</span> <span class="o">&lt;=</span> <span class="nb">len</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span> <span class="ow">and</span> <span class="n">stream</span><span class="p">[</span><span class="n">p</span><span class="p">:</span><span class="n">p</span> <span class="o">+</span> <span class="mi">2</span><span class="p">]</span> <span class="o">==</span> <span class="sa">b</span><span class="s2">"V1"</span><span class="p">:</span>
+    <span class="n">typ</span> <span class="o">=</span> <span class="n">stream</span><span class="p">[</span><span class="n">p</span> <span class="o">+</span> <span class="mi">2</span><span class="p">]</span>
+    <span class="n">n</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="s2">"&gt;H"</span><span class="p">,</span> <span class="n">stream</span><span class="p">[</span><span class="n">p</span> <span class="o">+</span> <span class="mi">3</span><span class="p">:</span><span class="n">p</span> <span class="o">+</span> <span class="mi">5</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">frames</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">typ</span><span class="p">,</span> <span class="n">stream</span><span class="p">[</span><span class="n">p</span> <span class="o">+</span> <span class="mi">5</span><span class="p">:</span><span class="n">p</span> <span class="o">+</span> <span class="mi">5</span> <span class="o">+</span> <span class="n">n</span><span class="p">]))</span>
+    <span class="n">p</span> <span class="o">+=</span> <span class="mi">5</span> <span class="o">+</span> <span class="n">n</span> <span class="o">+</span> <span class="mi">4</span>
+
+<span class="k">for</span> <span class="n">typ</span><span class="p">,</span> <span class="n">body</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">typ</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="n">q</span><span class="p">,</span> <span class="n">tlv</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="p">{}</span>
+        <span class="k">while</span> <span class="n">q</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">body</span><span class="p">):</span>
+            <span class="n">t</span><span class="p">,</span> <span class="n">ln</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="s2">"&gt;BH"</span><span class="p">,</span> <span class="n">body</span><span class="p">[</span><span class="n">q</span><span class="p">:</span><span class="n">q</span> <span class="o">+</span> <span class="mi">3</span><span class="p">])</span>
+            <span class="n">tlv</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="n">body</span><span class="p">[</span><span class="n">q</span> <span class="o">+</span> <span class="mi">3</span><span class="p">:</span><span class="n">q</span> <span class="o">+</span> <span class="mi">3</span> <span class="o">+</span> <span class="n">ln</span><span class="p">]</span>
+            <span class="n">q</span> <span class="o">+=</span> <span class="mi">3</span> <span class="o">+</span> <span class="n">ln</span>
+        <span class="n">host</span> <span class="o">=</span> <span class="n">tlv</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+        <span class="n">port</span> <span class="o">=</span> <span class="nb">int</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span><span class="n">tlv</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="s2">"big"</span><span class="p">)</span>
+        <span class="n">blob</span> <span class="o">=</span> <span class="n">base64</span><span class="o">.</span><span class="n">b64decode</span><span class="p">(</span><span class="n">tlv</span><span class="p">[</span><span class="mi">5</span><span class="p">])</span>
+        <span class="n">camp</span> <span class="o">=</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">b</span> <span class="o">^</span> <span class="n">key</span><span class="p">[</span><span class="n">k</span> <span class="o">%</span> <span class="mi">16</span><span class="p">]</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">blob</span><span class="p">))</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  frame 01: host=</span><span class="si">{</span><span class="n">host</span><span class="si">}</span><span class="s2">  port=</span><span class="si">{</span><span class="n">port</span><span class="si">}</span><span class="s2">  b64=</span><span class="si">{</span><span class="n">tlv</span><span class="p">[</span><span class="mi">5</span><span class="p">]</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"            base64 ^ key -&gt; </span><span class="si">{</span><span class="n">camp</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">typ</span> <span class="o">==</span> <span class="mi">2</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  frame 02: </span><span class="si">{</span><span class="n">body</span><span class="p">[</span><span class="mi">4</span><span class="p">:]</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">typ</span> <span class="o">==</span> <span class="mi">9</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  frame 09: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">body</span><span class="p">)</span><span class="si">}</span><span class="s2"> bytes (opaque)"</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">typ</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"  frame 03: </span><span class="si">{</span><span class="n">body</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="n">mem</span> <span class="o">=</span> <span class="n">arts</span><span class="p">[</span><span class="s2">"triage.raw"</span><span class="p">]</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">cstr</span><span class="p">(</span><span class="n">pos</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">mem</span><span class="p">[</span><span class="n">pos</span><span class="p">:</span><span class="n">mem</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="sa">b</span><span class="s2">"</span><span class="se">\x00</span><span class="s2">"</span><span class="p">,</span> <span class="n">pos</span><span class="p">)]</span><span class="o">.</span><span class="n">decode</span><span class="p">()</span>
+
+<span class="n">i</span> <span class="o">=</span> <span class="n">mem</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="sa">b</span><span class="s2">"V01DPROC</span><span class="se">\x00</span><span class="s2">"</span><span class="p">)</span> <span class="o">+</span> <span class="mi">9</span>
+<span class="n">procs</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">):</span>
+    <span class="n">pid</span> <span class="o">=</span> <span class="n">struct</span><span class="o">.</span><span class="n">unpack</span><span class="p">(</span><span class="s2">"&lt;I"</span><span class="p">,</span> <span class="n">mem</span><span class="p">[</span><span class="n">i</span><span class="p">:</span><span class="n">i</span> <span class="o">+</span> <span class="mi">4</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">i</span> <span class="o">+=</span> <span class="mi">4</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="n">cstr</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+    <span class="n">procs</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> (pid </span><span class="si">{</span><span class="n">pid</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+    <span class="n">i</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span>
+<span class="n">mutex</span> <span class="o">=</span> <span class="n">cstr</span><span class="p">(</span><span class="n">mem</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="sa">b</span><span class="s2">"V01DMUTEX</span><span class="se">\x00</span><span class="s2">"</span><span class="p">)</span> <span class="o">+</span> <span class="mi">10</span><span class="p">)</span>
+<span class="n">net</span> <span class="o">=</span> <span class="n">cstr</span><span class="p">(</span><span class="n">mem</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="sa">b</span><span class="s2">"V01DNET</span><span class="se">\x00</span><span class="s2">"</span><span class="p">)</span> <span class="o">+</span> <span class="mi">8</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"MEM   proc   "</span> <span class="o">+</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">procs</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"MEM   mutex  "</span> <span class="o">+</span> <span class="n">mutex</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"MEM   net    "</span> <span class="o">+</span> <span class="n">net</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"MEM   decoy  "</span> <span class="o">+</span> <span class="s2">" / "</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="n">cstr</span><span class="p">(</span><span class="n">mem</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="sa">b</span><span class="s2">"DECOY"</span><span class="p">)</span> <span class="o">-</span> <span class="mi">7</span><span class="p">),</span> <span class="n">cstr</span><span class="p">(</span><span class="n">mem</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="sa">b</span><span class="s2">"decoy.ddns.net"</span><span class="p">))]))</span>
+
+<span class="nb">print</span><span class="p">()</span>
+<span class="k">for</span> <span class="n">flag</span> <span class="ow">in</span> <span class="p">(</span><span class="n">seed</span><span class="o">.</span><span class="n">decode</span><span class="p">(),</span> <span class="n">drop</span><span class="p">,</span> <span class="n">mutex</span><span class="p">,</span> <span class="n">camp</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"0xV01D</span><span class="se">{{</span><span class="si">{</span><span class="n">flag</span><span class="si">}</span><span class="se">}}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+<figure class="shot"><img alt="solve.py with each block labelled" decoding="async" height="2962" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/quiet-lateral/07-script.webp" srcset="/assets/quiet-lateral/07-script-720.webp 720w, /assets/quiet-lateral/07-script.webp 1537w" width="1537"/></figure>
+<figure class="shot"><img alt="rendered transcript: solve.py prints the container table, the decryptions and the four flags" decoding="async" height="606" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/quiet-lateral/08-solver.webp" srcset="/assets/quiet-lateral/08-solver-720.webp 720w, /assets/quiet-lateral/08-solver.webp 962w" width="962"/></figure>
+<h2 id="flag">Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code data-copy="0xV01D{0xV01D.ddns.net:5552}
+0xV01D{C:\ProgramData\V01D\update}
+0xV01D{Global\V01D-7F3A2C}
+0xV01D{V01D-CAMP-2026-0x9F}" title="Click to copy">0xV01D{0xV01D.ddns.net:5552}
+0xV01D{C:\ProgramData\V01D\update}
+0xV01D{Global\V01D-7F3A2C}
+0xV01D{V01D-CAMP-2026-0x9F}</code>
+<button class="copy-btn" data-copy="0xV01D{0xV01D.ddns.net:5552}
+0xV01D{C:\ProgramData\V01D\update}
+0xV01D{Global\V01D-7F3A2C}
+0xV01D{V01D-CAMP-2026-0x9F}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+<p>All four are exact, case-sensitive strings; the two paths use single backslashes.</p>
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><button class="file-link forum-title" type="button" data-copy="[Malware Analysis] Quiet Lateral - 0xZen" title="Copy the forum post title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> [Malware Analysis] Quiet Lateral - 0xZen</button><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/solve/quiet-lateral/solve.py" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> solve.py</a><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/writeups/quiet-lateral/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" href="/writeups/the-last-groove/"><span class="next-dir">Older solve</span><span class="next-title">The Last Groove</span><span class="next-meta">MISC · 49 pts</span></a><a class="next-card is-next" href="/writeups/root-1/"><span class="next-dir">Newer solve</span><span class="next-title">Root - 1</span><span class="next-meta">Malware Analysis · 49 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><img class="mark" src="/assets/mark.png" alt="" width="32" height="32"> zham · 0xZen · solo entry</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://0xv01d-ctf-2026-writeups.pages.dev/">0xv01d-ctf-2026-writeups.pages.dev</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups">Portfolio</a>
+    </nav>
+    <p class="foot-note">0xV01D CTF 2026 write-ups by zham. Static site, built from markdown. Challenge names and points belong to 0xV01D and its authors.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glass Elevator · 0xV01D CTF 2026 write-ups</title>
+<meta name="description" content="A 9×9 tower with wrap-around corridors. The ride log is written in someone else&#x27;s arrows, the plan is written in a clerk&#x27;s room names, and the only thing the two archives agree on is how many times each loop winds around the tower. CRYPTOGRAPHY, 49 pts at 0xV01D CTF 2026.">
+<link rel="canonical" href="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/glass-elevator/">
+<meta name="theme-color" content="#0e1318">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="0xV01D CTF 2026 write-ups">
+<meta property="og:title" content="Glass Elevator · 0xV01D CTF 2026 write-ups">
+<meta property="og:description" content="A 9×9 tower with wrap-around corridors. The ride log is written in someone else&#x27;s arrows, the plan is written in a clerk&#x27;s room names, and the only thing the two archives agree on is how many times each loop winds around the tower. CRYPTOGRAPHY, 49 pts at 0xV01D CTF 2026.">
+<meta property="og:url" content="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/glass-elevator/">
+<meta property="og:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/glass-elevator.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Glass Elevator · 0xV01D CTF 2026 write-ups">
+<meta name="twitter:description" content="A 9×9 tower with wrap-around corridors. The ride log is written in someone else&#x27;s arrows, the plan is written in a clerk&#x27;s room names, and the only thing the two archives agree on is how many times each loop winds around the tower. CRYPTOGRAPHY, 49 pts at 0xV01D CTF 2026.">
+<meta name="twitter:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/glass-elevator.jpg">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("v01d-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<link rel="stylesheet" href="/assets/code.css?v=1">
+<script src="/assets/site.js?v=1" defer></script>
+</head>
+<body class="page-writeup">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="0xV01D CTF 2026 write-ups, home">
+        <img class="mark" src="/assets/mark.png" alt="" width="32" height="32">
+        <span class="brand-text"><b>0xV01D</b><small>THE FINAL EXPLOIT 2026</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#log">Solve log</a><a href="/#rank">Rank</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <button class="ghost-btn theme-btn" type="button" data-theme-toggle aria-label="Switch to light theme" title="Switch theme"><span class="theme-ico ico-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="theme-ico ico-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span></button>
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<section class="banner wu-banner">
+  <div class="wrap banner-inner">
+    <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+    <p class="banner-eyebrow">CRYPTOGRAPHY · 49 pts · 154 solves · 3xMB · Dec 30, 2026 · 12:14 AM</p>
+    <h1>Glass Elevator</h1>
+    <p class="banner-sub">A 9×9 tower with wrap-around corridors. The ride log is written in someone else&#x27;s arrows, the plan is written in a clerk&#x27;s room names, and the only thing the two archives agree on is how many times each loop winds around the tower.</p>
+  </div>
+</section><div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#the-script">The script</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#the-script">The script</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></details>
+      <article class="prose">
+<h2 id="challenge">Challenge</h2>
+<blockquote>
+<p>The Ashrat Tower is a strange building: nine by nine rooms, and every corridor that leaves through an outer wall comes back in through the opposite one. Its glass elevator keeps two kinds of records.</p>
+<p>The ride log (<code>panes/A_rides.txt</code>) lists closed rides as move words over F, B, L, R - but every ride was written down facing a different way, and nobody noted where on the ride the writing started. The archive room (<code>panes/B_graph.txt</code>, <code>panes/B_legend.txt</code>) keeps the building plan with the rooms renamed by a careless clerk, plus a set of marked cycles the old architect labeled with single characters.</p>
+<p>The plaque (<code>plaque.md</code>) describes the old building. The same architect prepared both archives. Read the message in ride-number order.</p>
+</blockquote>
+<p>Handout: <code>glass-elevator-player.zip</code> with <code>README.md</code>, <code>plaque.md</code>, <code>panes/A_rides.txt</code> (24 rides, 168-169 letters each), <code>panes/B_graph.txt</code> (81 rooms, 4 corridors each) and <code>panes/B_legend.txt</code> (22 labelled cycles, 168-169 steps each).</p>
+<figure class="shot"><img alt="the Glass Elevator challenge dialog" decoding="async" height="705" loading="lazy" src="/assets/glass-elevator/01-challenge.webp" width="432"/></figure>
+<h2 id="solution">Solution</h2>
+<p><strong>The plan.</strong> <code>B_graph.txt</code> is 81 rooms of degree 4, and every room's four neighbours close up into a 9×9 grid that wraps at the border. Placing <code>R00</code> at <code>(0,0)</code> and its four neighbours on the four grid neighbours fixes every other room; the result is unique up to rotating/reflecting the grid.</p>
+<figure class="shot"><img alt="B_graph.txt rebuilt as a 9x9 torus" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/glass-elevator/02-torus.webp" srcset="/assets/glass-elevator/02-torus-720.webp 720w, /assets/glass-elevator/02-torus.webp 1200w" width="1200"/></figure>
+<p><strong>The winding.</strong> A closed walk on a torus can be reduced to two numbers: how far it travels right and up, divided by 9. For a ride word that is just <code>(F−B)/9</code> and <code>(L−R)/9</code>; for a legend cycle, convert the node list to E/W/N/S steps with the grid and count <code>(E−W)/9</code>, <code>(N−S)/9</code>.</p>
+<p>Every ride and every legend cycle is closed, so both give a clean pair. The plaque says the ride record is only a turned copy of the same journey: turning the notebook or renaming a room can swap or flip the two axes, but it cannot change <code>{abs(wx), abs(wy)}</code>. And that pair is enough: no two different labels share one, and the three duplicates (<code>V</code>, <code>j</code>, <code>p</code>) are the same character.</p>
+<p>So: compute the key for each of the 24 rides, look up the legend cycle with the same key, read its label, go in ride order.</p>
+<figure class="shot"><img alt="24 rides matched to legend labels by winding number" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/glass-elevator/03-winding.webp" srcset="/assets/glass-elevator/03-winding-720.webp 720w, /assets/glass-elevator/03-winding.webp 1200w" width="1200"/></figure>
+<p>The matched labels spell the flag:</p>
+<figure class="shot"><img alt="solver output" decoding="async" height="726" loading="lazy" src="/assets/glass-elevator/04-solver.webp" width="772"/></figure>
+<p>CyberChef and dCode don't rebuild a graph from an adjacency list or match closed walks on a torus, so this one is a short script: grid embedding, two counts per ride, one dictionary lookup.</p>
+<h3 id="the-script">The script</h3>
+<div class="code-block"><div class="code-head"><span class="code-lang">python</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">itertools</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">Counter</span>
+
+<span class="n">BASE</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="s2">"extracted/panes"</span>
+<span class="n">N</span> <span class="o">=</span> <span class="mi">9</span>
+<span class="n">DIRS</span> <span class="o">=</span> <span class="p">[(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">around</span><span class="p">(</span><span class="n">cell</span><span class="p">):</span>
+    <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">cell</span>
+    <span class="k">return</span> <span class="p">[((</span><span class="n">x</span> <span class="o">+</span> <span class="n">dx</span><span class="p">)</span> <span class="o">%</span> <span class="n">N</span><span class="p">,</span> <span class="p">(</span><span class="n">y</span> <span class="o">+</span> <span class="n">dy</span><span class="p">)</span> <span class="o">%</span> <span class="n">N</span><span class="p">)</span> <span class="k">for</span> <span class="n">dx</span><span class="p">,</span> <span class="n">dy</span> <span class="ow">in</span> <span class="n">DIRS</span><span class="p">]</span>
+
+
+<span class="n">adj</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">open</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">BASE</span><span class="si">}</span><span class="s2">/B_graph.txt"</span><span class="p">):</span>
+    <span class="n">m</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(R\d+): (.*)"</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>
+    <span class="k">if</span> <span class="n">m</span><span class="p">:</span>
+        <span class="n">adj</span><span class="p">[</span><span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)]</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+<span class="n">nodes</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">adj</span><span class="p">)</span>
+
+<span class="k">for</span> <span class="n">perm</span> <span class="ow">in</span> <span class="n">itertools</span><span class="o">.</span><span class="n">permutations</span><span class="p">(</span><span class="n">DIRS</span><span class="p">):</span>
+    <span class="n">pos</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"R00"</span><span class="p">:</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)}</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">adj</span><span class="p">[</span><span class="s2">"R00"</span><span class="p">]):</span>
+        <span class="n">pos</span><span class="p">[</span><span class="n">v</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">perm</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">%</span> <span class="n">N</span><span class="p">,</span> <span class="n">perm</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="o">%</span> <span class="n">N</span><span class="p">)</span>
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="n">grew</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="k">for</span> <span class="n">u</span> <span class="ow">in</span> <span class="n">nodes</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">u</span> <span class="ow">in</span> <span class="n">pos</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">seen</span> <span class="o">=</span> <span class="p">[</span><span class="n">pos</span><span class="p">[</span><span class="n">v</span><span class="p">]</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">adj</span><span class="p">[</span><span class="n">u</span><span class="p">]</span> <span class="k">if</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">pos</span><span class="p">]</span>
+            <span class="n">cand</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">around</span><span class="p">(</span><span class="n">seen</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span> <span class="k">if</span> <span class="n">seen</span> <span class="k">else</span> <span class="nb">set</span><span class="p">()</span>
+            <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">[</span><span class="mi">1</span><span class="p">:]:</span>
+                <span class="n">cand</span> <span class="o">&amp;=</span> <span class="nb">set</span><span class="p">(</span><span class="n">around</span><span class="p">(</span><span class="n">p</span><span class="p">))</span>
+            <span class="n">cand</span> <span class="o">-=</span> <span class="nb">set</span><span class="p">(</span><span class="n">pos</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">cand</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">pos</span><span class="p">[</span><span class="n">u</span><span class="p">]</span> <span class="o">=</span> <span class="n">cand</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+                <span class="n">grew</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">grew</span><span class="p">:</span>
+            <span class="k">break</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">pos</span><span class="p">)</span> <span class="o">==</span> <span class="mi">81</span><span class="p">:</span>
+        <span class="k">break</span>
+
+<span class="n">labels</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">open</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">BASE</span><span class="si">}</span><span class="s2">/B_legend.txt"</span><span class="p">):</span>
+    <span class="n">label</span><span class="p">,</span> <span class="n">walk</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="sa">r</span><span class="s2">"cycle (.*?): (.*)"</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span><span class="o">.</span><span class="n">groups</span><span class="p">()</span>
+    <span class="n">walk</span> <span class="o">=</span> <span class="n">walk</span><span class="o">.</span><span class="n">split</span><span class="p">()</span>
+    <span class="n">steps</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">walk</span><span class="p">,</span> <span class="n">walk</span><span class="p">[</span><span class="mi">1</span><span class="p">:]):</span>
+        <span class="n">dx</span> <span class="o">=</span> <span class="p">(</span><span class="n">pos</span><span class="p">[</span><span class="n">b</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">pos</span><span class="p">[</span><span class="n">a</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span> <span class="o">%</span> <span class="n">N</span>
+        <span class="n">dy</span> <span class="o">=</span> <span class="p">(</span><span class="n">pos</span><span class="p">[</span><span class="n">b</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">pos</span><span class="p">[</span><span class="n">a</span><span class="p">][</span><span class="mi">1</span><span class="p">])</span> <span class="o">%</span> <span class="n">N</span>
+        <span class="n">steps</span><span class="o">.</span><span class="n">append</span><span class="p">({(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">):</span> <span class="s2">"E"</span><span class="p">,</span> <span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="mi">0</span><span class="p">):</span> <span class="s2">"W"</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span> <span class="s2">"N"</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">8</span><span class="p">):</span> <span class="s2">"S"</span><span class="p">}[(</span><span class="n">dx</span><span class="p">,</span> <span class="n">dy</span><span class="p">)])</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">steps</span><span class="p">)</span>
+    <span class="n">wx</span><span class="p">,</span> <span class="n">wy</span> <span class="o">=</span> <span class="p">(</span><span class="n">c</span><span class="p">[</span><span class="s2">"E"</span><span class="p">]</span> <span class="o">-</span> <span class="n">c</span><span class="p">[</span><span class="s2">"W"</span><span class="p">])</span> <span class="o">//</span> <span class="n">N</span><span class="p">,</span> <span class="p">(</span><span class="n">c</span><span class="p">[</span><span class="s2">"N"</span><span class="p">]</span> <span class="o">-</span> <span class="n">c</span><span class="p">[</span><span class="s2">"S"</span><span class="p">])</span> <span class="o">//</span> <span class="n">N</span>
+    <span class="n">labels</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="nb">tuple</span><span class="p">(</span><span class="nb">sorted</span><span class="p">((</span><span class="nb">abs</span><span class="p">(</span><span class="n">wx</span><span class="p">),</span> <span class="nb">abs</span><span class="p">(</span><span class="n">wy</span><span class="p">)))),</span> <span class="nb">set</span><span class="p">())</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">label</span><span class="p">)</span>
+
+<span class="n">msg</span> <span class="o">=</span> <span class="s2">""</span>
+<span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">open</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">BASE</span><span class="si">}</span><span class="s2">/A_rides.txt"</span><span class="p">):</span>
+    <span class="n">r</span><span class="p">,</span> <span class="n">w</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="sa">r</span><span class="s2">"ride (\d+): ([FBLR]+)"</span><span class="p">,</span> <span class="n">line</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span><span class="o">.</span><span class="n">groups</span><span class="p">()</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">(</span><span class="n">w</span><span class="p">)</span>
+    <span class="n">wx</span><span class="p">,</span> <span class="n">wy</span> <span class="o">=</span> <span class="p">(</span><span class="n">c</span><span class="p">[</span><span class="s2">"F"</span><span class="p">]</span> <span class="o">-</span> <span class="n">c</span><span class="p">[</span><span class="s2">"B"</span><span class="p">])</span> <span class="o">//</span> <span class="n">N</span><span class="p">,</span> <span class="p">(</span><span class="n">c</span><span class="p">[</span><span class="s2">"L"</span><span class="p">]</span> <span class="o">-</span> <span class="n">c</span><span class="p">[</span><span class="s2">"R"</span><span class="p">])</span> <span class="o">//</span> <span class="n">N</span>
+    <span class="n">key</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="nb">sorted</span><span class="p">((</span><span class="nb">abs</span><span class="p">(</span><span class="n">wx</span><span class="p">),</span> <span class="nb">abs</span><span class="p">(</span><span class="n">wy</span><span class="p">))))</span>
+    <span class="n">ch</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="nb">iter</span><span class="p">(</span><span class="n">labels</span><span class="p">[</span><span class="n">key</span><span class="p">]))</span>
+    <span class="n">msg</span> <span class="o">+=</span> <span class="n">ch</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ride </span><span class="si">{</span><span class="nb">int</span><span class="p">(</span><span class="n">r</span><span class="p">)</span><span class="si">:</span><span class="s2">2d</span><span class="si">}</span><span class="s2">  F=</span><span class="si">{</span><span class="n">c</span><span class="p">[</span><span class="s1">'F'</span><span class="p">]</span><span class="si">:</span><span class="s2">2d</span><span class="si">}</span><span class="s2"> B=</span><span class="si">{</span><span class="n">c</span><span class="p">[</span><span class="s1">'B'</span><span class="p">]</span><span class="si">:</span><span class="s2">2d</span><span class="si">}</span><span class="s2"> L=</span><span class="si">{</span><span class="n">c</span><span class="p">[</span><span class="s1">'L'</span><span class="p">]</span><span class="si">:</span><span class="s2">2d</span><span class="si">}</span><span class="s2"> R=</span><span class="si">{</span><span class="n">c</span><span class="p">[</span><span class="s1">'R'</span><span class="p">]</span><span class="si">:</span><span class="s2">2d</span><span class="si">}</span><span class="s2">  winding=(</span><span class="si">{</span><span class="n">wx</span><span class="si">:</span><span class="s2">+d</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="n">wy</span><span class="si">:</span><span class="s2">+d</span><span class="si">}</span><span class="s2">)  key=</span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">  -&gt;  </span><span class="si">{</span><span class="n">ch</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"message:"</span><span class="p">,</span> <span class="n">msg</span><span class="p">)</span>
+</code></pre></div>
+<figure class="shot"><img alt="solve.py with each block labelled" decoding="async" height="1712" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/glass-elevator/05-script.webp" srcset="/assets/glass-elevator/05-script-720.webp 720w, /assets/glass-elevator/05-script.webp 1600w" width="1600"/></figure>
+<h2 id="flag">Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code data-copy="0xV01D{z6ks8mpq2jkx5sma}" title="Click to copy">0xV01D{z6ks8mpq2jkx5sma}</code>
+<button class="copy-btn" data-copy="0xV01D{z6ks8mpq2jkx5sma}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><button class="file-link forum-title" type="button" data-copy="[CRYPTOGRAPHY] Glass Elevator - 0xZen" title="Copy the forum post title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> [CRYPTOGRAPHY] Glass Elevator - 0xZen</button><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/solve/glass-elevator/solve.py" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> solve.py</a><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/writeups/glass-elevator/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" href="/writeups/lighthouse-keeper/"><span class="next-dir">Older solve</span><span class="next-title">Lighthouse Keeper</span><span class="next-meta">CRYPTOGRAPHY · 49 pts</span></a><a class="next-card is-next" href="/writeups/matryoshka/"><span class="next-dir">Newer solve</span><span class="next-title">Matryoshka</span><span class="next-meta">FORENSICS · 49 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><img class="mark" src="/assets/mark.png" alt="" width="32" height="32"> zham · 0xZen · solo entry</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://0xv01d-ctf-2026-writeups.pages.dev/">0xv01d-ctf-2026-writeups.pages.dev</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups">Portfolio</a>
+    </nav>
+    <p class="foot-note">0xV01D CTF 2026 write-ups by zham. Static site, built from markdown. Challenge names and points belong to 0xV01D and its authors.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

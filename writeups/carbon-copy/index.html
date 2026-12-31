@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carbon Copy · 0xV01D CTF 2026 write-ups</title>
+<meta name="description" content="A 9 MiB raw sector image of a FAT16 volume called PRESS-09. The station&#x27;s SQLite database still has its schema but an empty `receipts` table; the rows survive in the deleted journal and in a pool of thermal-recorder sectors. Each receipt describes one 96-column stripe of a printed line. Reassembling the 38 production stripes and turning the strobe/bus samples into dots gives a 960 x 32 bitmap that reads the flag. FORENSICS, 49 pts at 0xV01D CTF 2026.">
+<link rel="canonical" href="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/carbon-copy/">
+<meta name="theme-color" content="#0e1318">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="0xV01D CTF 2026 write-ups">
+<meta property="og:title" content="Carbon Copy · 0xV01D CTF 2026 write-ups">
+<meta property="og:description" content="A 9 MiB raw sector image of a FAT16 volume called PRESS-09. The station&#x27;s SQLite database still has its schema but an empty `receipts` table; the rows survive in the deleted journal and in a pool of thermal-recorder sectors. Each receipt describes one 96-column stripe of a printed line. Reassembling the 38 production stripes and turning the strobe/bus samples into dots gives a 960 x 32 bitmap that reads the flag. FORENSICS, 49 pts at 0xV01D CTF 2026.">
+<meta property="og:url" content="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/carbon-copy/">
+<meta property="og:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/carbon-copy.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Carbon Copy · 0xV01D CTF 2026 write-ups">
+<meta name="twitter:description" content="A 9 MiB raw sector image of a FAT16 volume called PRESS-09. The station&#x27;s SQLite database still has its schema but an empty `receipts` table; the rows survive in the deleted journal and in a pool of thermal-recorder sectors. Each receipt describes one 96-column stripe of a printed line. Reassembling the 38 production stripes and turning the strobe/bus samples into dots gives a 960 x 32 bitmap that reads the flag. FORENSICS, 49 pts at 0xV01D CTF 2026.">
+<meta name="twitter:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/carbon-copy.jpg">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("v01d-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<link rel="stylesheet" href="/assets/code.css?v=1">
+<script src="/assets/site.js?v=1" defer></script>
+</head>
+<body class="page-writeup">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="0xV01D CTF 2026 write-ups, home">
+        <img class="mark" src="/assets/mark.png" alt="" width="32" height="32">
+        <span class="brand-text"><b>0xV01D</b><small>THE FINAL EXPLOIT 2026</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#log">Solve log</a><a href="/#rank">Rank</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <button class="ghost-btn theme-btn" type="button" data-theme-toggle aria-label="Switch to light theme" title="Switch theme"><span class="theme-ico ico-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="theme-ico ico-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span></button>
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<section class="banner wu-banner">
+  <div class="wrap banner-inner">
+    <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+    <p class="banner-eyebrow">FORENSICS · 49 pts · 64 solves · 0xV01D · Dec 31, 2026 · 5:43 PM</p>
+    <h1>Carbon Copy</h1>
+    <p class="banner-sub">A 9 MiB raw sector image of a FAT16 volume called PRESS-09. The station&#x27;s SQLite database still has its schema but an empty `receipts` table; the rows survive in the deleted journal and in a pool of thermal-recorder sectors. Each receipt describes one 96-column stripe of a printed line. Reassembling the 38 production stripes and turning the strobe/bus samples into dots gives a 960 x 32 bitmap that reads the flag.</p>
+  </div>
+</section><div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#the-image">The image</a></li><li class="toc-h3"><a href="#stationdb-and-the-deleted-wal">STATION.DB and the deleted WAL</a></li><li class="toc-h3"><a href="#servicetxt">SERVICE.TXT</a></li><li class="toc-h3"><a href="#decoding-the-stripes">Decoding the stripes</a></li><li class="toc-h3"><a href="#the-script">The script</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#the-image">The image</a></li><li class="toc-h3"><a href="#stationdb-and-the-deleted-wal">STATION.DB and the deleted WAL</a></li><li class="toc-h3"><a href="#servicetxt">SERVICE.TXT</a></li><li class="toc-h3"><a href="#decoding-the-stripes">Decoding the stripes</a></li><li class="toc-h3"><a href="#the-script">The script</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></details>
+      <article class="prose">
+<h2 id="challenge">Challenge</h2>
+<blockquote>
+<p>A production slip disappeared during a maintenance shift. After the outage, the print queue appeared empty. The technician acquired a raw sector image before running repairs. Recover the exact line printed on the production slip.</p>
+<p>The flag has the form <code>0xV01D{...}</code>. The body contains uppercase ASCII letters, digits and underscores. The letters I and O do not occur in the body.</p>
+<p>Work offline on a copy of press09.img. The evidence is synthetic. No external service or proprietary software is required. Verify the image against SHA256SUMS before analysis.</p>
+</blockquote>
+<p>Handout: <code>carbon-copy.zip</code> with <code>README.md</code>, <code>SHA256SUMS</code> and <code>press09.img</code> (9,437,184 bytes, SHA-256 <code>7b68244b25fad81978611df1af12b3d20b5f2209d33975f8bab0631001abef72</code>). The image hash matches <code>SHA256SUMS</code>.</p>
+<figure class="shot"><img alt="the Carbon Copy challenge dialog" decoding="async" height="747" loading="lazy" src="/assets/carbon-copy/01-challenge.webp" width="582"/></figure>
+<h2 id="solution">Solution</h2>
+<h3 id="the-image">The image</h3>
+<p><code>press09.img</code> is 18,432 sectors of 512 bytes. LBA 0 is an MBR with one partition entry: type <code>0x06</code>, start LBA 2048 (<code>0x100000</code>), 16,384 sectors. The volume is FAT16: 512-byte sectors, one sector per cluster, two FATs of 64 sectors, 512 root entries, volume label <code>PRESS-09</code>.</p>
+<p>The root holds three live files and one deleted entry:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>name</th>
+<th>cluster</th>
+<th>size</th>
+<th>notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>STATION.DB</code></td>
+<td>13653</td>
+<td>3072</td>
+<td>SQLite, schema and log only</td>
+</tr>
+<tr>
+<td><code>SERVICE.TXT</code></td>
+<td>4475</td>
+<td>1452</td>
+<td>field reference for the recorder and the carriage</td>
+</tr>
+<tr>
+<td><code>SHIFT.LOG</code></td>
+<td>10607</td>
+<td>136</td>
+<td>shutdown notes</td>
+</tr>
+<tr>
+<td><code>STATION.WAL</code></td>
+<td>40</td>
+<td>23088</td>
+<td>deleted, first byte <code>0xE5</code>, FAT chain zeroed</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>SHIFT.LOG</code> says <code>23:49:40 Station shutdown interrupted between mirror writes.</code> and <code>23:49:41 Last journal removed by cleanup. Do not run repair on evidence.</code></p>
+<figure class="shot"><img alt="the image: one FAT16 volume, a deleted WAL, a sector pool" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/carbon-copy/02-disk.webp" srcset="/assets/carbon-copy/02-disk-720.webp 720w, /assets/carbon-copy/02-disk.webp 1200w" width="1200"/></figure>
+<h3 id="stationdb-and-the-deleted-wal">STATION.DB and the deleted WAL</h3>
+<p><code>STATION.DB</code> has two tables: <code>log(event TEXT)</code> with two rows, and <code>receipts(roll, tile, pass, reel, first_seq, blocks, skip, direction, edge, pins, active)</code> with no rows. The log names the rolls: <code>production roll V-731; test rolls V-713, V-137</code>, and <code>pending receipts replaced after each carriage batch</code>.</p>
+<p>The deleted <code>STATION.WAL</code> still starts with a real SQLite WAL header: magic <code>0x377f0682</code>, format <code>3007000</code>, page size 1024, salt <code>0x6f2e85d1</code> / <code>0x238e755f</code>. The rest of its clusters were reused by the recorder pool, so the journal is no longer contiguous. Searching the image for the salt pair finds 22 frame headers: 21 for page 2 (the <code>receipts</code> leaf page) and one for page 3 (the <code>log</code> leaf page), all with <code>commit = 3</code>.</p>
+<p>Most of the 1024-byte pages are zeroed except for the page header. The 6-row receipt batches survive as fragments: ordinary SQLite records in groups of six, plus a few single records. Scanning the image for the <code>V-7xx</code> roll strings recovers 116 unique receipts. 38 of them are valid <code>V-731</code> production stripes and together cover 38 of the 40 <code>(tile, pass)</code> pairs; only <code>(6, 0)</code> and <code>(8, 1)</code> are missing.</p>
+<figure class="shot"><img alt="the WAL: 22 frame headers, receipts in page-2 fragments" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/carbon-copy/03-wal.webp" srcset="/assets/carbon-copy/03-wal-720.webp 720w, /assets/carbon-copy/03-wal.webp 1200w" width="1200"/></figure>
+<h3 id="servicetxt">SERVICE.TXT</h3>
+<p>The field reference explains both halves of the evidence. The recorder writes 512-byte <code>DAQ2</code> blocks: <code>DAQ2</code>, <code>reel</code> (u16), <code>sequence</code> (u16), CRC-32 of bytes 32..511, 20 reserved bytes, then 480 bytes of 240 unsigned sample pairs <code>[strobe, pin bus]</code>. The carriage notes give the decoding rules:</p>
+<ul>
+<li>join a receipt's blocks before detecting edges; threshold 128;</li>
+<li><code>R</code> / <code>F</code> = rising / falling; latch the bus at the first sample after the transition;</li>
+<li>ignore the first <code>skip</code> latches, only the next 96 fire;</li>
+<li>direction <code>R</code> travels left to right, <code>L</code> right to left; tiles start at zero on the left; four sweeps interlace in a tile;</li>
+<li><code>pins</code> lists the physical pin for bus bit 0 through bit 7; a bit matching <code>active</code> leaves ink; row 0 is at top; physical pin <code>p</code> on sweep <code>s</code> prints at row <code>4*p + s</code>; pass = sweep;</li>
+<li>head: 960 columns x 32 rows; 24 dots per character, 5 x 7 cells at 4 dots per cell, 2-dot vertical margin, centred.</li>
+</ul>
+<p>The recorder pool is independent of the filesystem, which is why the deleted WAL clusters and the pool share the same sectors. There are 612 <code>DAQ2</code> blocks at sector starts. Checking the CRC-32 of bytes 32..511 leaves 477 valid unique <code>(reel, seq)</code> blocks; 135 keys have a second copy with a bad CRC, so the valid copy is kept and the corrupt one ignored.</p>
+<h3 id="decoding-the-stripes">Decoding the stripes</h3>
+<p>For each valid <code>V-731</code> receipt:</p>
+<ol>
+<li>Join <code>blocks</code> blocks on <code>reel</code>, starting at <code>first_seq</code> (sequence wraps at 65536).</li>
+<li>Walk the strobe byte; on the requested edge, latch the bus byte of that sample.</li>
+<li>Drop the first <code>skip</code> latches and keep the next 96.</li>
+<li>For fire <code>k</code>, the column is <code>96*tile + k</code> for <code>R</code> or <code>96*tile + 95-k</code> for <code>L</code>.</li>
+<li>For bus bit <code>b</code> from 0 to 7: if bit <code>b</code> equals <code>active</code>, set ink at row <code>4*pins[b] + pass</code>.</li>
+</ol>
+<p>Each receipt paints 96 columns x 8 rows of the 960 x 32 head; the 38 stripes fill 10 tiles across 4 sweeps. The two missing stripes blank rows 0, 4, ..., 28 in tile 6 and rows 1, 5, ..., 29 in tile 8, which thins one row of each 4-dot cell there but leaves every glyph readable.</p>
+<figure class="shot"><img alt="the receipt: blocks -&gt; edges -&gt; 96 fires -&gt; 96 x 8 dots" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/carbon-copy/04-decode.webp" srcset="/assets/carbon-copy/04-decode-720.webp 720w, /assets/carbon-copy/04-decode.webp 1200w" width="1200"/></figure>
+<p>The 24-dot cells are 5 x 7 glyphs at 4 dots per cell. Sampling the 4 x 4 dot blocks gives the 40 characters, with three spaces of padding on each side:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">   0xV01D{P4P3R_TR41L_93K7_W6F2_C8X5}   
+</code></pre></div>
+<p>The zero is slashed, the <code>x</code> is lowercase, the <code>1</code> has a serif, and the body uses neither <code>I</code> nor <code>O</code>, so nothing is ambiguous.</p>
+<figure class="shot"><img alt="the production slip: 960 x 32 dots, 40 characters" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/carbon-copy/05-print.webp" srcset="/assets/carbon-copy/05-print-720.webp 720w, /assets/carbon-copy/05-print.webp 1200w" width="1200"/></figure>
+<h3 id="the-script">The script</h3>
+<p><code>solve.py</code> does the whole static pass: verify the image hash, list the FAT16 root, keep the valid <code>DAQ2</code> blocks, recover the receipts, decode the 38 <code>V-731</code> stripes into a 960 x 32 bitmap, match the 5 x 7 glyphs, and print the line and the flag.</p>
+<figure class="shot"><img alt="solve.py: keep valid DAQ2 blocks, decode edges, stamp dots, print the line" decoding="async" height="1034" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/carbon-copy/06-script.webp" srcset="/assets/carbon-copy/06-script-720.webp 720w, /assets/carbon-copy/06-script.webp 1079w" width="1079"/></figure>
+<p>The rendered run of <code>python3 solve.py img/press09.img</code>:</p>
+<figure class="shot"><img alt="rendered transcript: solve.py prints the recovered line and the flag" decoding="async" height="402" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/carbon-copy/07-solver.webp" srcset="/assets/carbon-copy/07-solver-720.webp 720w, /assets/carbon-copy/07-solver.webp 940w" width="940"/></figure>
+<h2 id="flag">Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code data-copy="0xV01D{P4P3R_TR41L_93K7_W6F2_C8X5}" title="Click to copy">0xV01D{P4P3R_TR41L_93K7_W6F2_C8X5}</code>
+<button class="copy-btn" data-copy="0xV01D{P4P3R_TR41L_93K7_W6F2_C8X5}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><button class="file-link forum-title" type="button" data-copy="[FORENSICS] Carbon Copy - 0xZen" title="Copy the forum post title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> [FORENSICS] Carbon Copy - 0xZen</button><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/solve/carbon-copy/solve.py" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> solve.py</a><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/writeups/carbon-copy/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" href="/writeups/the-last-observatory/"><span class="next-dir">Older solve</span><span class="next-title">The Last Observatory</span><span class="next-meta">MISC · 49 pts</span></a><a class="next-card is-next" href="/writeups/the-loom/"><span class="next-dir">Newer solve</span><span class="next-title">the loom</span><span class="next-meta">MISC · 49 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><img class="mark" src="/assets/mark.png" alt="" width="32" height="32"> zham · 0xZen · solo entry</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://0xv01d-ctf-2026-writeups.pages.dev/">0xv01d-ctf-2026-writeups.pages.dev</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups">Portfolio</a>
+    </nav>
+    <p class="foot-note">0xV01D CTF 2026 write-ups by zham. Static site, built from markdown. Challenge names and points belong to 0xV01D and its authors.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

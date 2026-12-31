@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sector 33 Is Missing · 0xV01D CTF 2026 write-ups</title>
+<meta name="description" content="A 1.44 MiB FAT12 floppy after a format: the FAT is cleared, the first data sector is zeroed, and the only surviving map of the deleted export is a 16-byte recovery footer inside each fragment. Follow the `next` pointers from the root entry&#x27;s start cluster, check CRC32 at every hop, and the 11,611-byte JSON comes back together: 24 real fragments among 224 footer-bearing sectors. FORENSICS, 49 pts at 0xV01D CTF 2026.">
+<link rel="canonical" href="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/sector-33-is-missing/">
+<meta name="theme-color" content="#0e1318">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="0xV01D CTF 2026 write-ups">
+<meta property="og:title" content="Sector 33 Is Missing · 0xV01D CTF 2026 write-ups">
+<meta property="og:description" content="A 1.44 MiB FAT12 floppy after a format: the FAT is cleared, the first data sector is zeroed, and the only surviving map of the deleted export is a 16-byte recovery footer inside each fragment. Follow the `next` pointers from the root entry&#x27;s start cluster, check CRC32 at every hop, and the 11,611-byte JSON comes back together: 24 real fragments among 224 footer-bearing sectors. FORENSICS, 49 pts at 0xV01D CTF 2026.">
+<meta property="og:url" content="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/sector-33-is-missing/">
+<meta property="og:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/sector-33-is-missing.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sector 33 Is Missing · 0xV01D CTF 2026 write-ups">
+<meta name="twitter:description" content="A 1.44 MiB FAT12 floppy after a format: the FAT is cleared, the first data sector is zeroed, and the only surviving map of the deleted export is a 16-byte recovery footer inside each fragment. Follow the `next` pointers from the root entry&#x27;s start cluster, check CRC32 at every hop, and the 11,611-byte JSON comes back together: 24 real fragments among 224 footer-bearing sectors. FORENSICS, 49 pts at 0xV01D CTF 2026.">
+<meta name="twitter:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/sector-33-is-missing.jpg">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("v01d-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<link rel="stylesheet" href="/assets/code.css?v=1">
+<script src="/assets/site.js?v=1" defer></script>
+</head>
+<body class="page-writeup">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="0xV01D CTF 2026 write-ups, home">
+        <img class="mark" src="/assets/mark.png" alt="" width="32" height="32">
+        <span class="brand-text"><b>0xV01D</b><small>THE FINAL EXPLOIT 2026</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#log">Solve log</a><a href="/#rank">Rank</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <button class="ghost-btn theme-btn" type="button" data-theme-toggle aria-label="Switch to light theme" title="Switch theme"><span class="theme-ico ico-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="theme-ico ico-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span></button>
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<section class="banner wu-banner">
+  <div class="wrap banner-inner">
+    <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+    <p class="banner-eyebrow">FORENSICS · 49 pts · 151 solves · 0xCicada · Dec 30, 2026 · 9:29 PM</p>
+    <h1>Sector 33 Is Missing</h1>
+    <p class="banner-sub">A 1.44 MiB FAT12 floppy after a format: the FAT is cleared, the first data sector is zeroed, and the only surviving map of the deleted export is a 16-byte recovery footer inside each fragment. Follow the `next` pointers from the root entry&#x27;s start cluster, check CRC32 at every hop, and the 11,611-byte JSON comes back together: 24 real fragments among 224 footer-bearing sectors.</p>
+  </div>
+</section><div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#the-volume">The volume</a></li><li class="toc-h3"><a href="#the-root-directory-entry">The root directory entry</a></li><li class="toc-h3"><a href="#the-footer-chain">The footer chain</a></li><li class="toc-h3"><a href="#the-export">The export</a></li><li class="toc-h3"><a href="#the-script">The script</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#the-volume">The volume</a></li><li class="toc-h3"><a href="#the-root-directory-entry">The root directory entry</a></li><li class="toc-h3"><a href="#the-footer-chain">The footer chain</a></li><li class="toc-h3"><a href="#the-export">The export</a></li><li class="toc-h3"><a href="#the-script">The script</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></details>
+      <article class="prose">
+<h2 id="challenge">Challenge</h2>
+<blockquote>
+<p>The audit clerk formatted a floppy backup after the depot outage. The on-disk root directory and recovery annotations survived.</p>
+<p>Flag format: 0xV01D{...}</p>
+</blockquote>
+<figure class="shot"><img alt="the Sector 33 Is Missing challenge dialog" decoding="async" height="438" loading="lazy" src="/assets/sector-33-is-missing/01-challenge.webp" width="681"/></figure>
+<p>Handout: <code>Sector 33 Is Missing.zip</code> (114,694 bytes, SHA-256 <code>59ca59c75578abdf5698965bc7fc2d3332dbf12c121cd3e977b561d4e1e5e5f8</code>) with two files:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>bytes</th>
+<th>SHA-256</th>
+<th>what it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>README.md</code></td>
+<td>888</td>
+<td><code>c9fb7900…afa1568</code></td>
+<td>the recovery notes and the flag recipe</td>
+</tr>
+<tr>
+<td><code>depot.img</code></td>
+<td>1,474,560</td>
+<td><code>9c08adab…70b00da</code></td>
+<td>the formatted floppy image (2880 × 512 bytes)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The README explains the recovery:</p>
+<blockquote>
+<p>Treat depot.img as a 1.44 MiB FAT12 volume. The root directory contains the deleted short-name export. Read its start cluster and length. Its FAT chain was cleared, but the recovery shim stored a footer in each 512-byte fragment: bytes 496 onward contain magic <code>DPOT</code>, next cluster (u16 LE), used bytes (u16 LE), fragment CRC32 (u32 LE), then 4 reserved bytes. Cluster 0 terminates the chain. Validate CRC32 over the used bytes at the start of every fragment. The root file length is the total logical payload length. The reassembled export is UTF-8 JSON. Collect value from rows with disposition verified and join by colon in ascending event order. SHA-256 and wrap the first 32 lowercase hex digits in <code>0xV01D{...}</code>.</p>
+</blockquote>
+<h2 id="solution">Solution</h2>
+<h3 id="the-volume">The volume</h3>
+<p>The boot sector's BPB says: 512 bytes per sector, 1 sector per cluster, 1 reserved sector, 2 FATs of 9 sectors each, 224 root-directory entries (14 sectors), 2880 sectors, media <code>0xF0</code>: a plain 1.44 MiB floppy.</p>
+<ul>
+<li>sector 0: boot</li>
+<li>sectors 1-9 and 10-18: FAT1 and FAT2, <strong>cleared</strong> (<code>f0 ff ff</code> then zeros: only the media byte and the end-of-chain markers for clusters 0 and 1 remain)</li>
+<li>sectors 19-32: root directory</li>
+<li>sectors 33-2879: data area, clusters 2-2847 (cluster → sector: <code>sector = 33 + (cluster - 2) = cluster + 31</code>)</li>
+</ul>
+<p>Sector 33 (cluster 2, the very first data sector) is all zeros: the "missing" sector of the title.</p>
+<figure class="shot"><img alt="the FAT12 volume layout and the 16-byte recovery footer of one fragment" decoding="async" height="600" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/sector-33-is-missing/02-layout.webp" srcset="/assets/sector-33-is-missing/02-layout-720.webp 720w, /assets/sector-33-is-missing/02-layout.webp 1200w" width="1200"/></figure>
+<h3 id="the-root-directory-entry">The root directory entry</h3>
+<p>The root directory at offset 9728 (<code>0x2600</code>) holds a single deleted entry; the next entry begins with <code>0x00</code>:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">e5 45 43 4f 56 45 52 20  4c 4f 47 20 00 00 00 00   .ECOVER LOG ....
+00 00 00 00 00 00 53 07  5b 2d 00 00 00 00 00 00   ......S.[-......
+</code></pre></div>
+<ul>
+<li>byte 0 = <code>0xE5</code>: deleted; the original first letter (<code>R</code>) is gone</li>
+<li>bytes 1-10 = <code>ECOVER LOG</code> → <strong>RECOVER.LOG</strong>, 8.3 name</li>
+<li>byte 11 = <code>0x20</code>: attribute archive</li>
+<li>bytes 26-27 = <code>53 07</code> → start cluster <code>0x0753</code> = <strong>1875</strong></li>
+<li>bytes 28-31 = <code>5B 2D 00 00</code> → size <code>0x2D5B</code> = <strong>11611</strong> bytes</li>
+</ul>
+<p>The FAT cannot help (it is cleared), so the chain has to come from the footers.</p>
+<figure class="shot"><img alt="the deleted root directory entry: RECOVER.LOG, cluster 1875, 11611 bytes, and the cleared FAT" decoding="async" height="560" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/sector-33-is-missing/03-rootdir.webp" srcset="/assets/sector-33-is-missing/03-rootdir-720.webp 720w, /assets/sector-33-is-missing/03-rootdir.webp 1200w" width="1200"/></figure>
+<h3 id="the-footer-chain">The footer chain</h3>
+<p>Each 512-byte cluster is one fragment: bytes 0-495 are payload, and bytes 496-511 are the footer: <code>DPOT</code> magic, next cluster (u16 LE), used bytes (u16 LE), CRC32 of the used bytes (u32 LE), 4 reserved bytes.</p>
+<p>Start at cluster 1875 and hop:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">1875 → 454 → 649 → 147 → 294 → 1502 → 1064 → 2022 → 391 → 1062 → 2365 → 1654
+     → 1178 → 1486 → 2075 → 2382 → 1079 → 1020 → 67 → 1074 → 1505 → 1225 → 1436 → 718 → 0
+</code></pre></div>
+<ul>
+<li>24 fragments, every magic is <code>DPOT</code>, every CRC32 matches its payload;</li>
+<li>the first 23 fragments use 496 bytes, the last (cluster 718, next 0) uses 203;</li>
+<li><code>23 × 496 + 203 = 11,408 + 203 = 11,611</code> bytes, exactly the root entry's length.</li>
+</ul>
+<p>The catch: <strong>224 sectors</strong> in the image carry a <code>DPOT</code> footer, not 24. The other 200 are decoys (random payloads with a forged footer) and every one of them fails the CRC32 check. Carving by magic alone gives 224 candidates; validating CRC32 and following <code>next</code> from cluster 1875 leaves exactly the 24 real fragments.</p>
+<figure class="shot"><img alt="the disk map (2880 sectors) and the 24-fragment chain" decoding="async" height="730" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/sector-33-is-missing/04-chain.webp" srcset="/assets/sector-33-is-missing/04-chain-720.webp 720w, /assets/sector-33-is-missing/04-chain.webp 1200w" width="1200"/></figure>
+<h3 id="the-export">The export</h3>
+<p>The 11,611 bytes are UTF-8 JSON: a list of 140 rows, each <code>{"disposition", "event", "value"}</code>. 20 rows are <code>verified</code>, 120 are <code>unresolved</code>; their events interleave over 0-139 and their values look identical, so the disposition is the only filter. The verified events are 0, 7, 14, …, 133: 20 rows.</p>
+<figure class="shot"><img alt="the 20 verified rows, the colon join, the SHA-256 and the flag" decoding="async" height="630" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/sector-33-is-missing/05-recovered.webp" srcset="/assets/sector-33-is-missing/05-recovered-720.webp 720w, /assets/sector-33-is-missing/05-recovered.webp 1200w" width="1200"/></figure>
+<p>Collect <code>value</code> from the verified rows in ascending event order and join by colon:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">a16f28dc0804a23360416047e499e07c:3fe9911ae074feaca86f71261fbf72ee:92d2f7691f349c343dff87ad5b6ad2c8:64d44eac8d8ac51042ecbd49b700ff2b:48c8ab42ac3e64e6973d1b4c8c2c62a6:c12a4b7768e60bd6980f1d15a7d4e87d:4490af133a3c6ef8c022e1b5bbabc973:90658e6415489175b8046f0cafeb641c:c35108247187fbc0d7d01c2de1096646:54ee60c38840944b7205e0c3cb4b73ef:aaafc1d91a062056a77d511c4aa7834a:6f160b27fd35725adaa0a0e83c48bd45:56dd80d50b4a78987951e7c6ceb8750d:cb7275301a54b43240e17f321bb2ca21:44104732568d1a9f70d7482f7a8c1d08:01145de07de7bf36f4a16207c9772ca3:d84d8c7674a9937c68401ee4314447aa:8c3153b2b19eaec863e8f08e419c6ee2:6164fe696f86a1072fa916e7f3f388f2:4b6cb116b4ea4cf29fdc33ce9f336103
+</code></pre></div>
+<p>That is 20 × 32 hex digits + 19 colons = 659 characters. SHA-256:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">16c8344d1ed6b826b7a5b39ce71c6d6a77f6a9850178d7bba3b0b5ab0f7a9c07
+</code></pre></div>
+<p>First 32 lowercase hex digits → <code>0xV01D{16c8344d1ed6b826b7a5b39ce71c6d6a}</code>.</p>
+<h3 id="the-script">The script</h3>
+<p><code>solve.py</code> parses the BPB, reads the deleted root entry, follows the <code>DPOT</code> chain with CRC32 validation at every hop, asserts the payload length equals the root size, decodes the JSON, filters the verified rows, sorts by event, joins the values and hashes.</p>
+<figure class="shot"><img alt="solve.py: root entry → DPOT footer chain with CRC32 → JSON → verified rows → colon join → SHA-256 → flag" decoding="async" height="960" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/sector-33-is-missing/06-script.webp" srcset="/assets/sector-33-is-missing/06-script-720.webp 720w, /assets/sector-33-is-missing/06-script.webp 1354w" width="1354"/></figure>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">$ python solve.py
+root entry : b'\xe5ECOVER LOG' start cluster 1875 size 11611
+fragments  : 24 payload 11611 of 11611
+rows       : 140 verified 20
+sha256     : 16c8344d1ed6b826b7a5b39ce71c6d6a77f6a9850178d7bba3b0b5ab0f7a9c07
+flag       : 0xV01D{16c8344d1ed6b826b7a5b39ce71c6d6a}
+$ printf '%s' "$(cat joined.txt)" | sha256sum
+16c8344d1ed6b826b7a5b39ce71c6d6a77f6a9850178d7bba3b0b5ab0f7a9c07 *-
+</code></pre></div>
+<figure class="shot"><img alt="rendered transcript: solve.py and an independent sha256sum" decoding="async" height="298" loading="lazy" src="/assets/sector-33-is-missing/07-solver.webp" width="812"/></figure>
+<h2 id="flag">Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code data-copy="0xV01D{16c8344d1ed6b826b7a5b39ce71c6d6a}" title="Click to copy">0xV01D{16c8344d1ed6b826b7a5b39ce71c6d6a}</code>
+<button class="copy-btn" data-copy="0xV01D{16c8344d1ed6b826b7a5b39ce71c6d6a}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><button class="file-link forum-title" type="button" data-copy="[FORENSICS] Sector 33 Is Missing - 0xZen" title="Copy the forum post title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> [FORENSICS] Sector 33 Is Missing - 0xZen</button><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/solve/sector-33-is-missing/solve.py" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> solve.py</a><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/writeups/sector-33-is-missing/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" href="/writeups/the-salt-cathedral/"><span class="next-dir">Older solve</span><span class="next-title">The Salt Cathedral</span><span class="next-meta">CRYPTOGRAPHY · 49 pts</span></a><a class="next-card is-next" href="/writeups/after-the-last-commit/"><span class="next-dir">Newer solve</span><span class="next-title">After the Last Commit</span><span class="next-meta">FORENSICS · 49 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><img class="mark" src="/assets/mark.png" alt="" width="32" height="32"> zham · 0xZen · solo entry</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://0xv01d-ctf-2026-writeups.pages.dev/">0xv01d-ctf-2026-writeups.pages.dev</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups">Portfolio</a>
+    </nav>
+    <p class="foot-note">0xV01D CTF 2026 write-ups by zham. Static site, built from markdown. Challenge names and points belong to 0xV01D and its authors.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

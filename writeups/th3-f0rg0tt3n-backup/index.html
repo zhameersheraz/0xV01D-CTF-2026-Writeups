@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>th3 f0rg0tt3n backup · 0xV01D CTF 2026 write-ups</title>
+<meta name="description" content="A static Northstar portal, a `robots.txt` line, and a forgotten backup under `/files/`. The directory has no listing and returns 404, but the archive name `portal-backup.zip` is easy to fuzz. It holds `deployment-notes.txt` with the recovery token. WEB, 49 pts at 0xV01D CTF 2026.">
+<link rel="canonical" href="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/th3-f0rg0tt3n-backup/">
+<meta name="theme-color" content="#0e1318">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="0xV01D CTF 2026 write-ups">
+<meta property="og:title" content="th3 f0rg0tt3n backup · 0xV01D CTF 2026 write-ups">
+<meta property="og:description" content="A static Northstar portal, a `robots.txt` line, and a forgotten backup under `/files/`. The directory has no listing and returns 404, but the archive name `portal-backup.zip` is easy to fuzz. It holds `deployment-notes.txt` with the recovery token. WEB, 49 pts at 0xV01D CTF 2026.">
+<meta property="og:url" content="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/th3-f0rg0tt3n-backup/">
+<meta property="og:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/th3-f0rg0tt3n-backup.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="th3 f0rg0tt3n backup · 0xV01D CTF 2026 write-ups">
+<meta name="twitter:description" content="A static Northstar portal, a `robots.txt` line, and a forgotten backup under `/files/`. The directory has no listing and returns 404, but the archive name `portal-backup.zip` is easy to fuzz. It holds `deployment-notes.txt` with the recovery token. WEB, 49 pts at 0xV01D CTF 2026.">
+<meta name="twitter:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/th3-f0rg0tt3n-backup.jpg">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("v01d-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<link rel="stylesheet" href="/assets/code.css?v=1">
+<script src="/assets/site.js?v=1" defer></script>
+</head>
+<body class="page-writeup">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="0xV01D CTF 2026 write-ups, home">
+        <img class="mark" src="/assets/mark.png" alt="" width="32" height="32">
+        <span class="brand-text"><b>0xV01D</b><small>THE FINAL EXPLOIT 2026</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#log">Solve log</a><a href="/#rank">Rank</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <button class="ghost-btn theme-btn" type="button" data-theme-toggle aria-label="Switch to light theme" title="Switch theme"><span class="theme-ico ico-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="theme-ico ico-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span></button>
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<section class="banner wu-banner">
+  <div class="wrap banner-inner">
+    <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+    <p class="banner-eyebrow">WEB · 49 pts · 0rc1 · Dec 31, 2026 · 8:47 PM</p>
+    <h1>th3 f0rg0tt3n backup</h1>
+    <p class="banner-sub">A static Northstar portal, a `robots.txt` line, and a forgotten backup under `/files/`. The directory has no listing and returns 404, but the archive name `portal-backup.zip` is easy to fuzz. It holds `deployment-notes.txt` with the recovery token.</p>
+  </div>
+</section><div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></details>
+      <article class="prose">
+<h2 id="challenge">Challenge</h2>
+<blockquote>
+<p>Security Incident: The Tower That Spoke Too Much</p>
+<p>CellGrid Telecommunications runs a public network-status dashboard. Analysts noticed the dashboard talked to more backend services than its visible functionality required, and internal maintenance information may have leaked.</p>
+<p>Objective: Retrieve the internal maintenance report and recover the associated reference.</p>
+</blockquote>
+<figure class="shot"><img alt="the challenge dialog" decoding="async" height="897" loading="lazy" src="/assets/th3-f0rg0tt3n-backup/00-challenge.webp" width="475"/></figure>
+<p>The instance is a small Flask app (<code>Werkzeug/3.1.9</code>, Python 3.12.16). <code>/</code> is the Northstar Portal with two links, <code>/status</code> and <code>/support</code>; both are static HTML. There is no JavaScript and no visible API call.</p>
+<figure class="shot"><img alt="the Northstar portal" decoding="async" height="794" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/th3-f0rg0tt3n-backup/01-portal.webp" srcset="/assets/th3-f0rg0tt3n-backup/01-portal-720.webp 720w, /assets/th3-f0rg0tt3n-backup/01-portal.webp 1600w" width="1600"/></figure>
+<p>The CellGrid story is the dialog narrative; the instance itself is the generic Northstar portal template, with <code>/files/</code> as the challenge-specific path.</p>
+<h2 id="solution">Solution</h2>
+<p><code>/robots.txt</code> is the only unusual response:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">User-agent: *
+Disallow: /files/
+</code></pre></div>
+<p><code>/files/</code> itself returns 404, so the directory is not listable. The route only serves concrete files under <code>/files/</code>.</p>
+<p>The challenge name says backup, so fuzz <code>/files/</code> with a generated list of story words and backup suffixes: <code>backup</code>, <code>portal</code>, <code>northstar</code>, <code>maintenance</code>, <code>report</code>, <code>internal</code>, dates, and common extensions. That made 19,448 names in <code>names.txt</code>:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-bash">ffuf<span class="w"> </span>-u<span class="w"> </span><span class="s2">"</span><span class="nv">$T</span><span class="s2">/files/FUZZ"</span><span class="w"> </span>-w<span class="w"> </span>names.txt<span class="w"> </span>-mc<span class="w"> </span><span class="m">200</span>,204,301,302,307,401,403<span class="w"> </span>-ac<span class="w"> </span>-t<span class="w"> </span><span class="m">80</span><span class="w"> </span>-s
+</code></pre></div>
+<p><code>ffuf</code> finds one hit:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">portal-backup.zip
+</code></pre></div>
+<figure class="shot"><img alt="ffuf finds portal-backup.zip under /files/" decoding="async" height="258" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/th3-f0rg0tt3n-backup/02-ffuf.webp" srcset="/assets/th3-f0rg0tt3n-backup/02-ffuf-720.webp 720w, /assets/th3-f0rg0tt3n-backup/02-ffuf.webp 940w" width="940"/></figure>
+<p>Download and list it:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-bash"><span class="nv">T</span><span class="o">=</span><span class="s2">"https://&lt;instance&gt;.web.voidteamjo.com"</span>
+curl<span class="w"> </span>-sS<span class="w"> </span><span class="s2">"</span><span class="nv">$T</span><span class="s2">/files/portal-backup.zip"</span><span class="w"> </span>-o<span class="w"> </span>/tmp/portal-backup.zip
+unzip<span class="w"> </span>-l<span class="w"> </span>/tmp/portal-backup.zip
+</code></pre></div>
+<p>The archive is tiny: <code>README.txt</code> (63 bytes) and <code>deployment-notes.txt</code> (134 bytes).</p>
+<figure class="shot"><img alt="the chain from robots.txt to the recovery token" decoding="async" height="690" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/th3-f0rg0tt3n-backup/03-flow.webp" srcset="/assets/th3-f0rg0tt3n-backup/03-flow-720.webp 720w, /assets/th3-f0rg0tt3n-backup/03-flow.webp 1200w" width="1200"/></figure>
+<p>Unzip and read the notes:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-bash">unzip<span class="w"> </span>-o<span class="w"> </span>/tmp/portal-backup.zip<span class="w"> </span>-d<span class="w"> </span>/tmp/portal
+cat<span class="w"> </span>/tmp/portal/README.txt
+grep<span class="w"> </span>-RIna<span class="w"> </span><span class="s1">'Recovery token'</span><span class="w"> </span>/tmp/portal
+</code></pre></div>
+<p><code>README.txt</code> says "Archived deployment materials. For internal recovery use only." Line 3 of <code>deployment-notes.txt</code> is the recovery token.</p>
+<figure class="shot"><img alt="terminal transcript: unzip, README, recovery token" decoding="async" height="474" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/th3-f0rg0tt3n-backup/04-terminal.webp" srcset="/assets/th3-f0rg0tt3n-backup/04-terminal-720.webp 720w, /assets/th3-f0rg0tt3n-backup/04-terminal.webp 1139w" width="1139"/></figure>
+<p>No hidden API or backend service was needed. The leak was the forgotten archive in the directory that <code>robots.txt</code> tried to hide.</p>
+<h2 id="flag">Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code data-copy="0xV01D{7a2902b20cff2087ba195104eaadb30caa9942d840d0b064}" title="Click to copy">0xV01D{7a2902b20cff2087ba195104eaadb30caa9942d840d0b064}</code>
+<button class="copy-btn" data-copy="0xV01D{7a2902b20cff2087ba195104eaadb30caa9942d840d0b064}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+<p>The token is <code>0xV01D</code> with digit <code>1</code>, exactly as printed in <code>deployment-notes.txt</code>.</p>
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><button class="file-link forum-title" type="button" data-copy="[WEB] th3 f0rg0tt3n backup - 0xZen" title="Copy the forum post title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> [WEB] th3 f0rg0tt3n backup - 0xZen</button><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/writeups/th3-f0rg0tt3n-backup/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" href="/writeups/spin-cycle-404/"><span class="next-dir">Older solve</span><span class="next-title">Spin Cycle 404</span><span class="next-meta">AI Security · 49 pts</span></a><a class="next-card is-next" href="/writeups/the-last-choir/"><span class="next-dir">Newer solve</span><span class="next-title">The Last Choir</span><span class="next-meta">REVERSE ENGINEERING · 49 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><img class="mark" src="/assets/mark.png" alt="" width="32" height="32"> zham · 0xZen · solo entry</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://0xv01d-ctf-2026-writeups.pages.dev/">0xv01d-ctf-2026-writeups.pages.dev</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups">Portfolio</a>
+    </nav>
+    <p class="foot-note">0xV01D CTF 2026 write-ups by zham. Static site, built from markdown. Challenge names and points belong to 0xV01D and its authors.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

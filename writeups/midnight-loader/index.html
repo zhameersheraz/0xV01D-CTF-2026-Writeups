@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Midnight Loader · 0xV01D CTF 2026 write-ups</title>
+<meta name="description" content="A 46 KB MinGW x64 console sample with seven anti-debug probes, a pile of decoy flags and one 32-byte string in `.rdata` that `main` compares against the input. The probes and decoy hashes write to globals nobody reads; the real string is `STATIC_SESSION_FLAG`. Malware Analysis, 49 pts at 0xV01D CTF 2026.">
+<link rel="canonical" href="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/midnight-loader/">
+<meta name="theme-color" content="#0e1318">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="0xV01D CTF 2026 write-ups">
+<meta property="og:title" content="Midnight Loader · 0xV01D CTF 2026 write-ups">
+<meta property="og:description" content="A 46 KB MinGW x64 console sample with seven anti-debug probes, a pile of decoy flags and one 32-byte string in `.rdata` that `main` compares against the input. The probes and decoy hashes write to globals nobody reads; the real string is `STATIC_SESSION_FLAG`. Malware Analysis, 49 pts at 0xV01D CTF 2026.">
+<meta property="og:url" content="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/midnight-loader/">
+<meta property="og:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/midnight-loader.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Midnight Loader · 0xV01D CTF 2026 write-ups">
+<meta name="twitter:description" content="A 46 KB MinGW x64 console sample with seven anti-debug probes, a pile of decoy flags and one 32-byte string in `.rdata` that `main` compares against the input. The probes and decoy hashes write to globals nobody reads; the real string is `STATIC_SESSION_FLAG`. Malware Analysis, 49 pts at 0xV01D CTF 2026.">
+<meta name="twitter:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/midnight-loader.jpg">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("v01d-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<link rel="stylesheet" href="/assets/code.css?v=1">
+<script src="/assets/site.js?v=1" defer></script>
+</head>
+<body class="page-writeup">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="0xV01D CTF 2026 write-ups, home">
+        <img class="mark" src="/assets/mark.png" alt="" width="32" height="32">
+        <span class="brand-text"><b>0xV01D</b><small>THE FINAL EXPLOIT 2026</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#log">Solve log</a><a href="/#rank">Rank</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <button class="ghost-btn theme-btn" type="button" data-theme-toggle aria-label="Switch to light theme" title="Switch theme"><span class="theme-ico ico-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="theme-ico ico-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span></button>
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<section class="banner wu-banner">
+  <div class="wrap banner-inner">
+    <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+    <p class="banner-eyebrow">Malware Analysis · 49 pts · 43 solves · Simple0x · Dec 31, 2026 · 5:03 PM</p>
+    <h1>Midnight Loader</h1>
+    <p class="banner-sub">A 46 KB MinGW x64 console sample with seven anti-debug probes, a pile of decoy flags and one 32-byte string in `.rdata` that `main` compares against the input. The probes and decoy hashes write to globals nobody reads; the real string is `STATIC_SESSION_FLAG`.</p>
+  </div>
+</section><div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#the-binary">The binary</a></li><li class="toc-h3"><a href="#the-check">The check</a></li><li class="toc-h3"><a href="#the-string">The string</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#the-binary">The binary</a></li><li class="toc-h3"><a href="#the-check">The check</a></li><li class="toc-h3"><a href="#the-string">The string</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></details>
+      <article class="prose">
+<h2 id="challenge">Challenge</h2>
+<blockquote>
+<p>I love Midnight</p>
+<p>Challenge Files: https://gofile.io/d/VKQLRc5e</p>
+</blockquote>
+<figure class="shot"><img alt="The Midnight Loader challenge dialog" decoding="async" height="290" loading="lazy" src="/assets/midnight-loader/01-challenge.webp" width="570"/></figure>
+<p>Handout: <code>MidnightLoader.exe</code> (46,980 bytes, SHA-256 <code>3560b4730cc323853e2430a4dd180d6df0dc3cbd7ea77d8055a37e5b07c7741b</code>). The gofile link is just the sample.</p>
+<h2 id="solution">Solution</h2>
+<h3 id="the-binary">The binary</h3>
+<p>PE32+ x64 console, MinGW-w64 GCC 16.2.0, 46,980 bytes. The COFF symbol table is intact, so the function names are readable: <code>main</code> at <code>0x140002400</code>, plus <code>probe_peb</code>, <code>probe_imports</code>, <code>probe_registers</code>, <code>probe_vm</code>, <code>probe_native</code>, <code>probe_windows</code>, <code>watch_window</code>, <code>probe_timing</code>, <code>decoy_gate_probe</code> and <code>runtime_integrity_placebo</code>.</p>
+<p>Imports are KERNEL32 (the anti-debug set: <code>IsDebuggerPresent</code>, <code>CheckRemoteDebuggerPresent</code>, <code>GetThreadContext</code>, <code>QueryPerformanceCounter</code>, <code>VirtualProtect</code>, and friends), USER32 (<code>EnumWindows</code>, <code>GetWindowTextW</code>, <code>IsWindowVisible</code>) and the CRT (<code>fgets</code>, <code>puts</code>, <code>strcmp</code>, <code>strlen</code>). The banner says <code>MIDNIGHT LOADER v2.4</code> and <code>offline sample / no network calls</code>; there is no socket import.</p>
+<h3 id="the-check">The check</h3>
+<p><code>main</code> first calls <code>runtime_integrity_placebo</code>. That runs seven probes: PEB <code>BeingDebugged</code>/<code>NtGlobalFlag</code>, imported debug APIs, debug registers through <code>GetThreadContext</code>, the CPUID hypervisor bit plus a module check against <code>sbiedll.dll</code>, <code>vboxhook.dll</code>, <code>vmcheck.dll</code> and <code>cmdvrt64.dll</code>, <code>NtQueryInformationProcess</code> (ProcessDebugPort, ProcessDebugObjectHandle, ProcessDebugFlags), an <code>EnumWindows</code> title watch list (x64dbg, WinDbg, IDA Pro, Ghidra, Cheat Engine, Process Hacker, Frida, ...) and an RDTSC/QPC timing check. The probe results are folded into <code>g_placebo_sink</code> at <code>0x140008014</code>, which nothing reads.</p>
+<p>Then <code>main</code> copies the 32-byte string at <code>0x140004680</code> (symbol <code>STATIC_SESSION_FLAG</code>) into <code>[rsp+0x20]</code>:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">0xV01D{dropper_statickey_loader}
+</code></pre></div>
+<p>It also builds a 74-byte config blob from that string with a byte transform (table at <code>0x140004670</code>) and prints its base64. The blob starts with <code>MLDR</code> and is only a transform of the real flag, not another flag. The rest of the output is bait: the <code>fake_flags</code> array at <code>0x140004920</code> holds 12 <code>0xV01D{Dropper_...}</code> strings, the telemetry base64 decodes to <code>session_flag=0xV01D{Dropper_Qx7mN4pR_Payload}</code>, and the stage2 base64 says <code>This is not shellcode. Not the session flag.</code></p>
+<p>The prompt loop asks <code>recovered session flag (%d/3) &gt;</code>, reads a line with <code>fgets</code>, strips trailing whitespace, calls <code>decoy_gate_probe</code> (which hashes the input into <code>g_decoy_sink</code> at <code>0x140008010</code>, also never read), then checks <code>strlen(input) == 32</code> and compares the bytes with the stack copy. On a match it prints <code>[+] config verified. Dead drop unlocked.</code> and <code>session flag: 0xV01D{dropper_statickey_loader}</code>.</p>
+<figure class="shot"><img alt="main: copy STATIC_SESSION_FLAG, prompt, length check, SSE compare, print" decoding="async" height="785" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/midnight-loader/02-check.webp" srcset="/assets/midnight-loader/02-check-720.webp 720w, /assets/midnight-loader/02-check.webp 1266w" width="1266"/></figure>
+<figure class="shot"><img alt="the real string vs the fake flags, base64 caches, config blob and probes" decoding="async" height="780" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/midnight-loader/03-decoys.webp" srcset="/assets/midnight-loader/03-decoys-720.webp 720w, /assets/midnight-loader/03-decoys.webp 1240w" width="1240"/></figure>
+<h3 id="the-string">The string</h3>
+<p>A short solver maps <code>0x140004680</code> to a file offset through the PE sections and prints the 32 bytes.</p>
+<figure class="shot"><img alt="rendered transcript: solve.py prints the static session flag" decoding="async" height="166" loading="lazy" src="/assets/midnight-loader/04-run.webp" width="766"/></figure>
+<div class="code-block"><div class="code-head"><span class="code-lang">python</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-python"><span class="n">PATH</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">sys</span><span class="o">.</span><span class="n">argv</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="s2">"MidnightLoader.exe"</span>
+<span class="n">VA</span> <span class="o">=</span> <span class="mh">0x140004680</span>
+<span class="n">SIZE</span> <span class="o">=</span> <span class="mi">32</span>
+
+<span class="n">pe</span> <span class="o">=</span> <span class="n">pefile</span><span class="o">.</span><span class="n">PE</span><span class="p">(</span><span class="n">PATH</span><span class="p">)</span>
+<span class="n">data</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="n">PATH</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+<span class="n">rva</span> <span class="o">=</span> <span class="n">VA</span> <span class="o">-</span> <span class="n">pe</span><span class="o">.</span><span class="n">OPTIONAL_HEADER</span><span class="o">.</span><span class="n">ImageBase</span>
+<span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">pe</span><span class="o">.</span><span class="n">sections</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">VirtualAddress</span> <span class="o">&lt;=</span> <span class="n">rva</span> <span class="o">&lt;</span> <span class="n">s</span><span class="o">.</span><span class="n">VirtualAddress</span> <span class="o">+</span> <span class="n">s</span><span class="o">.</span><span class="n">SizeOfRawData</span><span class="p">:</span>
+        <span class="n">off</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">PointerToRawData</span> <span class="o">+</span> <span class="n">rva</span> <span class="o">-</span> <span class="n">s</span><span class="o">.</span><span class="n">VirtualAddress</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"STATIC_SESSION_FLAG @ 0x</span><span class="si">%x</span><span class="s2">"</span> <span class="o">%</span> <span class="n">VA</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">off</span><span class="p">:</span><span class="n">off</span> <span class="o">+</span> <span class="n">SIZE</span><span class="p">]</span><span class="o">.</span><span class="n">decode</span><span class="p">())</span>
+        <span class="k">break</span>
+</code></pre></div>
+<figure class="shot"><img alt="solve.py: map the VA to a file offset and print 32 bytes" decoding="async" height="434" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/midnight-loader/05-script.webp" srcset="/assets/midnight-loader/05-script-720.webp 720w, /assets/midnight-loader/05-script.webp 975w" width="975"/></figure>
+<h2 id="flag">Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code data-copy="0xV01D{dropper_statickey_loader}" title="Click to copy">0xV01D{dropper_statickey_loader}</code>
+<button class="copy-btn" data-copy="0xV01D{dropper_statickey_loader}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><button class="file-link forum-title" type="button" data-copy="[Malware Analysis] Midnight Loader - 0xZen" title="Copy the forum post title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> [Malware Analysis] Midnight Loader - 0xZen</button><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/solve/midnight-loader/solve.py" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> solve.py</a><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/writeups/midnight-loader/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" href="/writeups/idk-the-name-but-try/"><span class="next-dir">Older solve</span><span class="next-title">IDK THE NAME BUT TRY</span><span class="next-meta">REVERSE ENGINEERING · 49 pts</span></a><a class="next-card is-next" href="/writeups/the-last-observatory/"><span class="next-dir">Newer solve</span><span class="next-title">The Last Observatory</span><span class="next-meta">MISC · 49 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><img class="mark" src="/assets/mark.png" alt="" width="32" height="32"> zham · 0xZen · solo entry</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://0xv01d-ctf-2026-writeups.pages.dev/">0xv01d-ctf-2026-writeups.pages.dev</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups">Portfolio</a>
+    </nav>
+    <p class="foot-note">0xV01D CTF 2026 write-ups by zham. Static site, built from markdown. Challenge names and points belong to 0xV01D and its authors.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

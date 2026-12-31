@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last Night Bus · 0xV01D CTF 2026 write-ups</title>
+<meta name="description" content="A soaked city timetable: 2,573 bus trips, 54 stations, 6 stamps, a fare cap of 116 and one rule: earliest arrival at EXIT wins, then minimum fare, then the lexicographically smallest tuple of trip IDs. The six stamp trips force a skeleton of 40-minute beats; the puzzle is filling the 29-minute gaps and choosing the final connection. MISC, 49 pts at 0xV01D CTF 2026.">
+<link rel="canonical" href="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/the-last-night-bus/">
+<meta name="theme-color" content="#0e1318">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="0xV01D CTF 2026 write-ups">
+<meta property="og:title" content="The Last Night Bus · 0xV01D CTF 2026 write-ups">
+<meta property="og:description" content="A soaked city timetable: 2,573 bus trips, 54 stations, 6 stamps, a fare cap of 116 and one rule: earliest arrival at EXIT wins, then minimum fare, then the lexicographically smallest tuple of trip IDs. The six stamp trips force a skeleton of 40-minute beats; the puzzle is filling the 29-minute gaps and choosing the final connection. MISC, 49 pts at 0xV01D CTF 2026.">
+<meta property="og:url" content="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/the-last-night-bus/">
+<meta property="og:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/the-last-night-bus.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Last Night Bus · 0xV01D CTF 2026 write-ups">
+<meta name="twitter:description" content="A soaked city timetable: 2,573 bus trips, 54 stations, 6 stamps, a fare cap of 116 and one rule: earliest arrival at EXIT wins, then minimum fare, then the lexicographically smallest tuple of trip IDs. The six stamp trips force a skeleton of 40-minute beats; the puzzle is filling the 29-minute gaps and choosing the final connection. MISC, 49 pts at 0xV01D CTF 2026.">
+<meta name="twitter:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/the-last-night-bus.jpg">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("v01d-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<link rel="stylesheet" href="/assets/code.css?v=1">
+<script src="/assets/site.js?v=1" defer></script>
+</head>
+<body class="page-writeup">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="0xV01D CTF 2026 write-ups, home">
+        <img class="mark" src="/assets/mark.png" alt="" width="32" height="32">
+        <span class="brand-text"><b>0xV01D</b><small>THE FINAL EXPLOIT 2026</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#log">Solve log</a><a href="/#rank">Rank</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <button class="ghost-btn theme-btn" type="button" data-theme-toggle aria-label="Switch to light theme" title="Switch theme"><span class="theme-ico ico-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="theme-ico ico-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span></button>
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<section class="banner wu-banner">
+  <div class="wrap banner-inner">
+    <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+    <p class="banner-eyebrow">MISC · 49 pts · 128 solves · 0xCicada · Dec 30, 2026 · 8:12 PM</p>
+    <h1>The Last Night Bus</h1>
+    <p class="banner-sub">A soaked city timetable: 2,573 bus trips, 54 stations, 6 stamps, a fare cap of 116 and one rule: earliest arrival at EXIT wins, then minimum fare, then the lexicographically smallest tuple of trip IDs. The six stamp trips force a skeleton of 40-minute beats; the puzzle is filling the 29-minute gaps and choosing the final connection.</p>
+  </div>
+</section><div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#the-six-stamps-force-the-skeleton">The six stamps force the skeleton</a></li><li class="toc-h3"><a href="#filling-the-gaps">Filling the gaps</a></li><li class="toc-h3"><a href="#the-final-connection">The final connection</a></li><li class="toc-h3"><a href="#the-answer">The answer</a></li><li class="toc-h3"><a href="#three-independent-runs">Three independent runs</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#the-six-stamps-force-the-skeleton">The six stamps force the skeleton</a></li><li class="toc-h3"><a href="#filling-the-gaps">Filling the gaps</a></li><li class="toc-h3"><a href="#the-final-connection">The final connection</a></li><li class="toc-h3"><a href="#the-answer">The answer</a></li><li class="toc-h3"><a href="#three-independent-runs">Three independent runs</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></details>
+      <article class="prose">
+<h2 id="challenge">Challenge</h2>
+<blockquote>
+<p>The city's timetable got soaked. Your route must collect six stamps, catch a final connection and stay below the fare cap.</p>
+<p>Flag format: 0xV01D{...}</p>
+</blockquote>
+<figure class="shot"><img alt="the Last Night Bus challenge dialog" decoding="async" height="428" loading="lazy" src="/assets/the-last-night-bus/01-challenge.webp" width="686"/></figure>
+<p>Handout: <code>The Last Night Bus.zip</code> (47,624 bytes, SHA-256 <code>e8780ab27d67a36399ad61d3223567e79b32b42b4d01630ce322971d67910996</code>) with two files:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>file</th>
+<th>bytes</th>
+<th>SHA-256</th>
+<th>what it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>README.md</code></td>
+<td>593</td>
+<td><code>76e22c9d…f07f72</code></td>
+<td>the rules, the objective and the flag recipe</td>
+</tr>
+<tr>
+<td><code>trips.json</code></td>
+<td>283,670</td>
+<td><code>5f55ebd6…e75324</code></td>
+<td><code>columns</code> + 2,573 trips</td>
+</tr>
+</tbody>
+</table></div>
+<p>The README states the rules:</p>
+<blockquote>
+<p>Start at minute 0, P00. Each trip can be taken if its departure is at least your current arrival. Its fare is cumulative and its stamp, if present, is collected on arrival. Cap is 116. Reach EXIT with all six stamps ABCDEF. Choose the earliest arrival, then minimum fare, then lexicographically smallest tuple of trip IDs. Join those trip IDs with colons, hash using SHA-256 and use the first 32 lowercase hex digits in <code>0xV01D{...}</code>.</p>
+</blockquote>
+<p><code>trips.json</code> columns: <code>id, from, to, departure, arrival, fare, stamp</code>. 2,573 trips over 54 stations (<code>P00</code>-<code>P12</code>, <code>N00</code>-<code>N39</code>, <code>EXIT</code>), departures 0-259, arrivals 2-276, fares 3-33, and six trips that carry a stamp, one each for <code>A</code>-<code>F</code>.</p>
+<h2 id="solution">Solution</h2>
+<p>The answer is a 13-trip staircase: six stamp trips 40 minutes apart, one fare-5 connector in each gap, and a two-trip final connection that reaches EXIT at minute 249 for a total fare of 79.</p>
+<figure class="shot"><img alt="the 13-trip answer as a string-line diagram: amber stamp trips, yellow connectors, dotted waits" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-last-night-bus/02-stringline.webp" srcset="/assets/the-last-night-bus/02-stringline-720.webp 720w, /assets/the-last-night-bus/02-stringline.webp 1200w" width="1200"/></figure>
+<h3 id="the-six-stamps-force-the-skeleton">The six stamps force the skeleton</h3>
+<p>Each letter is carried by exactly one trip:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>stamp</th>
+<th>trip</th>
+<th>window</th>
+<th>fare</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td><code>53e747a7d9fd</code></td>
+<td>P00 → P01, 1-12</td>
+<td>5</td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>79642fc31965</code></td>
+<td>P02 → P03, 41-52</td>
+<td>5</td>
+</tr>
+<tr>
+<td>C</td>
+<td><code>2fc9b1dfb790</code></td>
+<td>P04 → P05, 81-92</td>
+<td>5</td>
+</tr>
+<tr>
+<td>D</td>
+<td><code>0776b2b11bbd</code></td>
+<td>P06 → P07, 121-132</td>
+<td>5</td>
+</tr>
+<tr>
+<td>E</td>
+<td><code>80798ae5ee75</code></td>
+<td>P08 → P09, 161-172</td>
+<td>5</td>
+</tr>
+<tr>
+<td>F</td>
+<td><code>0e0b377e35fd</code></td>
+<td>P10 → P11, 201-212</td>
+<td>5</td>
+</tr>
+</tbody>
+</table></div>
+<p>They depart at minutes 1, 41, 81, 121, 161 and 201. You start at P00 at minute 0, and <code>A</code> leaves P00 at minute 1, so <code>A</code> must be the first trip; time only moves forward, so <code>B</code>, <code>C</code>, <code>D</code>, <code>E</code>, <code>F</code> follow in that order. That leaves five 29-minute gaps (P01@12 → P02 by 41, P03@52 → P04 by 81, P05@92 → P06 by 121, P07@132 → P08 by 161, P09@172 → P10 by 201), and the final run from P11 at 212.</p>
+<figure class="shot"><img alt="the forced skeleton: six stamp trips, the five 29-minute gaps, the cheapest connectors and the final hop" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-last-night-bus/03-skeleton.webp" srcset="/assets/the-last-night-bus/03-skeleton-720.webp 720w, /assets/the-last-night-bus/03-skeleton.webp 1200w" width="1200"/></figure>
+<h3 id="filling-the-gaps">Filling the gaps</h3>
+<p>The cheapest trip in the file costs 3, so any two-trip leg costs at least 6. Every gap leg's minimum is <strong>5</strong>, reached by a single fare-5 direct trip:</p>
+<ul>
+<li>P01 → P02: <code>bc34e2f598db</code> 21-32 (the only direct trip)</li>
+<li>P03 → P04: <code>5da1cf5ea77e</code> 61-72 (the only direct trip)</li>
+<li>P05 → P06: <code>b6a97941c6f9</code> 101-112 (the only direct trip)</li>
+<li>P07 → P08: <code>050cf2dfc502</code> 141-152 (the only direct trip)</li>
+<li>P09 → P10: <code>ad4ef2b3ece5</code> 181-192 (fare 5; the only other direct trip is <code>6e13b4c979f8</code> 184-201 at fare 18)</li>
+</ul>
+<p>Each connector leaves 9 minutes after the previous stamp arrives and lands 9 minutes before the next stamp departs: a 9-minute wait on both sides, 5 fare each.</p>
+<h3 id="the-final-connection">The final connection</h3>
+<p>From P11 at minute 212 there are four ways to finish (the other two departures from P11, <code>2f4759d37921</code> → P01 and <code>bb4bb55eeb6d</code> → N35, never reach EXIT at all):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>ending</th>
+<th>arrival</th>
+<th>last-leg fare</th>
+<th>total fare</th>
+<th>verdict</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>b2640edec483</code> → <code>ccd03e183eda</code></td>
+<td><strong>249</strong></td>
+<td>24</td>
+<td>79</td>
+<td>chosen: earliest arrival, then minimum fare</td>
+</tr>
+<tr>
+<td><code>b2640edec483</code> → <code>772e8e0d6a81</code></td>
+<td>251</td>
+<td>8</td>
+<td>63</td>
+<td>cheaper total, but 2 minutes later</td>
+</tr>
+<tr>
+<td><code>7d5e1df3a2b9</code> (direct P11 → EXIT)</td>
+<td>258</td>
+<td>27</td>
+<td>82</td>
+<td>later and dearer</td>
+</tr>
+<tr>
+<td><code>b2640edec483</code> → <code>f41ef44c0737</code></td>
+<td>269</td>
+<td>26</td>
+<td>81</td>
+<td>later</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>b2640edec483</code> runs P11 → P12 221-232 (fare 5). From P12, <code>ccd03e183eda</code> reaches EXIT at 249 for 19, while the fare-3 <code>772e8e0d6a81</code> reaches it at 251. Arrival comes first, so 249 wins and the last leg costs 24.</p>
+<figure class="shot"><img alt="the fare ledger and the four endings from P11 at minute 212" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-last-night-bus/04-tradeoff.webp" srcset="/assets/the-last-night-bus/04-tradeoff-720.webp 720w, /assets/the-last-night-bus/04-tradeoff.webp 1200w" width="1200"/></figure>
+<p>The total is <code>30</code> (six stamps × 5) + <code>25</code> (five connectors × 5) + <code>24</code> (final leg) = <strong>79</strong>, well under the cap of 116, so the cap never binds. Without the stamps the earliest EXIT arrival is 203, and a fare-first route would take the fare-3 trip and arrive at 251 with fare 63; both are traps.</p>
+<h3 id="the-answer">The answer</h3>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">53e747a7d9fd:bc34e2f598db:79642fc31965:5da1cf5ea77e:2fc9b1dfb790:b6a97941c6f9:0776b2b11bbd:050cf2dfc502:80798ae5ee75:ad4ef2b3ece5:0e0b377e35fd:b2640edec483:ccd03e183eda
+</code></pre></div>
+<p>13 trips, arrival 249, fare 79, stamps <code>ABCDEF</code>. Every departure is at least the previous arrival, the cumulative fare never exceeds 116, and the six stamps are collected on arrival.</p>
+<figure class="shot"><img alt="the 13-trip replay, checked trip by trip" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-last-night-bus/05-replay.webp" srcset="/assets/the-last-night-bus/05-replay-720.webp 720w, /assets/the-last-night-bus/05-replay.webp 1200w" width="1200"/></figure>
+<p>The route is the unique optimum: a DP count over the state space finds exactly <strong>one</strong> route with (arrival 249, fare 79), so the lexicographic tuple tie-break is satisfied trivially.</p>
+<h3 id="three-independent-runs">Three independent runs</h3>
+<p>Three scripts reach the same 13 trips by different routes:/n/n- <code>solve.py</code>: backward DP over <code>(station, minute, missing stamps)</code>. The value is encoded as <code>arrival * 10000 + fare</code>, so <code>min</code> compares arrival first, then fare. It scans minutes backwards (waiting is free, so <code>best[s][t]</code> starts from <code>best[s][t+1]</code>), lets an EXIT trip close the route when no stamp is missing, and then walks forward taking the smallest trip id that preserves the optimal value.
+- <code>verify.py</code>: uses the forced stamp chain and solves each gap as its own leg (<code>min fare</code> to reach the next stamp's station by its departure) plus the final leg (<code>min arrival, then fare</code>).
+- <code>verify2.py</code>: a plain forward DP with the fare cap 116 enforced at every step.</p>
+<p>All three return arrival 249, fare 79 and the same 13 trip ids.</p>
+<figure class="shot"><img alt="solve.py: backward DP over (station, minute, missing stamps) → greedy smallest-id walk → SHA-256 → flag" decoding="async" height="1421" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-last-night-bus/06-script.webp" srcset="/assets/the-last-night-bus/06-script-720.webp 720w, /assets/the-last-night-bus/06-script.webp 1199w" width="1199"/></figure>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">$ python solve.py
+arrival: 249 fare: 79 cap: 116
+trips  : 13
+route  : 53e747a7d9fd:bc34e2f598db:79642fc31965:5da1cf5ea77e:2fc9b1dfb790:b6a97941c6f9:0776b2b11bbd
+         050cf2dfc502:80798ae5ee75:ad4ef2b3ece5:0e0b377e35fd:b2640edec483:ccd03e183eda
+sha256 : 1fcd6efb707b35d1e292868d8dfed73a068b7c301b63c09a1969116c8c9d62be
+flag   : 0xV01D{1fcd6efb707b35d1e292868d8dfed73a}
+$ python verify.py
+A  53e747a7d9fd  P00-&gt;P01  1-12  fare 5
+-&gt; B: hop fare 5  bc34e2f598db   then 79642fc31965  P02-&gt;P03  41-52  fare 5
+-&gt; C: hop fare 5  5da1cf5ea77e   then 2fc9b1dfb790  P04-&gt;P05  81-92  fare 5
+-&gt; D: hop fare 5  b6a97941c6f9   then 0776b2b11bbd  P06-&gt;P07  121-132  fare 5
+-&gt; E: hop fare 5  050cf2dfc502   then 80798ae5ee75  P08-&gt;P09  161-172  fare 5
+-&gt; F: hop fare 5  ad4ef2b3ece5   then 0e0b377e35fd  P10-&gt;P11  201-212  fare 5
+final: P11@212 -&gt; EXIT  arrival 249  fare 24  via b2640edec483:ccd03e183eda
+total: 13 trips  arrival 249  fare 79 (cap 116)  stamps ABCDEF
+matches solve.py: True
+$ python verify2.py
+forward DP (with cap 116): earliest arrival 249, min fare 79
+</code></pre></div>
+<figure class="shot"><img alt="rendered transcript: solve.py, verify.py, verify2.py" decoding="async" height="530" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-last-night-bus/07-solver.webp" srcset="/assets/the-last-night-bus/07-solver-720.webp 720w, /assets/the-last-night-bus/07-solver.webp 988w" width="988"/></figure>
+<h2 id="flag">Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code data-copy="0xV01D{1fcd6efb707b35d1e292868d8dfed73a}" title="Click to copy">0xV01D{1fcd6efb707b35d1e292868d8dfed73a}</code>
+<button class="copy-btn" data-copy="0xV01D{1fcd6efb707b35d1e292868d8dfed73a}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><button class="file-link forum-title" type="button" data-copy="[MISC] The Last Night Bus - 0xZen" title="Copy the forum post title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> [MISC] The Last Night Bus - 0xZen</button><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/solve/the-last-night-bus/solve.py" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> solve.py</a><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/writeups/the-last-night-bus/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" href="/writeups/the-unreliable-archive/"><span class="next-dir">Older solve</span><span class="next-title">The Unreliable Archive</span><span class="next-meta">CRYPTOGRAPHY · 49 pts</span></a><a class="next-card is-next" href="/writeups/the-last-postmark/"><span class="next-dir">Newer solve</span><span class="next-title">The Last Postmark</span><span class="next-meta">CRYPTOGRAPHY · 49 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><img class="mark" src="/assets/mark.png" alt="" width="32" height="32"> zham · 0xZen · solo entry</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://0xv01d-ctf-2026-writeups.pages.dev/">0xv01d-ctf-2026-writeups.pages.dev</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups">Portfolio</a>
+    </nav>
+    <p class="foot-note">0xV01D CTF 2026 write-ups by zham. Static site, built from markdown. Challenge names and points belong to 0xV01D and its authors.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

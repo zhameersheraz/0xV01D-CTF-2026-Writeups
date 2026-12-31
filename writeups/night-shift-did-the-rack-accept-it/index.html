@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Shift — Did the Rack Accept It? · 0xV01D CTF 2026 write-ups</title>
+<meta name="description" content="Part 3 of 8 of the Night Shift chain. For cart `A95D27` gen 12, the rack&#x27;s approvals are scattered through a 2,623-packet UDP capture. Reassembling the `Q2` fragments and checking each load&#x27;s CRC32 against its `QK` reply leaves one trap: tx 1185 was requested before the edge but acknowledged 7 ticks after it, so the last load accepted before tick 19748 is tx 1181 on port 43333. FORENSICS, 49 pts at 0xV01D CTF 2026.">
+<link rel="canonical" href="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/night-shift-did-the-rack-accept-it/">
+<meta name="theme-color" content="#0e1318">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="0xV01D CTF 2026 write-ups">
+<meta property="og:title" content="Night Shift — Did the Rack Accept It? · 0xV01D CTF 2026 write-ups">
+<meta property="og:description" content="Part 3 of 8 of the Night Shift chain. For cart `A95D27` gen 12, the rack&#x27;s approvals are scattered through a 2,623-packet UDP capture. Reassembling the `Q2` fragments and checking each load&#x27;s CRC32 against its `QK` reply leaves one trap: tx 1185 was requested before the edge but acknowledged 7 ticks after it, so the last load accepted before tick 19748 is tx 1181 on port 43333. FORENSICS, 49 pts at 0xV01D CTF 2026.">
+<meta property="og:url" content="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/night-shift-did-the-rack-accept-it/">
+<meta property="og:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/night-shift-did-the-rack-accept-it.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Night Shift — Did the Rack Accept It? · 0xV01D CTF 2026 write-ups">
+<meta name="twitter:description" content="Part 3 of 8 of the Night Shift chain. For cart `A95D27` gen 12, the rack&#x27;s approvals are scattered through a 2,623-packet UDP capture. Reassembling the `Q2` fragments and checking each load&#x27;s CRC32 against its `QK` reply leaves one trap: tx 1185 was requested before the edge but acknowledged 7 ticks after it, so the last load accepted before tick 19748 is tx 1181 on port 43333. FORENSICS, 49 pts at 0xV01D CTF 2026.">
+<meta name="twitter:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/night-shift-did-the-rack-accept-it.jpg">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("v01d-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<link rel="stylesheet" href="/assets/code.css?v=1">
+<script src="/assets/site.js?v=1" defer></script>
+</head>
+<body class="page-writeup">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="0xV01D CTF 2026 write-ups, home">
+        <img class="mark" src="/assets/mark.png" alt="" width="32" height="32">
+        <span class="brand-text"><b>0xV01D</b><small>THE FINAL EXPLOIT 2026</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#log">Solve log</a><a href="/#rank">Rank</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <button class="ghost-btn theme-btn" type="button" data-theme-toggle aria-label="Switch to light theme" title="Switch theme"><span class="theme-ico ico-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="theme-ico ico-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span></button>
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<section class="banner wu-banner">
+  <div class="wrap banner-inner">
+    <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+    <p class="banner-eyebrow">FORENSICS · 49 pts · 107 solves · 0xV01D · Dec 31, 2026 · 9:35 PM</p>
+    <h1>Night Shift — Did the Rack Accept It?</h1>
+    <p class="banner-sub">Part 3 of 8 of the Night Shift chain. For cart `A95D27` gen 12, the rack&#x27;s approvals are scattered through a 2,623-packet UDP capture. Reassembling the `Q2` fragments and checking each load&#x27;s CRC32 against its `QK` reply leaves one trap: tx 1185 was requested before the edge but acknowledged 7 ticks after it, so the last load accepted before tick 19748 is tx 1181 on port 43333.</p>
+  </div>
+</section><div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#the-handout">The handout</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#the-handout">The handout</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></details>
+      <article class="prose">
+<h2 id="challenge">Challenge</h2>
+<blockquote>
+<p><strong>SIDE B — Night Shift</strong> | DFIR</p>
+<p>At 7:12 a.m., the studio phone lights up. The winner of last night's radio contest has left a message: "I played it twice in the car. I know that's me at the start. You even left in the little mistake. But halfway through, someone else takes over. Who's playing the rest?"</p>
+<p>Another contestant has challenged the result. The program director needs an explanation before the noon bulletin. You have the station recorder, the studio logs and the phone system recordings from October 9, 2026. Reconstruct what went on air and decide who earned the prize.</p>
+<p>Download: <code>NightShift.rar</code> · RAR Password: <code>ql-qUMLJ5fx7MqrjWuObuNfBgw_iY1iQ</code></p>
+<p>Extract <code>NightShift.zip</code> from the RAR, then extract its contents and open <code>NightShift/START.html</code> in a modern browser. Allow <strong>13 GiB</strong> of free space. Work on copies of the SQLite database and its WAL together.</p>
+<p><strong>Submission:</strong> wrap your answer exactly as <code>0xV01D{&lt;answer&gt;}</code>. Use ASCII digits; separate fields with <code>|</code>; keep leading zeros in port labels and timestamps. <strong>Hex values must be UPPERCASE.</strong> Use decimal unless a field calls for hex. All sample and bank indices start at zero.</p>
+<p><strong>Part 3 of 8</strong></p>
+<p>Find the last load the rack accepted for that cart and generation before the edge. Give the sender port, transaction ID, raw acknowledgement tick, CRC32 as eight hex digits and all four start+count pairs in playback order.</p>
+<p><strong>Answer format:</strong> <code>port|tx|tick|crc|start+count|start+count|start+count|start+count</code></p>
+</blockquote>
+<figure class="shot"><img alt="the Night Shift - Did the Rack Accept It challenge dialog, part 3 of 8" decoding="async" height="851" loading="lazy" src="/assets/night-shift-did-the-rack-accept-it/01-challenge.webp" width="497"/></figure>
+<h2 id="the-handout">The handout</h2>
+<p>Same handout as the rest of the chain: <code>NightShift.rar</code> (password <code>ql-qUMLJ5fx7MqrjWuObuNfBgw_iY1iQ</code>) holds <code>NightShift.zip</code>, 115 files and 8.6 GB extracted, including <code>studio/uplink.pcap</code> and the cue database. <code>START.html</code> is the briefing and verifier and accepts the eight-part chain 8 / 8. This part continues from Part 1 (edge node 9, tick 19748) and Part 2 (cart <code>A95D27</code> gen 12).</p>
+<h2 id="solution">Solution</h2>
+<p>The capture is 189,676 bytes, 2,623 packets, all UDP to or from port 5066. Three senders appear: 43111 (196 transactions), 43112 (195) and 43333 (7). A transaction is a zlib stream split into <code>Q2</code> fragments: <code>"Q2"</code>, tx as big-endian u16, index u8, count u8, then payload. Reassembling the fragments per port and tx and inflating gives a 36-byte load message:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">cart[3] gen u8 tick24 u32   (second u32, count u16) x4   crc32 u32
+</code></pre></div>
+<p>The CRC32 IEEE of the first 32 bytes must match the trailing u32. The rack replies <code>QK</code>, tx (big-endian), the same 4 CRC bytes, decision tick24 (little-endian u32) and a status byte; 0 accepts, anything else rejects. Incomplete, corrupt or unapproved messages do not count, and the last approval replaces the previous one.</p>
+<p>For cart <code>A95D27</code> gen 12 the traffic is:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>port</th>
+<th>tx</th>
+<th>request tick</th>
+<th>decision tick</th>
+<th>result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>43112</td>
+<td>1126</td>
+<td>1060</td>
+<td>1075</td>
+<td>accepted, earlier</td>
+</tr>
+<tr>
+<td>43333</td>
+<td>1180</td>
+<td>18041</td>
+<td>18056</td>
+<td>accepted</td>
+</tr>
+<tr>
+<td>43333</td>
+<td>1181</td>
+<td>18940</td>
+<td>18955</td>
+<td>accepted</td>
+</tr>
+<tr>
+<td>43333</td>
+<td>1182</td>
+<td>19151</td>
+<td>19166</td>
+<td>rejected, CRC stored 1F6AADB9 vs computed 1F6AADB8</td>
+</tr>
+<tr>
+<td>43333</td>
+<td>1183</td>
+<td>19327</td>
+<td>19342</td>
+<td>rejected</td>
+</tr>
+<tr>
+<td>43333</td>
+<td>1184</td>
+<td>-</td>
+<td>-</td>
+<td>4 of 5 fragments, no reply</td>
+</tr>
+<tr>
+<td>43333</td>
+<td>1185</td>
+<td>19718</td>
+<td>19755</td>
+<td>accepted, 7 ticks after the edge</td>
+</tr>
+<tr>
+<td>43333</td>
+<td>1186</td>
+<td>19920</td>
+<td>19935</td>
+<td>accepted, after the edge</td>
+</tr>
+</tbody>
+</table></div>
+<p>tx 1185 is the trap: its request tick is before the edge, but the rack's decision tick is after it. The last load accepted before tick 19748 is tx 1181 on port 43333, CRC <code>DBFA0784</code>, with the four segments in execution order.</p>
+<figure class="shot"><img alt="WAL commits and rack approvals around the edge: rev 842 and tx 1181" decoding="async" height="780" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/night-shift-did-the-rack-accept-it/02-snapshot.webp" srcset="/assets/night-shift-did-the-rack-accept-it/02-snapshot-720.webp 720w, /assets/night-shift-did-the-rack-accept-it/02-snapshot.webp 1200w" width="1200"/></figure>
+<h2 id="flag">Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code data-copy="0xV01D{43333|1181|18955|DBFA0784|81271+3|22171+4|53042+2|12806+3}" title="Click to copy">0xV01D{43333|1181|18955|DBFA0784|81271+3|22171+4|53042+2|12806+3}</code>
+<button class="copy-btn" data-copy="0xV01D{43333|1181|18955|DBFA0784|81271+3|22171+4|53042+2|12806+3}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><button class="file-link forum-title" type="button" data-copy="[FORENSICS] Night Shift — Did the Rack Accept It? - 0xZen" title="Copy the forum post title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> [FORENSICS] Night Shift — Did the Rack Accept It? - 0xZen</button><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/writeups/night-shift-did-the-rack-accept-it/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" href="/writeups/night-shift-before-the-screen-changed/"><span class="next-dir">Older solve</span><span class="next-title">Night Shift — Before the Screen Changed</span><span class="next-meta">FORENSICS · 49 pts</span></a><a class="next-card is-next" href="/writeups/night-shift-after-the-controller-swap/"><span class="next-dir">Newer solve</span><span class="next-title">Night Shift — After the Controller Swap</span><span class="next-meta">FORENSICS · 49 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><img class="mark" src="/assets/mark.png" alt="" width="32" height="32"> zham · 0xZen · solo entry</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://0xv01d-ctf-2026-writeups.pages.dev/">0xv01d-ctf-2026-writeups.pages.dev</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups">Portfolio</a>
+    </nav>
+    <p class="foot-note">0xV01D CTF 2026 write-ups by zham. Static site, built from markdown. Challenge names and points belong to 0xV01D and its authors.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

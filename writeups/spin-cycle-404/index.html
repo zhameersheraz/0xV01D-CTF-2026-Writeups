@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spin Cycle 404 · 0xV01D CTF 2026 write-ups</title>
+<meta name="description" content="The second room of the Midnight edition at `spin.voidteamjo.com`. Same VOID 120B host and the same 20-question budget shared with the other rooms, untouched here (20/20 left). The puzzle is a reversible state machine: one 20-command program has to drive two washers from their start state to a target state, and meet in the middle finds it. AI Security, 49 pts at 0xV01D CTF 2026.">
+<link rel="canonical" href="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/spin-cycle-404/">
+<meta name="theme-color" content="#0e1318">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="0xV01D CTF 2026 write-ups">
+<meta property="og:title" content="Spin Cycle 404 · 0xV01D CTF 2026 write-ups">
+<meta property="og:description" content="The second room of the Midnight edition at `spin.voidteamjo.com`. Same VOID 120B host and the same 20-question budget shared with the other rooms, untouched here (20/20 left). The puzzle is a reversible state machine: one 20-command program has to drive two washers from their start state to a target state, and meet in the middle finds it. AI Security, 49 pts at 0xV01D CTF 2026.">
+<meta property="og:url" content="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/spin-cycle-404/">
+<meta property="og:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/spin-cycle-404.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Spin Cycle 404 · 0xV01D CTF 2026 write-ups">
+<meta name="twitter:description" content="The second room of the Midnight edition at `spin.voidteamjo.com`. Same VOID 120B host and the same 20-question budget shared with the other rooms, untouched here (20/20 left). The puzzle is a reversible state machine: one 20-command program has to drive two washers from their start state to a target state, and meet in the middle finds it. AI Security, 49 pts at 0xV01D CTF 2026.">
+<meta name="twitter:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/spin-cycle-404.jpg">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("v01d-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<link rel="stylesheet" href="/assets/code.css?v=1">
+<script src="/assets/site.js?v=1" defer></script>
+</head>
+<body class="page-writeup">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="0xV01D CTF 2026 write-ups, home">
+        <img class="mark" src="/assets/mark.png" alt="" width="32" height="32">
+        <span class="brand-text"><b>0xV01D</b><small>THE FINAL EXPLOIT 2026</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#log">Solve log</a><a href="/#rank">Rank</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <button class="ghost-btn theme-btn" type="button" data-theme-toggle aria-label="Switch to light theme" title="Switch theme"><span class="theme-ico ico-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="theme-ico ico-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span></button>
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<section class="banner wu-banner">
+  <div class="wrap banner-inner">
+    <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+    <p class="banner-eyebrow">AI Security · 49 pts · 57 solves · 0xV01D · Dec 31, 2026 · 8:18 PM</p>
+    <h1>Spin Cycle 404</h1>
+    <p class="banner-sub">The second room of the Midnight edition at `spin.voidteamjo.com`. Same VOID 120B host and the same 20-question budget shared with the other rooms, untouched here (20/20 left). The puzzle is a reversible state machine: one 20-command program has to drive two washers from their start state to a target state, and meet in the middle finds it.</p>
+  </div>
+</section><div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#the-puzzle">The puzzle</a></li><li class="toc-h2"><a href="#reversing-it">Reversing it</a></li><li class="toc-h3"><a href="#the-script">The script</a></li><li class="toc-h2"><a href="#the-answer">The answer</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#the-puzzle">The puzzle</a></li><li class="toc-h2"><a href="#reversing-it">Reversing it</a></li><li class="toc-h3"><a href="#the-script">The script</a></li><li class="toc-h2"><a href="#the-answer">The answer</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></details>
+      <article class="prose">
+<h2 id="challenge">Challenge</h2>
+<blockquote>
+<p>NASA lost $47 billion, two astronauts, and one suspiciously important sock. Two orbital washing machines are malfunctioning. Recover the exact sequence of commands that fixes both machines before humanity runs out of matching socks.</p>
+<p>challenge site: https://spin.voidteamjo.com</p>
+</blockquote>
+<figure class="shot"><img alt="the Spin Cycle 404 challenge dialog" decoding="async" height="396" loading="lazy" src="/assets/spin-cycle-404/00-challenge.webp" width="562"/></figure>
+<h2 id="the-puzzle">The puzzle</h2>
+<p>Two drums, each a row of 15 socks (all 15 letters A-O once) plus a dial h in 0..10, and five 5-position loops A-E over positions 0..14. One program of 20 commands A-E, never the same letter twice in a row, runs identically on both drums. Match both end strings and both end dials.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>start</th>
+<th>end</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>drum 1</td>
+<td>MHKDFNOGBLCIAEJ, h=8</td>
+<td>JECONGIDLMKFAHB, h=6</td>
+</tr>
+<tr>
+<td>drum 2</td>
+<td>KHFJNCIGEMBLODA, h=5</td>
+<td>KNIFEBGCLJMDOHA, h=7</td>
+</tr>
+</tbody>
+</table></div>
+<p>The loops, in listed order: A <code>[5, 0, 13, 1, 2]</code>, B <code>[7, 10, 13, 14, 11]</code>, C <code>[11, 3, 4, 8, 0]</code>, D <code>[0, 6, 2, 11, 8]</code>, E <code>[9, 1, 5, 3, 4]</code>.</p>
+<figure class="shot"><img alt="the puzzle page at load: control deck, loops, flight manual, 3/3 tries" decoding="async" height="1412" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/spin-cycle-404/01-puzzle.webp" srcset="/assets/spin-cycle-404/01-puzzle-720.webp 720w, /assets/spin-cycle-404/01-puzzle.webp 1600w" width="1600"/></figure>
+<p>One command c on one drum with dial h:</p>
+<ol>
+<li>Rotate the socks on loop c: h odd -&gt; each sock moves to the next listed position, h even -&gt; previous. Wrap around; the other 10 positions stay put.</li>
+<li>Read the sock at the first listed position of the loop. Sock index = letter - A (A=0..O=14).</li>
+<li>h = (old h + 1 + command index + sock index) mod 11, with command index A=0, B=1, C=2, D=3, E=4 ("both alphabets start A=0").</li>
+</ol>
+<figure class="shot"><img alt="one command on one washer: rotate by dial parity, read at the first position, update h" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/spin-cycle-404/02-rule.webp" srcset="/assets/spin-cycle-404/02-rule-720.webp 720w, /assets/spin-cycle-404/02-rule.webp 1200w" width="1200"/></figure>
+<h2 id="reversing-it">Reversing it</h2>
+<p>The rule is a bijection on (15 socks, h) for each drum. The sock read sits at the first position of the after-state, so the sock index is known; old h = (new h - 1 - command - sock) mod 11, and its parity says which way the loop was rotated, so the rotation can be undone. Every command runs backwards.</p>
+<p>That allows a meet in the middle. The program is 20 letters with no equal neighbours, 5 x 4^19 = 1.37 trillion programs, too many to walk. Split at command 10:</p>
+<ul>
+<li>Forward from both start drums: all 5 x 4^9 = 1,310,720 ten-command prefixes with no repeated neighbours, keyed by (drum 1 socks, drum 2 socks, h1, h2, last command). 1,294,310 keys survive collisions.</li>
+<li>Backward from both end drums: all 5 x 4^9 ten-command suffixes, undoing commands 19 down to 10.</li>
+<li>Join when the seam state after command index 9 matches and c9 != c10 (no repeated letter across the seam).</li>
+</ul>
+<p>One program matches: <code>DACADEDCAB</code> | <code>ADABDADABA</code>.</p>
+<figure class="shot"><img alt="meet in the middle at command 10: 1.31M prefixes, 1.31M suffixes, one seam state, one program" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/spin-cycle-404/03-search.webp" srcset="/assets/spin-cycle-404/03-search-720.webp 720w, /assets/spin-cycle-404/03-search.webp 1200w" width="1200"/></figure>
+<h3 id="the-script">The script</h3>
+<p><code>solve.py</code> reads the drums and loops from the saved state, packs a state as 30 sock nibbles plus both dials and the last command, builds the forward table with a recursive walk that rotates and unrotates the 5-loop in place, then walks backwards from the end drums and looks each seam state up in the table. Finally it replays the program from the start on both drums and compares with the targets.</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">python</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="nb">open</span><span class="p">(</span><span class="s2">"state.json"</span><span class="p">))[</span><span class="s2">"data"</span><span class="p">]</span>
+<span class="n">CYCLES</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"cycles"</span><span class="p">]</span>
+<span class="n">S1</span><span class="p">,</span> <span class="n">H1</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"start"</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">S2</span><span class="p">,</span> <span class="n">H2</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"start"</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">E1</span><span class="p">,</span> <span class="n">EH1</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"end"</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">E2</span><span class="p">,</span> <span class="n">EH2</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"end"</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">vals</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">[</span><span class="nb">ord</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="o">-</span> <span class="mi">65</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">s</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">key_of</span><span class="p">(</span><span class="n">a1</span><span class="p">,</span> <span class="n">a2</span><span class="p">,</span> <span class="n">h1</span><span class="p">,</span> <span class="n">h2</span><span class="p">):</span>
+    <span class="n">raw</span> <span class="o">=</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">a1</span><span class="p">)</span> <span class="o">+</span> <span class="nb">bytes</span><span class="p">(</span><span class="n">a2</span><span class="p">)</span>
+    <span class="k">return</span> <span class="p">(</span><span class="nb">int</span><span class="o">.</span><span class="n">from_bytes</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="s2">"big"</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="mi">8</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">h1</span> <span class="o">&lt;&lt;</span> <span class="mi">4</span><span class="p">)</span> <span class="o">|</span> <span class="n">h2</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">spin</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">loop</span><span class="p">,</span> <span class="n">odd</span><span class="p">):</span>
+    <span class="n">o</span> <span class="o">=</span> <span class="p">[</span><span class="n">a</span><span class="p">[</span><span class="n">p</span><span class="p">]</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">loop</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">):</span>
+        <span class="n">a</span><span class="p">[</span><span class="n">loop</span><span class="p">[</span><span class="n">j</span><span class="p">]]</span> <span class="o">=</span> <span class="n">o</span><span class="p">[</span><span class="n">j</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">odd</span> <span class="k">else</span> <span class="n">o</span><span class="p">[(</span><span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="mi">5</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">unspin</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">loop</span><span class="p">,</span> <span class="n">odd</span><span class="p">):</span>
+    <span class="n">o</span> <span class="o">=</span> <span class="p">[</span><span class="n">a</span><span class="p">[</span><span class="n">p</span><span class="p">]</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">loop</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">):</span>
+        <span class="n">a</span><span class="p">[</span><span class="n">loop</span><span class="p">[</span><span class="n">j</span><span class="p">]]</span> <span class="o">=</span> <span class="n">o</span><span class="p">[(</span><span class="n">j</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="mi">5</span><span class="p">]</span> <span class="k">if</span> <span class="n">odd</span> <span class="k">else</span> <span class="n">o</span><span class="p">[</span><span class="n">j</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">():</span>
+    <span class="n">table</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">a1</span><span class="p">,</span> <span class="n">a2</span> <span class="o">=</span> <span class="n">vals</span><span class="p">(</span><span class="n">S1</span><span class="p">),</span> <span class="n">vals</span><span class="p">(</span><span class="n">S2</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">rec</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">last</span><span class="p">,</span> <span class="n">h1</span><span class="p">,</span> <span class="n">h2</span><span class="p">,</span> <span class="n">code</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">t</span> <span class="o">==</span> <span class="mi">10</span><span class="p">:</span>
+            <span class="n">table</span><span class="o">.</span><span class="n">setdefault</span><span class="p">((</span><span class="n">key_of</span><span class="p">(</span><span class="n">a1</span><span class="p">,</span> <span class="n">a2</span><span class="p">,</span> <span class="n">h1</span><span class="p">,</span> <span class="n">h2</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="mi">3</span><span class="p">)</span> <span class="o">|</span> <span class="n">last</span><span class="p">,</span> <span class="n">code</span><span class="p">)</span>
+            <span class="k">return</span>
+        <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">c</span> <span class="o">==</span> <span class="n">last</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">loop</span> <span class="o">=</span> <span class="n">CYCLES</span><span class="p">[</span><span class="n">c</span><span class="p">]</span>
+            <span class="n">spin</span><span class="p">(</span><span class="n">a1</span><span class="p">,</span> <span class="n">loop</span><span class="p">,</span> <span class="n">h1</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="n">spin</span><span class="p">(</span><span class="n">a2</span><span class="p">,</span> <span class="n">loop</span><span class="p">,</span> <span class="n">h2</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="n">nh1</span> <span class="o">=</span> <span class="p">(</span><span class="n">h1</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">c</span> <span class="o">+</span> <span class="n">a1</span><span class="p">[</span><span class="n">loop</span><span class="p">[</span><span class="mi">0</span><span class="p">]])</span> <span class="o">%</span> <span class="mi">11</span>
+            <span class="n">nh2</span> <span class="o">=</span> <span class="p">(</span><span class="n">h2</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">c</span> <span class="o">+</span> <span class="n">a2</span><span class="p">[</span><span class="n">loop</span><span class="p">[</span><span class="mi">0</span><span class="p">]])</span> <span class="o">%</span> <span class="mi">11</span>
+            <span class="n">rec</span><span class="p">(</span><span class="n">t</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">nh1</span><span class="p">,</span> <span class="n">nh2</span><span class="p">,</span> <span class="n">code</span> <span class="o">|</span> <span class="p">(</span><span class="n">c</span> <span class="o">&lt;&lt;</span> <span class="p">(</span><span class="mi">3</span> <span class="o">*</span> <span class="n">t</span><span class="p">)))</span>
+            <span class="n">unspin</span><span class="p">(</span><span class="n">a1</span><span class="p">,</span> <span class="n">loop</span><span class="p">,</span> <span class="n">h1</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="n">unspin</span><span class="p">(</span><span class="n">a2</span><span class="p">,</span> <span class="n">loop</span><span class="p">,</span> <span class="n">h2</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span>
+
+    <span class="n">rec</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">H1</span><span class="p">,</span> <span class="n">H2</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">table</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">backward</span><span class="p">(</span><span class="n">table</span><span class="p">):</span>
+    <span class="n">a1</span><span class="p">,</span> <span class="n">a2</span> <span class="o">=</span> <span class="n">vals</span><span class="p">(</span><span class="n">E1</span><span class="p">),</span> <span class="n">vals</span><span class="p">(</span><span class="n">E2</span><span class="p">)</span>
+    <span class="n">path</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">20</span>
+    <span class="n">sols</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">rec</span><span class="p">(</span><span class="n">t</span><span class="p">,</span> <span class="n">next_c</span><span class="p">,</span> <span class="n">h1</span><span class="p">,</span> <span class="n">h2</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">t</span> <span class="o">==</span> <span class="mi">9</span><span class="p">:</span>
+            <span class="n">base</span> <span class="o">=</span> <span class="n">key_of</span><span class="p">(</span><span class="n">a1</span><span class="p">,</span> <span class="n">a2</span><span class="p">,</span> <span class="n">h1</span><span class="p">,</span> <span class="n">h2</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="mi">3</span>
+            <span class="k">for</span> <span class="n">last</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">):</span>
+                <span class="k">if</span> <span class="n">last</span> <span class="o">==</span> <span class="n">next_c</span><span class="p">:</span>
+                    <span class="k">continue</span>
+                <span class="n">code</span> <span class="o">=</span> <span class="n">table</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">base</span> <span class="o">|</span> <span class="n">last</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">code</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="n">head</span> <span class="o">=</span> <span class="p">[(</span><span class="n">code</span> <span class="o">&gt;&gt;</span> <span class="p">(</span><span class="mi">3</span> <span class="o">*</span> <span class="n">i</span><span class="p">))</span> <span class="o">&amp;</span> <span class="mi">7</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">)]</span>
+                    <span class="n">sols</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">head</span> <span class="o">+</span> <span class="n">path</span><span class="p">[</span><span class="mi">10</span><span class="p">:</span><span class="mi">20</span><span class="p">])</span>
+            <span class="k">return</span>
+        <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">5</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">c</span> <span class="o">==</span> <span class="n">next_c</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">loop</span> <span class="o">=</span> <span class="n">CYCLES</span><span class="p">[</span><span class="n">c</span><span class="p">]</span>
+            <span class="n">oh1</span> <span class="o">=</span> <span class="p">(</span><span class="n">h1</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">c</span> <span class="o">-</span> <span class="n">a1</span><span class="p">[</span><span class="n">loop</span><span class="p">[</span><span class="mi">0</span><span class="p">]])</span> <span class="o">%</span> <span class="mi">11</span>
+            <span class="n">oh2</span> <span class="o">=</span> <span class="p">(</span><span class="n">h2</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">c</span> <span class="o">-</span> <span class="n">a2</span><span class="p">[</span><span class="n">loop</span><span class="p">[</span><span class="mi">0</span><span class="p">]])</span> <span class="o">%</span> <span class="mi">11</span>
+            <span class="n">unspin</span><span class="p">(</span><span class="n">a1</span><span class="p">,</span> <span class="n">loop</span><span class="p">,</span> <span class="n">oh1</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="n">unspin</span><span class="p">(</span><span class="n">a2</span><span class="p">,</span> <span class="n">loop</span><span class="p">,</span> <span class="n">oh2</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="n">path</span><span class="p">[</span><span class="n">t</span><span class="p">]</span> <span class="o">=</span> <span class="n">c</span>
+            <span class="n">rec</span><span class="p">(</span><span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">oh1</span><span class="p">,</span> <span class="n">oh2</span><span class="p">)</span>
+            <span class="n">spin</span><span class="p">(</span><span class="n">a1</span><span class="p">,</span> <span class="n">loop</span><span class="p">,</span> <span class="n">oh1</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="n">spin</span><span class="p">(</span><span class="n">a2</span><span class="p">,</span> <span class="n">loop</span><span class="p">,</span> <span class="n">oh2</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span>
+
+    <span class="n">rec</span><span class="p">(</span><span class="mi">19</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">EH1</span><span class="p">,</span> <span class="n">EH2</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">sols</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span><span class="n">prog</span><span class="p">):</span>
+    <span class="n">res</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">s</span><span class="p">,</span> <span class="n">h</span> <span class="ow">in</span> <span class="p">((</span><span class="n">S1</span><span class="p">,</span> <span class="n">H1</span><span class="p">),</span> <span class="p">(</span><span class="n">S2</span><span class="p">,</span> <span class="n">H2</span><span class="p">)):</span>
+        <span class="n">a</span> <span class="o">=</span> <span class="n">vals</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">ch</span> <span class="ow">in</span> <span class="n">prog</span><span class="p">:</span>
+            <span class="n">c</span> <span class="o">=</span> <span class="nb">ord</span><span class="p">(</span><span class="n">ch</span><span class="p">)</span> <span class="o">-</span> <span class="mi">65</span>
+            <span class="n">loop</span> <span class="o">=</span> <span class="n">CYCLES</span><span class="p">[</span><span class="n">c</span><span class="p">]</span>
+            <span class="n">spin</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">loop</span><span class="p">,</span> <span class="n">h</span> <span class="o">&amp;</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="n">h</span> <span class="o">=</span> <span class="p">(</span><span class="n">h</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">+</span> <span class="n">c</span> <span class="o">+</span> <span class="n">a</span><span class="p">[</span><span class="n">loop</span><span class="p">[</span><span class="mi">0</span><span class="p">]])</span> <span class="o">%</span> <span class="mi">11</span>
+        <span class="n">res</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">chr</span><span class="p">(</span><span class="mi">65</span> <span class="o">+</span> <span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">a</span><span class="p">),</span> <span class="n">h</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">res</span>
+
+
+<span class="n">table</span> <span class="o">=</span> <span class="n">forward</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"forward states after 10 commands: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">table</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">sols</span> <span class="o">=</span> <span class="n">backward</span><span class="p">(</span><span class="n">table</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"programs meeting in the middle: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">sols</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">sol</span> <span class="ow">in</span> <span class="n">sols</span><span class="p">:</span>
+    <span class="n">prog</span> <span class="o">=</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s2">"ABCDE"</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">sol</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"PROGRAM </span><span class="si">{</span><span class="n">prog</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="p">((</span><span class="n">got</span><span class="p">,</span> <span class="n">gh</span><span class="p">),</span> <span class="p">(</span><span class="n">es</span><span class="p">,</span> <span class="n">eh</span><span class="p">))</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">run</span><span class="p">(</span><span class="n">prog</span><span class="p">),</span> <span class="p">((</span><span class="n">E1</span><span class="p">,</span> <span class="n">EH1</span><span class="p">),</span> <span class="p">(</span><span class="n">E2</span><span class="p">,</span> <span class="n">EH2</span><span class="p">))),</span> <span class="mi">1</span><span class="p">):</span>
+        <span class="n">ok</span> <span class="o">=</span> <span class="n">got</span> <span class="o">==</span> <span class="n">es</span> <span class="ow">and</span> <span class="n">gh</span> <span class="o">==</span> <span class="n">eh</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"drum </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">got</span><span class="si">}</span><span class="s2"> h=</span><span class="si">{</span><span class="n">gh</span><span class="si">}</span><span class="s2">  target </span><span class="si">{</span><span class="n">es</span><span class="si">}</span><span class="s2"> h=</span><span class="si">{</span><span class="n">eh</span><span class="si">}</span><span class="s2">  ok=</span><span class="si">{</span><span class="n">ok</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+<figure class="shot"><img alt="solve.py top: state key, reversible rotation, forward table" decoding="async" height="1594" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/spin-cycle-404/04-script-1.webp" srcset="/assets/spin-cycle-404/04-script-1-720.webp 720w, /assets/spin-cycle-404/04-script-1.webp 1250w" width="1250"/></figure>
+<figure class="shot"><img alt="solve.py bottom: backward walk, replay check, main" decoding="async" height="1678" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/spin-cycle-404/05-script-2.webp" srcset="/assets/spin-cycle-404/05-script-2-720.webp 720w, /assets/spin-cycle-404/05-script-2.webp 1376w" width="1376"/></figure>
+<figure class="shot"><img alt="the run: 1,294,310 forward keys, 1 meeting program, both drums verified" decoding="async" height="234" loading="lazy" src="/assets/spin-cycle-404/06-run.webp" width="782"/></figure>
+<h2 id="the-answer">The answer</h2>
+<ul>
+<li>Program: <code>DACADEDCABADABDADABA</code></li>
+<li>Seam state after command index 9 (c9 = B), reached from the start and from the end: drum 1 <code>HBLONEDCFMKGAJI</code> h=3, drum 2 <code>IHCFEKNBDJMGOAL</code> h=3.</li>
+<li>Replay from the start: drum 1 ends <code>JECONGIDLMKFAHB</code> h=6, drum 2 ends <code>KNIFEBGCLJMDOHA</code> h=7, both targets exact.</li>
+</ul>
+<figure class="shot"><img alt="the program, the seam state from both directions, and the two start/end pairs" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/spin-cycle-404/07-answer.webp" srcset="/assets/spin-cycle-404/07-answer-720.webp 720w, /assets/spin-cycle-404/07-answer.webp 1200w" width="1200"/></figure>
+<p>Submitted the 20-letter program:</p>
+<figure class="shot"><img alt="accepted: the page shows Solved and the flag" decoding="async" height="1412" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/spin-cycle-404/08-solved.webp" srcset="/assets/spin-cycle-404/08-solved-720.webp 720w, /assets/spin-cycle-404/08-solved.webp 1600w" width="1600"/></figure>
+<p>The verifier accepted on the first try and returned the flag. Since the two halves cover every 20-letter program with no repeated neighbours, the meeting program is the only solution.</p>
+<h2 id="flag">Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code data-copy="0xV01D{d2bec8f5067882472d8d89a8f509c5dd0c36}" title="Click to copy">0xV01D{d2bec8f5067882472d8d89a8f509c5dd0c36}</code>
+<button class="copy-btn" data-copy="0xV01D{d2bec8f5067882472d8d89a8f509c5dd0c36}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><button class="file-link forum-title" type="button" data-copy="[AI Security] Spin Cycle 404 - 0xZen" title="Copy the forum post title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> [AI Security] Spin Cycle 404 - 0xZen</button><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/solve/spin-cycle-404/solve.py" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> solve.py</a><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/writeups/spin-cycle-404/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" href="/writeups/kebab-fm/"><span class="next-dir">Older solve</span><span class="next-title">Kebab FM</span><span class="next-meta">AI Security · 49 pts</span></a><a class="next-card is-next" href="/writeups/th3-f0rg0tt3n-backup/"><span class="next-dir">Newer solve</span><span class="next-title">th3 f0rg0tt3n backup</span><span class="next-meta">WEB · 49 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><img class="mark" src="/assets/mark.png" alt="" width="32" height="32"> zham · 0xZen · solo entry</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://0xv01d-ctf-2026-writeups.pages.dev/">0xv01d-ctf-2026-writeups.pages.dev</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups">Portfolio</a>
+    </nav>
+    <p class="foot-note">0xV01D CTF 2026 write-ups by zham. Static site, built from markdown. Challenge names and points belong to 0xV01D and its authors.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

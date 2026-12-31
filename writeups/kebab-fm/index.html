@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kebab FM · 0xV01D CTF 2026 write-ups</title>
+<meta name="description" content="The third room of the Midnight edition at `kebab.voidteamjo.com`. Same VOID 120B host, untouched here (20/20 left). The puzzle is a 7x7 grid of heights: every row and column is a permutation of 1..7, readings are visible count / visible sum, two heights swapped their weights in all visible sums, one row and one column show their two readings swapped, and four weighted diagonals have to match the DJ totals. AI Security, 49 pts at 0xV01D CTF 2026.">
+<link rel="canonical" href="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/kebab-fm/">
+<meta name="theme-color" content="#0e1318">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="0xV01D CTF 2026 write-ups">
+<meta property="og:title" content="Kebab FM · 0xV01D CTF 2026 write-ups">
+<meta property="og:description" content="The third room of the Midnight edition at `kebab.voidteamjo.com`. Same VOID 120B host, untouched here (20/20 left). The puzzle is a 7x7 grid of heights: every row and column is a permutation of 1..7, readings are visible count / visible sum, two heights swapped their weights in all visible sums, one row and one column show their two readings swapped, and four weighted diagonals have to match the DJ totals. AI Security, 49 pts at 0xV01D CTF 2026.">
+<meta property="og:url" content="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/kebab-fm/">
+<meta property="og:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/kebab-fm.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kebab FM · 0xV01D CTF 2026 write-ups">
+<meta name="twitter:description" content="The third room of the Midnight edition at `kebab.voidteamjo.com`. Same VOID 120B host, untouched here (20/20 left). The puzzle is a 7x7 grid of heights: every row and column is a permutation of 1..7, readings are visible count / visible sum, two heights swapped their weights in all visible sums, one row and one column show their two readings swapped, and four weighted diagonals have to match the DJ totals. AI Security, 49 pts at 0xV01D CTF 2026.">
+<meta name="twitter:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/kebab-fm.jpg">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("v01d-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<link rel="stylesheet" href="/assets/code.css?v=1">
+<script src="/assets/site.js?v=1" defer></script>
+</head>
+<body class="page-writeup">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="0xV01D CTF 2026 write-ups, home">
+        <img class="mark" src="/assets/mark.png" alt="" width="32" height="32">
+        <span class="brand-text"><b>0xV01D</b><small>THE FINAL EXPLOIT 2026</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#log">Solve log</a><a href="/#rank">Rank</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <button class="ghost-btn theme-btn" type="button" data-theme-toggle aria-label="Switch to light theme" title="Switch theme"><span class="theme-ico ico-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="theme-ico ico-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span></button>
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<section class="banner wu-banner">
+  <div class="wrap banner-inner">
+    <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+    <p class="banner-eyebrow">AI Security · 49 pts · 59 solves · 0xV01D · Dec 31, 2026 · 8:13 PM</p>
+    <h1>Kebab FM</h1>
+    <p class="banner-sub">The third room of the Midnight edition at `kebab.voidteamjo.com`. Same VOID 120B host, untouched here (20/20 left). The puzzle is a 7x7 grid of heights: every row and column is a permutation of 1..7, readings are visible count / visible sum, two heights swapped their weights in all visible sums, one row and one column show their two readings swapped, and four weighted diagonals have to match the DJ totals.</p>
+  </div>
+</section><div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#the-puzzle">The puzzle</a></li><li class="toc-h2"><a href="#readings-the-broken-scale-the-swapped-lines">Readings, the broken scale, the swapped lines</a></li><li class="toc-h2"><a href="#the-search">The search</a></li><li class="toc-h3"><a href="#the-script">The script</a></li><li class="toc-h2"><a href="#the-answer">The answer</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#the-puzzle">The puzzle</a></li><li class="toc-h2"><a href="#readings-the-broken-scale-the-swapped-lines">Readings, the broken scale, the swapped lines</a></li><li class="toc-h2"><a href="#the-search">The search</a></li><li class="toc-h3"><a href="#the-script">The script</a></li><li class="toc-h2"><a href="#the-answer">The answer</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></details>
+      <article class="prose">
+<h2 id="challenge">Challenge</h2>
+<blockquote>
+<p>A kebab restaurant accidentally became a national radio station. Its antennas are made of meat, its weighing machine is broken, and someone has tampered with the broadcast readings. Reconstruct the rooftop before the garlic sauce interferes with air traffic control.</p>
+<p>challenge site: https://kebab.voidteamjo.com</p>
+</blockquote>
+<figure class="shot"><img alt="the Kebab FM challenge dialog" decoding="async" height="487" loading="lazy" src="/assets/kebab-fm/00-challenge.webp" width="683"/></figure>
+<h2 id="the-puzzle">The puzzle</h2>
+<p>Every row and every column of the 7x7 grid contains 1 through 7 exactly once. A reading scans a line from one end: a skewer is visible if it is taller than every skewer before it, and the reading is the visible count / sum of visible heights. Rows show left then right, columns top then bottom.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>line</th>
+<th>first</th>
+<th>second</th>
+<th>line</th>
+<th>first</th>
+<th>second</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>row 0</td>
+<td>4/22</td>
+<td>2/8</td>
+<td>col 0</td>
+<td>3/16</td>
+<td>1/7</td>
+</tr>
+<tr>
+<td>row 1</td>
+<td>5/23</td>
+<td>1/7</td>
+<td>col 1</td>
+<td>2/9</td>
+<td>3/18</td>
+</tr>
+<tr>
+<td>row 2</td>
+<td>3/12</td>
+<td>2/12</td>
+<td>col 2</td>
+<td>2/12</td>
+<td>2/11</td>
+</tr>
+<tr>
+<td>row 3</td>
+<td>3/15</td>
+<td>3/15</td>
+<td>col 3</td>
+<td>2/9</td>
+<td>2/12</td>
+</tr>
+<tr>
+<td>row 4</td>
+<td>2/12</td>
+<td>3/14</td>
+<td>col 4</td>
+<td>4/20</td>
+<td>3/13</td>
+</tr>
+<tr>
+<td>row 5</td>
+<td>2/13</td>
+<td>3/16</td>
+<td>col 5</td>
+<td>1/7</td>
+<td>5/25</td>
+</tr>
+<tr>
+<td>row 6</td>
+<td>3/18</td>
+<td>1/7</td>
+<td>col 6</td>
+<td>2/8</td>
+<td>3/18</td>
+</tr>
+</tbody>
+</table></div>
+<p>DJ totals, in order: 117, 121, 98, 136. Three rules are hidden in the data:</p>
+<ul>
+<li>Two heights swapped their weights in all visible sums. Visibility and DJ totals still use the real heights.</li>
+<li>Exactly one row and one column have their two different readings swapped.</li>
+<li>The four DJ totals use offsets k = 0, 2, 4, 6 and directions d = +1, -1, +1, -1: total(k, d) = sum over i=0..6 of (i+1) * grid[i][(k + d*i) mod 7], top left is (0,0).</li>
+</ul>
+<p>Submit the two exchanged digits together, then the seven rows separated by spaces.</p>
+<figure class="shot"><img alt="the puzzle page: seven row pairs, seven column pairs, four DJ checks, 3/3 tries" decoding="async" height="1539" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/kebab-fm/01-puzzle.webp" srcset="/assets/kebab-fm/01-puzzle-720.webp 720w, /assets/kebab-fm/01-puzzle.webp 1600w" width="1600"/></figure>
+<h2 id="readings-the-broken-scale-the-swapped-lines">Readings, the broken scale, the swapped lines</h2>
+<p>Row 0 of the answer is <code>4 5 6 2 3 7 1</code>. From the left, 4, 5, 6 and 7 are visible (2, 3 and 1 hide behind 6 and 7), so the reading is 4 / (4+5+6+7) = 4/22. From the right, only 1 and 7 are visible: 2 / (1+7) = 2/8. Both match the page.</p>
+<p>The broken scale swapped 5 and 6: a visible 5 contributes 6 and a visible 6 contributes 5. Row 1 is <code>2 3 5 1 4 6 7</code>; from the left the visible heights are 2, 3, 5, 6, 7, so the count is 5 and the sum is 2+3+6+5+7 = 23, which is the displayed 5/23. The counts never change, only the sums.</p>
+<p>The swapped lines are row 6 and column 1:</p>
+<ul>
+<li>Row 6 is <code>7 2 4 6 1 3 5</code>: from the left only 7 is visible (1/7); from the right 5, 6, 7 are visible (3 / (6+5+7) = 3/18). The page shows 3/18 then 1/7, the two readings exchanged.</li>
+<li>Column 1 is <code>5 3 4 6 1 7 2</code>: from the top 5, 6, 7 are visible (3/18); from the bottom 2, 7 are visible (2/9). The page shows 2/9 then 3/18.</li>
+</ul>
+<figure class="shot"><img alt="readings: visibility, the 5&lt;-&gt;6 weight swap, the two swapped lines" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/kebab-fm/02-readings.webp" srcset="/assets/kebab-fm/02-readings-720.webp 720w, /assets/kebab-fm/02-readings.webp 1200w" width="1200"/></figure>
+<h2 id="the-search">The search</h2>
+<p>For each of the 21 weight pairs x&lt;y, each of the 7 candidate swapped rows and each of the 7 candidate swapped columns (1,029 cases):</p>
+<ul>
+<li>Take all 5040 permutations of 1..7 and compute their left and right readings with the weights w (w[x] = y, w[y] = x, everything else fixed). Bucket them by (left count, left sum, right count, right sum).</li>
+<li>For each row, look up its displayed pair in the bucket, after flipping the pair on the candidate swapped row. Do the same for the columns with the candidate swapped column.</li>
+<li>Walk rows 0..6 with DFS over the row candidates. A partial column must be a prefix of at least one column candidate, which enforces both the Latin square and the column readings as the grid grows.</li>
+<li>At 7 rows, compute the four DJ totals and compare with 117, 121, 98, 136.</li>
+</ul>
+<p>Exactly one grid survives all 1,029 cases: weights 5&lt;-&gt;6, swapped row 6, swapped column 1.</p>
+<figure class="shot"><img alt="the search: 1,029 cases, candidate lines, DFS with column prefixes, one grid" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/kebab-fm/04-search.webp" srcset="/assets/kebab-fm/04-search-720.webp 720w, /assets/kebab-fm/04-search.webp 1200w" width="1200"/></figure>
+<p>The four DJ totals on that grid:</p>
+<ul>
+<li>k=0, d=+1: cells 4, 3, 3, 4, 7, 2, 5 -&gt; 1<em>4+2</em>3+3<em>3+4</em>4+5<em>7+6</em>2+7*5 = 117</li>
+<li>k=2, d=-1: cells 6, 3, 1, 2, 4, 6, 6 -&gt; 1<em>6+2</em>3+3<em>1+4</em>2+5<em>4+6</em>6+7*6 = 121</li>
+<li>k=4, d=+1: cells 3, 6, 6, 3, 1, 1, 6 -&gt; 1<em>3+2</em>6+3<em>6+4</em>3+5<em>1+6</em>1+7*6 = 98</li>
+<li>k=6, d=-1: cells 1, 6, 2, 4, 2, 7, 7 -&gt; 1<em>1+2</em>6+3<em>2+4</em>4+5<em>2+6</em>7+7*7 = 136</li>
+</ul>
+<figure class="shot"><img alt="DJ totals: the four weighted diagonals" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/kebab-fm/03-dj.webp" srcset="/assets/kebab-fm/03-dj-720.webp 720w, /assets/kebab-fm/03-dj.webp 1200w" width="1200"/></figure>
+<h3 id="the-script">The script</h3>
+<p><code>solve.py</code> reads the readings and checks from the saved state, builds the reading buckets for each weight pair, flips the candidate swapped row and column, then runs the row DFS with column-prefix pruning and checks the four DJ totals at the leaves.</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">python</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-python"><span class="kn">import</span><span class="w"> </span><span class="nn">itertools</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="nb">open</span><span class="p">(</span><span class="s2">"state.json"</span><span class="p">))[</span><span class="s2">"data"</span><span class="p">]</span>
+<span class="n">ROWS</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"rows"</span><span class="p">]</span>
+<span class="n">COLS</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"cols"</span><span class="p">]</span>
+<span class="n">CHECKS</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"checks"</span><span class="p">]</span>
+<span class="n">PERMS</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">itertools</span><span class="o">.</span><span class="n">permutations</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">8</span><span class="p">)))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">visible</span><span class="p">(</span><span class="n">seq</span><span class="p">):</span>
+    <span class="n">out</span><span class="p">,</span> <span class="n">top</span> <span class="o">=</span> <span class="p">[],</span> <span class="mi">0</span>
+    <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="n">seq</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">h</span> <span class="o">&gt;</span> <span class="n">top</span><span class="p">:</span>
+            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">h</span><span class="p">)</span>
+            <span class="n">top</span> <span class="o">=</span> <span class="n">h</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">reading</span><span class="p">(</span><span class="n">seq</span><span class="p">,</span> <span class="n">w</span><span class="p">):</span>
+    <span class="n">v</span> <span class="o">=</span> <span class="n">visible</span><span class="p">(</span><span class="n">seq</span><span class="p">)</span>
+    <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">v</span><span class="p">),</span> <span class="nb">sum</span><span class="p">(</span><span class="n">w</span><span class="p">[</span><span class="n">h</span><span class="p">]</span> <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="n">v</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">dj</span><span class="p">(</span><span class="n">grid</span><span class="p">):</span>
+    <span class="k">return</span> <span class="p">[</span><span class="nb">sum</span><span class="p">((</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">grid</span><span class="p">[</span><span class="n">i</span><span class="p">][(</span><span class="n">k</span> <span class="o">+</span> <span class="n">d</span> <span class="o">*</span> <span class="n">i</span><span class="p">)</span> <span class="o">%</span> <span class="mi">7</span><span class="p">]</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">7</span><span class="p">))</span>
+            <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="p">((</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">))]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">candidates</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">first</span><span class="p">,</span> <span class="n">second</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">table</span><span class="o">.</span><span class="n">get</span><span class="p">((</span><span class="n">first</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">first</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">second</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">second</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span> <span class="p">[])</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">search</span><span class="p">():</span>
+    <span class="n">out</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">8</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">y</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">x</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">8</span><span class="p">):</span>
+            <span class="n">w</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">))</span>
+            <span class="n">w</span><span class="p">[</span><span class="n">x</span><span class="p">],</span> <span class="n">w</span><span class="p">[</span><span class="n">y</span><span class="p">]</span> <span class="o">=</span> <span class="n">y</span><span class="p">,</span> <span class="n">x</span>
+            <span class="n">table</span> <span class="o">=</span> <span class="p">{}</span>
+            <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">PERMS</span><span class="p">:</span>
+                <span class="n">key</span> <span class="o">=</span> <span class="p">(</span><span class="o">*</span><span class="n">reading</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">w</span><span class="p">),</span> <span class="o">*</span><span class="n">reading</span><span class="p">(</span><span class="n">p</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">w</span><span class="p">))</span>
+                <span class="n">table</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">rs</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">7</span><span class="p">):</span>
+                <span class="n">row_c</span> <span class="o">=</span> <span class="p">[]</span>
+                <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">7</span><span class="p">):</span>
+                    <span class="n">L</span><span class="p">,</span> <span class="n">R</span> <span class="o">=</span> <span class="n">ROWS</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+                    <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="n">rs</span><span class="p">:</span>
+                        <span class="n">L</span><span class="p">,</span> <span class="n">R</span> <span class="o">=</span> <span class="n">R</span><span class="p">,</span> <span class="n">L</span>
+                    <span class="n">row_c</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">candidates</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">L</span><span class="p">,</span> <span class="n">R</span><span class="p">))</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">row_c</span><span class="p">):</span>
+                    <span class="k">continue</span>
+                <span class="k">for</span> <span class="n">cs</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">7</span><span class="p">):</span>
+                    <span class="n">col_c</span> <span class="o">=</span> <span class="p">[]</span>
+                    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">7</span><span class="p">):</span>
+                        <span class="n">T</span><span class="p">,</span> <span class="n">B</span> <span class="o">=</span> <span class="n">COLS</span><span class="p">[</span><span class="n">j</span><span class="p">]</span>
+                        <span class="k">if</span> <span class="n">j</span> <span class="o">==</span> <span class="n">cs</span><span class="p">:</span>
+                            <span class="n">T</span><span class="p">,</span> <span class="n">B</span> <span class="o">=</span> <span class="n">B</span><span class="p">,</span> <span class="n">T</span>
+                        <span class="n">col_c</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">candidates</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">T</span><span class="p">,</span> <span class="n">B</span><span class="p">))</span>
+                    <span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">col_c</span><span class="p">):</span>
+                        <span class="k">continue</span>
+                    <span class="n">pref</span> <span class="o">=</span> <span class="p">[</span><span class="nb">set</span><span class="p">()</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">7</span><span class="p">)]</span>
+                    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">7</span><span class="p">):</span>
+                        <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">col_c</span><span class="p">[</span><span class="n">j</span><span class="p">]:</span>
+                            <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">):</span>
+                                <span class="n">pref</span><span class="p">[</span><span class="n">j</span><span class="p">]</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">p</span><span class="p">[:</span><span class="n">n</span><span class="p">])</span>
+                    <span class="n">cur</span> <span class="o">=</span> <span class="p">[()</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">7</span><span class="p">)]</span>
+                    <span class="n">grid</span> <span class="o">=</span> <span class="p">[]</span>
+
+                    <span class="k">def</span><span class="w"> </span><span class="nf">dfs</span><span class="p">(</span><span class="n">i</span><span class="p">):</span>
+                        <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="mi">7</span><span class="p">:</span>
+                            <span class="k">if</span> <span class="n">dj</span><span class="p">(</span><span class="n">grid</span><span class="p">)</span> <span class="o">==</span> <span class="n">CHECKS</span><span class="p">:</span>
+                                <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">rs</span><span class="p">,</span> <span class="n">cs</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">grid</span><span class="p">)))</span>
+                            <span class="k">return</span>
+                        <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">row_c</span><span class="p">[</span><span class="n">i</span><span class="p">]:</span>
+                            <span class="n">nxt</span> <span class="o">=</span> <span class="p">[</span><span class="n">cur</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="o">+</span> <span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="n">j</span><span class="p">],)</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">7</span><span class="p">)]</span>
+                            <span class="k">if</span> <span class="nb">all</span><span class="p">(</span><span class="n">nxt</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="ow">in</span> <span class="n">pref</span><span class="p">[</span><span class="n">j</span><span class="p">]</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">7</span><span class="p">)):</span>
+                                <span class="n">old</span> <span class="o">=</span> <span class="n">cur</span><span class="p">[:]</span>
+                                <span class="n">cur</span><span class="p">[:]</span> <span class="o">=</span> <span class="n">nxt</span>
+                                <span class="n">grid</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+                                <span class="n">dfs</span><span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
+                                <span class="n">grid</span><span class="o">.</span><span class="n">pop</span><span class="p">()</span>
+                                <span class="n">cur</span><span class="p">[:]</span> <span class="o">=</span> <span class="n">old</span>
+
+                    <span class="n">dfs</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">out</span>
+
+
+<span class="n">sols</span> <span class="o">=</span> <span class="n">search</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"solutions:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">sols</span><span class="p">))</span>
+<span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">rs</span><span class="p">,</span> <span class="n">cs</span><span class="p">,</span> <span class="n">grid</span> <span class="ow">in</span> <span class="n">sols</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"swap </span><span class="si">{</span><span class="n">x</span><span class="si">}</span><span class="s2">&lt;-&gt;</span><span class="si">{</span><span class="n">y</span><span class="si">}</span><span class="s2">  swapped row </span><span class="si">{</span><span class="n">rs</span><span class="si">}</span><span class="s2">  swapped column </span><span class="si">{</span><span class="n">cs</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">grid</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">"  "</span><span class="p">,</span> <span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">r</span><span class="p">)))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"DJ totals"</span><span class="p">,</span> <span class="n">dj</span><span class="p">(</span><span class="n">grid</span><span class="p">),</span> <span class="s2">"checks"</span><span class="p">,</span> <span class="n">CHECKS</span><span class="p">)</span>
+    <span class="n">rows</span> <span class="o">=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s2">""</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span> <span class="n">r</span><span class="p">))</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">grid</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ANSWER </span><span class="si">{</span><span class="n">x</span><span class="si">}{</span><span class="n">y</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">rows</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+<figure class="shot"><img alt="solve.py with each block labelled" decoding="async" height="2826" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/kebab-fm/05-script.webp" srcset="/assets/kebab-fm/05-script-720.webp 720w, /assets/kebab-fm/05-script.webp 1295w" width="1295"/></figure>
+<figure class="shot"><img alt="the run: one solution, the seven rows, DJ checks, the answer line" decoding="async" height="352" loading="lazy" src="/assets/kebab-fm/06-run.webp" width="771"/></figure>
+<h2 id="the-answer">The answer</h2>
+<p>The grid, with row 6 in orange and column 1 in blue (the cell on both is yellow):</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">4562371
+2351467
+1437256
+3674512
+6125743
+5713624
+7246135
+</code></pre></div>
+<p>The two exchanged digits are <code>56</code>, so the submitted answer is:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">56 4562371 2351467 1437256 3674512 6125743 5713624 7246135
+</code></pre></div>
+<figure class="shot"><img alt="the rooftop: weights 5&lt;-&gt;6, swapped row 6 and column 1, the answer" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/kebab-fm/07-answer.webp" srcset="/assets/kebab-fm/07-answer-720.webp 720w, /assets/kebab-fm/07-answer.webp 1200w" width="1200"/></figure>
+<p>Submitted the answer in the room; the page shows Solved and the flag:</p>
+<figure class="shot"><img alt="accepted: the page shows Solved and the flag" decoding="async" height="1412" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/kebab-fm/08-solved.webp" srcset="/assets/kebab-fm/08-solved-720.webp 720w, /assets/kebab-fm/08-solved.webp 1600w" width="1600"/></figure>
+<h2 id="flag">Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code data-copy="0xV01D{f74ad3a5c46ca97b43438b409b3e65ac5a11}" title="Click to copy">0xV01D{f74ad3a5c46ca97b43438b409b3e65ac5a11}</code>
+<button class="copy-btn" data-copy="0xV01D{f74ad3a5c46ca97b43438b409b3e65ac5a11}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><button class="file-link forum-title" type="button" data-copy="[AI Security] Kebab FM - 0xZen" title="Copy the forum post title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> [AI Security] Kebab FM - 0xZen</button><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/solve/kebab-fm/solve.py" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> solve.py</a><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/writeups/kebab-fm/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" href="/writeups/the-pigeon-post/"><span class="next-dir">Older solve</span><span class="next-title">The Pigeon Post</span><span class="next-meta">AI Security · 49 pts</span></a><a class="next-card is-next" href="/writeups/spin-cycle-404/"><span class="next-dir">Newer solve</span><span class="next-title">Spin Cycle 404</span><span class="next-meta">AI Security · 49 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><img class="mark" src="/assets/mark.png" alt="" width="32" height="32"> zham · 0xZen · solo entry</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://0xv01d-ctf-2026-writeups.pages.dev/">0xv01d-ctf-2026-writeups.pages.dev</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups">Portfolio</a>
+    </nav>
+    <p class="foot-note">0xV01D CTF 2026 write-ups by zham. Static site, built from markdown. Challenge names and points belong to 0xV01D and its authors.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

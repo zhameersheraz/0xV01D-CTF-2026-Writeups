@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Root - 2 · 0xV01D CTF 2026 write-ups</title>
+<meta name="description" content="One register holds `4` from the top of the dispatcher to the token-theft handler: it is the IOCTL stride, the case selector twice over, and the PID of the System process. Malware Analysis, 49 pts at 0xV01D CTF 2026.">
+<link rel="canonical" href="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/root-2/">
+<meta name="theme-color" content="#0e1318">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="0xV01D CTF 2026 write-ups">
+<meta property="og:title" content="Root - 2 · 0xV01D CTF 2026 write-ups">
+<meta property="og:description" content="One register holds `4` from the top of the dispatcher to the token-theft handler: it is the IOCTL stride, the case selector twice over, and the PID of the System process. Malware Analysis, 49 pts at 0xV01D CTF 2026.">
+<meta property="og:url" content="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/root-2/">
+<meta property="og:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/root-2.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Root - 2 · 0xV01D CTF 2026 write-ups">
+<meta name="twitter:description" content="One register holds `4` from the top of the dispatcher to the token-theft handler: it is the IOCTL stride, the case selector twice over, and the PID of the System process. Malware Analysis, 49 pts at 0xV01D CTF 2026.">
+<meta name="twitter:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/root-2.jpg">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("v01d-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<link rel="stylesheet" href="/assets/code.css?v=1">
+<script src="/assets/site.js?v=1" defer></script>
+</head>
+<body class="page-writeup">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="0xV01D CTF 2026 write-ups, home">
+        <img class="mark" src="/assets/mark.png" alt="" width="32" height="32">
+        <span class="brand-text"><b>0xV01D</b><small>THE FINAL EXPLOIT 2026</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#log">Solve log</a><a href="/#rank">Rank</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <button class="ghost-btn theme-btn" type="button" data-theme-toggle aria-label="Switch to light theme" title="Switch theme"><span class="theme-ico ico-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="theme-ico ico-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span></button>
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<section class="banner wu-banner">
+  <div class="wrap banner-inner">
+    <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+    <p class="banner-eyebrow">Malware Analysis · 49 pts · 95 solves · K45W4Ra · Dec 30, 2026 · 12:54 PM</p>
+    <h1>Root - 2</h1>
+    <p class="banner-sub">One register holds `4` from the top of the dispatcher to the token-theft handler: it is the IOCTL stride, the case selector twice over, and the PID of the System process.</p>
+  </div>
+</section><div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></details>
+      <article class="prose">
+<h2 id="challenge">Challenge</h2>
+<blockquote>
+<p>One register, loaded once near the top of the dispatch routine, ends up serving three distinct purposes: it is subtracted from the IOCTL delta to reach the second case, compared against the remaining delta to reach the fourth case, and, still holding the very same value, passed as the PID to PsLookupProcessByProcessId inside the token-theft handler. What is this value (hex)?</p>
+<p>Answer: your answer should be inside 0xV01D{...}</p>
+</blockquote>
+<p>Handout: the eight Root challenges share one <strong>Challenge data</strong> link, <code>https://file.kiwi/42166b22#XM60Z3nRCWoDORPxBusXZA</code>, the rootkit driver the questions walk through. The file.kiwi room now answers <strong>410 Blocked content</strong> (and the old <code>filekiwi.io</code> domain 404s), so the driver could not be re-downloaded while writing this; each answer is checked against the public x64 kernel-structure references (Vergilius Project, Microsoft Learn, the mingw-w64 <code>winnt.h</code>) and the WinDbg/IDA commands that give the same numbers on a real machine.</p>
+<figure class="shot"><img alt="the Root - 2 challenge dialog" decoding="async" height="413" loading="lazy" src="/assets/root-2/01-challenge.webp" width="628"/></figure>
+<h2 id="solution">Solution</h2>
+<p>The <code>IRP_MJ_DEVICE_CONTROL</code> path computes a delta from the request's <code>IoControlCode</code> and the driver's base code, then walks a switch. IOCTL codes in one driver are laid out four apart (the low two bits of the code carry the transfer type and required access, and both <code>METHOD_BUFFERED</code> and <code>FILE_ANY_ACCESS</code> are zero), so the deltas step <code>0, 4, 8, 0xC, …</code>.</p>
+<p>The register is loaded once near the top with <strong><code>4</code></strong> and reused: <code>sub delta, R</code> reaching zero is the second case (<code>delta == 4</code>), <code>cmp delta', R</code> being equal is the fourth case (the remaining delta after subtracting <code>R</code> is <code>4</code>, i.e. <code>delta == 8</code>), and the same value is then moved into <code>ecx</code> and handed to <code>PsLookupProcessByProcessId</code>.</p>
+<p>Passing <code>4</code> as a PID is not an accident: PID 4 is the <strong>System</strong> process (<code>ntoskrnl.exe</code>). The token-theft handler looks it up, references its primary token and writes it into the caller's <code>EPROCESS.Token</code>: the classic SYSTEM-token steal, with <code>4</code> doubling as the IOCTL step.</p>
+<figure class="shot"><img alt="the dispatcher: R = 4 subtracted from the IOCTL delta, compared again, then passed as the PID" decoding="async" height="660" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/root-2/02-dispatch.webp" srcset="/assets/root-2/02-dispatch-720.webp 720w, /assets/root-2/02-dispatch.webp 1200w" width="1200"/></figure>
+<p><strong>Tools.</strong> The WDK docs for <code>CTL_CODE</code> show why the step is four: the function number is shifted left by two (<code>(Function) &lt;&lt; 2</code>), so consecutive function codes in one driver differ by <code>4</code>. In IDA/Ghidra the dispatcher loads that <code>4</code> into one register once and reuses it for the <code>sub</code>/<code>cmp</code> pair and then for <code>mov ecx, 4</code> before <code>call PsLookupProcessByProcessId</code>; PID 4 is the System process.</p>
+<figure class="shot"><img alt="online check: Microsoft Learn CTL_CODE macro, the Function field is shifted left by 2" decoding="async" height="503" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/root-2/03-tools.webp" srcset="/assets/root-2/03-tools-720.webp 720w, /assets/root-2/03-tools.webp 1180w" width="1180"/></figure>
+<h2 id="flag">Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code data-copy="0xV01D{0x4}" title="Click to copy">0xV01D{0x4}</code>
+<button class="copy-btn" data-copy="0xV01D{0x4}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+<p>Hex, with the <code>0x</code> prefix, as the dialog asks.</p>
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><button class="file-link forum-title" type="button" data-copy="[Malware Analysis] Root - 2 - 0xZen" title="Copy the forum post title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> [Malware Analysis] Root - 2 - 0xZen</button><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/writeups/root-2/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" href="/writeups/root-1/"><span class="next-dir">Older solve</span><span class="next-title">Root - 1</span><span class="next-meta">Malware Analysis · 49 pts</span></a><a class="next-card is-next" href="/writeups/root-4/"><span class="next-dir">Newer solve</span><span class="next-title">Root - 4</span><span class="next-meta">Malware Analysis · 49 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><img class="mark" src="/assets/mark.png" alt="" width="32" height="32"> zham · 0xZen · solo entry</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://0xv01d-ctf-2026-writeups.pages.dev/">0xv01d-ctf-2026-writeups.pages.dev</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups">Portfolio</a>
+    </nav>
+    <p class="foot-note">0xV01D CTF 2026 write-ups by zham. Static site, built from markdown. Challenge names and points belong to 0xV01D and its authors.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

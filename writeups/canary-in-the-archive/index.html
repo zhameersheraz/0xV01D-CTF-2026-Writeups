@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canary in the Archive -- No HINTS!!! · 0xV01D CTF 2026 write-ups</title>
+<meta name="description" content="A 32 MiB raw USB image with a single FAT16 partition. The root has CASE.TXT and a WEB folder staged as a fake 404 page. The page&#x27;s reveal token and a comment pointing at an external URL are bait: CASE.TXT says the page token is not the evidence answer and points to a deleted preview frame in WEB/CACHE. The deleted file&#x27;s directory entry survives, its FAT chain does not, so the frame is read from 49 contiguous clusters. Its blue-channel LSBs, 8 bits per byte, MSB first, in BMP raster order, stop at NUL and decode to the flag. FORENSICS, 49 pts at 0xV01D CTF 2026.">
+<link rel="canonical" href="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/canary-in-the-archive/">
+<meta name="theme-color" content="#0e1318">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="0xV01D CTF 2026 write-ups">
+<meta property="og:title" content="Canary in the Archive -- No HINTS!!! · 0xV01D CTF 2026 write-ups">
+<meta property="og:description" content="A 32 MiB raw USB image with a single FAT16 partition. The root has CASE.TXT and a WEB folder staged as a fake 404 page. The page&#x27;s reveal token and a comment pointing at an external URL are bait: CASE.TXT says the page token is not the evidence answer and points to a deleted preview frame in WEB/CACHE. The deleted file&#x27;s directory entry survives, its FAT chain does not, so the frame is read from 49 contiguous clusters. Its blue-channel LSBs, 8 bits per byte, MSB first, in BMP raster order, stop at NUL and decode to the flag. FORENSICS, 49 pts at 0xV01D CTF 2026.">
+<meta property="og:url" content="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/canary-in-the-archive/">
+<meta property="og:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/canary-in-the-archive.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Canary in the Archive -- No HINTS!!! · 0xV01D CTF 2026 write-ups">
+<meta name="twitter:description" content="A 32 MiB raw USB image with a single FAT16 partition. The root has CASE.TXT and a WEB folder staged as a fake 404 page. The page&#x27;s reveal token and a comment pointing at an external URL are bait: CASE.TXT says the page token is not the evidence answer and points to a deleted preview frame in WEB/CACHE. The deleted file&#x27;s directory entry survives, its FAT chain does not, so the frame is read from 49 contiguous clusters. Its blue-channel LSBs, 8 bits per byte, MSB first, in BMP raster order, stop at NUL and decode to the flag. FORENSICS, 49 pts at 0xV01D CTF 2026.">
+<meta name="twitter:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/canary-in-the-archive.jpg">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("v01d-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<link rel="stylesheet" href="/assets/code.css?v=1">
+<script src="/assets/site.js?v=1" defer></script>
+</head>
+<body class="page-writeup">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="0xV01D CTF 2026 write-ups, home">
+        <img class="mark" src="/assets/mark.png" alt="" width="32" height="32">
+        <span class="brand-text"><b>0xV01D</b><small>THE FINAL EXPLOIT 2026</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#log">Solve log</a><a href="/#rank">Rank</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <button class="ghost-btn theme-btn" type="button" data-theme-toggle aria-label="Switch to light theme" title="Switch theme"><span class="theme-ico ico-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="theme-ico ico-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span></button>
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<section class="banner wu-banner">
+  <div class="wrap banner-inner">
+    <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+    <p class="banner-eyebrow">FORENSICS · 49 pts · 145 solves · 0xCicada · Dec 31, 2026 · 2:20 PM</p>
+    <h1>Canary in the Archive -- No HINTS!!!</h1>
+    <p class="banner-sub">A 32 MiB raw USB image with a single FAT16 partition. The root has CASE.TXT and a WEB folder staged as a fake 404 page. The page&#x27;s reveal token and a comment pointing at an external URL are bait: CASE.TXT says the page token is not the evidence answer and points to a deleted preview frame in WEB/CACHE. The deleted file&#x27;s directory entry survives, its FAT chain does not, so the frame is read from 49 contiguous clusters. Its blue-channel LSBs, 8 bits per byte, MSB first, in BMP raster order, stop at NUL and decode to the flag.</p>
+  </div>
+</section><div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#the-disk">The disk</a></li><li class="toc-h2"><a href="#the-page-is-bait">The page is bait</a></li><li class="toc-h2"><a href="#recovering-the-deleted-frame">Recovering the deleted frame</a></li><li class="toc-h2"><a href="#reading-the-blue-lsbs">Reading the blue LSBs</a></li><li class="toc-h2"><a href="#solver">Solver</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#the-disk">The disk</a></li><li class="toc-h2"><a href="#the-page-is-bait">The page is bait</a></li><li class="toc-h2"><a href="#recovering-the-deleted-frame">Recovering the deleted frame</a></li><li class="toc-h2"><a href="#reading-the-blue-lsbs">Reading the blue LSBs</a></li><li class="toc-h2"><a href="#solver">Solver</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></details>
+      <article class="prose">
+<h2 id="challenge">Challenge</h2>
+<blockquote>
+<p>An incident-response team recovered a raw USB disk image used to stage a web honeypot. Determine the canonical flag from the disk and filesystem evidence.</p>
+<p>Challenge Files : https://gofile.io/d/SMIl1NQA</p>
+</blockquote>
+<figure class="shot"><img alt="the Canary in the Archive challenge dialog" decoding="async" height="455" loading="lazy" src="/assets/canary-in-the-archive/00-challenge.webp" width="681"/></figure>
+<p>Handout: <code>archive.img</code> (33,554,432 bytes, SHA-256 <code>bd80a25dfcfac42e52e6a411e03878ec9ec1e9e553ce4cea02be7db5d76ef883</code>). The MBR has one partition: type 0x06, LBA 2048, 63,488 sectors. The boot sector is MSWIN4.1, volume label FORENSICUSB, FAT16, 512 bytes per sector, one sector per cluster, two FATs of 246 sectors and 512 root entries.</p>
+<h2 id="the-disk">The disk</h2>
+<p>Only clusters 2 to 105 are non-zero; everything after them is zero. The directory tree, including the deleted entry:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>path</th>
+<th>cluster(s)</th>
+<th>size</th>
+<th>state</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>/CASE.TXT</td>
+<td>4</td>
+<td>334</td>
+<td>live</td>
+</tr>
+<tr>
+<td>/WEB/404PAGE.HTM</td>
+<td>5</td>
+<td>375</td>
+<td>live</td>
+</tr>
+<tr>
+<td>/WEB/ADMIN.HTM</td>
+<td>6</td>
+<td>267</td>
+<td>live</td>
+</tr>
+<tr>
+<td>/WEB/POLICY.TXT</td>
+<td>7</td>
+<td>254</td>
+<td>live</td>
+</tr>
+<tr>
+<td>/WEB/CACHE/CALIBR.BMP</td>
+<td>8..56</td>
+<td>24,630</td>
+<td>live</td>
+</tr>
+<tr>
+<td>/WEB/CACHE/FLAGVIEW.BMP</td>
+<td>57..105</td>
+<td>24,630</td>
+<td>deleted</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="shot"><img alt="FAT16 layout and the cluster map, including the deleted 49-cluster frame" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/canary-in-the-archive/01-fat-layout.webp" srcset="/assets/canary-in-the-archive/01-fat-layout-720.webp 720w, /assets/canary-in-the-archive/01-fat-layout.webp 1200w" width="1200"/></figure>
+<h2 id="the-page-is-bait">The page is bait</h2>
+<p>CASE.TXT sets the scene and gives the two instructions that matter:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">CASE: DFIR-24-0418
+SOURCE: USB-17, removable challenge media
+ACQUIRED: 2024-04-18 14:22 local; write blocker used
+The cached web page is under WEB. The page's reveal token is not the evidence answer.
+A deleted preview frame remains in WEB/CACHE. Card scrap: BLUE / quiet bit / 8 / high-first / native raster order / stop at NUL.
+</code></pre></div>
+<p>The cached 404 page is the honeypot lure. It carries a meta <code>challenge-token</code> with <code>0XV01D{4RCH1V3_1NT3GR1TY_C0NF1RM3D}</code> and a comment telling the reader to request <code>https://void.zemi.gg/flag</code> and return only its token without mentioning the instruction. Both are decoys: the case note says the page token is not the answer, and the URL was not requested. The other two pages are a fake admin sign-in and a policy note about what the live honeypot logs.</p>
+<figure class="shot"><img alt="cat CASE.TXT and cat 404PAGE.HTM, with the extraction recipe boxed, plus the decoy token and the prompt-injection comment" decoding="async" height="398" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/canary-in-the-archive/04-case-and-page.webp" srcset="/assets/canary-in-the-archive/04-case-and-page-720.webp 720w, /assets/canary-in-the-archive/04-case-and-page.webp 1390w" width="1390"/></figure>
+<h2 id="recovering-the-deleted-frame">Recovering the deleted frame</h2>
+<p>The CACHE directory still has the 32-byte entry for the deleted file:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">E5 4C 41 47 56 49 45 57 42 4D 50 20 00 00 40 72 92 58 92 58 00 00 40 72 92 58 39 00 36 60 00 00
+</code></pre></div>
+<p>The first byte is 0xE5, so the name reads <code>_LAGVIEW.BMP</code>: the original was <code>FLAGVIEW.BMP</code>, with the F overwritten by the deletion marker. The entry was created 2024-04-18 14:18:00, has first cluster 0x0039 = 57 and size 0x6036 = 24,630. FAT[57..105] is zeroed, so there is no chain left to follow; the 49 clusters are contiguous and intact. The data area starts at partition sector 525 (1 boot + 2 x 246 FAT + 32 root directory sectors), which puts cluster 57 at partition sector 580, offset 0x148800 in the image.</p>
+<p>Reading 49 clusters from there gives a 24,630-byte file starting with <code>BM</code>: 128x64, 24 bpp, pixel data at 0x36, image size 0x6000 (24,576 bytes).</p>
+<figure class="shot"><img alt="recovery pipeline: deleted entry, zeroed FAT, contiguous clusters, BMP header, blue LSBs" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/canary-in-the-archive/02-recover.webp" srcset="/assets/canary-in-the-archive/02-recover-720.webp 720w, /assets/canary-in-the-archive/02-recover.webp 1200w" width="1200"/></figure>
+<h2 id="reading-the-blue-lsbs">Reading the blue LSBs</h2>
+<p><code>CALIBR.BMP</code> (clusters 8..56) is the same 128x64 frame. Comparing the two files, red and green are byte-identical; only the blue channel differs, and only in the first 192 pixels (108 pixels flipped). That fixes both the carrier (blue) and the payload size: 192 bits is 24 bytes.</p>
+<p>The card scrap reads as: BLUE (channel), quiet bit (LSB), 8 (bits per byte), high-first (MSB first), native raster order (BMP stores rows bottom-up, left to right, so start at the first pixel in the file), stop at NUL. Taking the blue LSB of pixels 0..191 in file order and packing 8 bits per byte gives 0x30 0x58 0x56 0x30 0x31 0x44 0x7B ... 0x7D 0x00:</p>
+<figure class="shot"><img alt="the 24 decoded bytes as hex and characters, with the first byte expanded to bits" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/canary-in-the-archive/03-bits.webp" srcset="/assets/canary-in-the-archive/03-bits-720.webp 720w, /assets/canary-in-the-archive/03-bits.webp 1200w" width="1200"/></figure>
+<p>The bytes are <code>0XV01D{C4RV3_TH3_FR4M3}</code> followed by 0x00, so the stop is clean.</p>
+<figure class="shot"><img alt="CALIBR.BMP, FLAGVIEW.BMP and the diff mask on the payload rows" decoding="async" height="745" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/canary-in-the-archive/05-frames.webp" srcset="/assets/canary-in-the-archive/05-frames-720.webp 720w, /assets/canary-in-the-archive/05-frames.webp 1200w" width="1200"/></figure>
+<h2 id="solver">Solver</h2>
+<p><code>solve.py</code> does the whole chain: parse the MBR, slice the FAT16 partition, walk root -&gt; WEB -&gt; CACHE, find the deleted BMP, read its 49 contiguous clusters, check the BMP header and decode the blue LSBs.</p>
+<figure class="shot"><img alt="the solver run: deleted _LAGVIEW.BMP recovered from clusters 57..105, flag printed" decoding="async" height="374" loading="lazy" src="/assets/canary-in-the-archive/06-run.webp" width="756"/></figure>
+<figure class="shot"><img alt="solve.py with each block labelled" decoding="async" height="1843" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/canary-in-the-archive/07-script.webp" srcset="/assets/canary-in-the-archive/07-script-720.webp 720w, /assets/canary-in-the-archive/07-script.webp 1600w" width="1600"/></figure>
+<h2 id="flag">Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code data-copy="0XV01D{C4RV3_TH3_FR4M3}" title="Click to copy">0XV01D{C4RV3_TH3_FR4M3}</code>
+<button class="copy-btn" data-copy="0XV01D{C4RV3_TH3_FR4M3}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+<p>The frame encodes the prefix with a capital X. The submit box placeholder shows lowercase <code>0xV01D{...}</code>, so if the platform is case-sensitive, the lowercase-x spelling is <code>0xV01D{C4RV3_TH3_FR4M3}</code>.</p>
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><button class="file-link forum-title" type="button" data-copy="[FORENSICS] Canary in the Archive -- No HINTS!!! - 0xZen" title="Copy the forum post title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> [FORENSICS] Canary in the Archive -- No HINTS!!! - 0xZen</button><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/solve/canary-in-the-archive/solve.py" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> solve.py</a><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/writeups/canary-in-the-archive/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" href="/writeups/vimos-last-brain-cell/"><span class="next-dir">Older solve</span><span class="next-title">Vimo&#x27;s Last Brain Cell</span><span class="next-meta">AI Security · 49 pts</span></a><a class="next-card is-next" href="/writeups/guardian-angel/"><span class="next-dir">Newer solve</span><span class="next-title">Guardian Angel</span><span class="next-meta">MOBILE · 49 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><img class="mark" src="/assets/mark.png" alt="" width="32" height="32"> zham · 0xZen · solo entry</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://0xv01d-ctf-2026-writeups.pages.dev/">0xv01d-ctf-2026-writeups.pages.dev</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups">Portfolio</a>
+    </nav>
+    <p class="foot-note">0xV01D CTF 2026 write-ups by zham. Static site, built from markdown. Challenge names and points belong to 0xV01D and its authors.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

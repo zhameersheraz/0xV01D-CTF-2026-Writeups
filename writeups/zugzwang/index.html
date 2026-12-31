@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zugzwang · 0xV01D CTF 2026 write-ups</title>
+<meta name="description" content="A 68 KB Windows console gate that will not start under a debugger. It prints a 92-character base64 &quot;transcript&quot;, asks for three access keys, and judges each one with three small VM hashes. Two of the hashes lead into endless fake progress loops, the third prints a session key. The session key is sitting in `.rdata` in plain text, and the transcript is the same key wrapped in a 69-byte blob. The flag is that key. REVERSE ENGINEERING, 49 pts at 0xV01D CTF 2026.">
+<link rel="canonical" href="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/zugzwang/">
+<meta name="theme-color" content="#0e1318">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="0xV01D CTF 2026 write-ups">
+<meta property="og:title" content="Zugzwang · 0xV01D CTF 2026 write-ups">
+<meta property="og:description" content="A 68 KB Windows console gate that will not start under a debugger. It prints a 92-character base64 &quot;transcript&quot;, asks for three access keys, and judges each one with three small VM hashes. Two of the hashes lead into endless fake progress loops, the third prints a session key. The session key is sitting in `.rdata` in plain text, and the transcript is the same key wrapped in a 69-byte blob. The flag is that key. REVERSE ENGINEERING, 49 pts at 0xV01D CTF 2026.">
+<meta property="og:url" content="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/zugzwang/">
+<meta property="og:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/zugzwang.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Zugzwang · 0xV01D CTF 2026 write-ups">
+<meta name="twitter:description" content="A 68 KB Windows console gate that will not start under a debugger. It prints a 92-character base64 &quot;transcript&quot;, asks for three access keys, and judges each one with three small VM hashes. Two of the hashes lead into endless fake progress loops, the third prints a session key. The session key is sitting in `.rdata` in plain text, and the transcript is the same key wrapped in a 69-byte blob. The flag is that key. REVERSE ENGINEERING, 49 pts at 0xV01D CTF 2026.">
+<meta name="twitter:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/zugzwang.jpg">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("v01d-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<link rel="stylesheet" href="/assets/code.css?v=1">
+<script src="/assets/site.js?v=1" defer></script>
+</head>
+<body class="page-writeup">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="0xV01D CTF 2026 write-ups, home">
+        <img class="mark" src="/assets/mark.png" alt="" width="32" height="32">
+        <span class="brand-text"><b>0xV01D</b><small>THE FINAL EXPLOIT 2026</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#log">Solve log</a><a href="/#rank">Rank</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <button class="ghost-btn theme-btn" type="button" data-theme-toggle aria-label="Switch to light theme" title="Switch theme"><span class="theme-ico ico-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="theme-ico ico-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span></button>
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<section class="banner wu-banner">
+  <div class="wrap banner-inner">
+    <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+    <p class="banner-eyebrow">REVERSE ENGINEERING · 49 pts · 3 solves · Simple0x · Dec 31, 2026 · 4:45 PM</p>
+    <h1>Zugzwang</h1>
+    <p class="banner-sub">A 68 KB Windows console gate that will not start under a debugger. It prints a 92-character base64 &quot;transcript&quot;, asks for three access keys, and judges each one with three small VM hashes. Two of the hashes lead into endless fake progress loops, the third prints a session key. The session key is sitting in `.rdata` in plain text, and the transcript is the same key wrapped in a 69-byte blob. The flag is that key.</p>
+  </div>
+</section><div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#symbols">Symbols</a></li><li class="toc-h3"><a href="#strings">Strings</a></li><li class="toc-h3"><a href="#the-gate">The gate</a></li><li class="toc-h3"><a href="#three-vm-hashes">Three VM hashes</a></li><li class="toc-h3"><a href="#the-transcript">The transcript</a></li><li class="toc-h3"><a href="#the-three-branches">The three branches</a></li><li class="toc-h3"><a href="#the-script">The script</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#symbols">Symbols</a></li><li class="toc-h3"><a href="#strings">Strings</a></li><li class="toc-h3"><a href="#the-gate">The gate</a></li><li class="toc-h3"><a href="#three-vm-hashes">Three VM hashes</a></li><li class="toc-h3"><a href="#the-transcript">The transcript</a></li><li class="toc-h3"><a href="#the-three-branches">The three branches</a></li><li class="toc-h3"><a href="#the-script">The script</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></details>
+      <article class="prose">
+<h2 id="challenge">Challenge</h2>
+<blockquote>
+<p>1 move = 1 win</p>
+<p>Flag format: <code>0xV01D{flag_here}</code></p>
+</blockquote>
+<p>Handout: <code>Zugzwang.exe</code> (68,826 bytes, SHA-256 <code>a449db464f40075fb21c70c9ced0e0dd512638e3a6ddcfa1e968b2db5634d5a7</code>): PE32+ x86-64, MinGW-w64 GCC 16.2.0, nine sections, one manifest resource, no exports. The COFF symbol table is intact: 1488 symbols and the source file name <code>zugzwang_gate.c</code>.</p>
+<figure class="shot"><img alt="the Zugzwang challenge dialog" decoding="async" height="310" loading="lazy" src="/assets/zugzwang/01-challenge.webp" width="632"/></figure>
+<h2 id="solution">Solution</h2>
+<h3 id="symbols">Symbols</h3>
+<p>The symbol table hands over the layout. <code>main</code> is at <code>0x140003c20</code>. Three VM runners (<code>zz_vm0_run</code> at <code>0x140001450</code>, <code>zz_vm1_run</code> at <code>0x140001850</code>, <code>zz_vm2_run</code> at <code>0x140001e80</code>), a string decryptor (<code>zz_str_decode</code> at <code>0x140002110</code>), output helpers (<code>zz_puts</code>, <code>zz_fputs</code>, <code>zz_printf2</code>), two stage loops (<code>zz_stage_a</code> at <code>0x140002f80</code>, <code>zz_stage_b</code> at <code>0x140002f20</code>), a wall of anti-debug checks under <code>session_is_stable</code> (<code>0x1400030b0</code>), and the data: <code>zz_lattice</code> at <code>0x1400064d0</code>, <code>ZZ_STATIC_SESSION_KEY</code> at <code>0x1400064e0</code>, <code>ZZ_IMAGE_POOL</code> at <code>0x140006500</code>, <code>ZZ_SPOOL</code> at <code>0x140007d60</code>, <code>ZZ_SREF</code> at <code>0x1400087c0</code>.</p>
+<p><code>ZZ_STATIC_SESSION_KEY</code> is plain ASCII: <code>0xV01D{zugzwang_statickey_pawn}</code>. The 16 bytes before it are <code>zz_lattice</code>, and the 977 bytes after it (<code>ZZ_IMAGE_POOL</code>) are random filler that nothing references.</p>
+<h3 id="strings">Strings</h3>
+<p><code>ZZ_SREF</code> is a table of 130 16-byte entries: <code>u32 offset</code> into <code>ZZ_SPOOL</code>, <code>u16 length</code>, <code>u16 wide</code> (0 = ASCII, 1 = UTF-16LE), <code>u64 seed</code>. <code>zz_str_decode</code> sets <code>state = seed ^ 0xa5d39c7b1e4f6082</code> and, per byte, <code>state = state * 0x5851f42d4c957f2d + 0x14057b7ef767814f</code>; the plain byte is <code>(state &gt;&gt; 56) ^ cipher[offset + i]</code>.</p>
+<p>The table holds the banner, the prompts <code>access key (1/3) &gt;</code>, <code>access key (2/3) &gt;</code>, <code>access key (3/3) &gt;</code>, <code>alignment: %u%% / %u%%</code>, <code>Checkmate. The position was yours all along.</code>, <code>session key:</code>, <code>Access denied.</code>, <code>Closing the session.</code>, the two loop captions <code>calibrating final gate %u... %u%%</code> and <code>unwrapping layer %u... %u%%</code>, the anti-debug module and window names, and a pile of decoys: twenty chess terms, a 57-character base58-ish alphabet, and the pieces <code>0xV01D{Zugzwang_</code>, <code>_</code>, <code>}</code>. None of the decoy strings is referenced by code.</p>
+<h3 id="the-gate">The gate</h3>
+<p><code>main</code> first calls <code>session_is_stable</code>, a chain of seventeen checks: debugger DLLs, debugger windows, parent process, PEB <code>BeingDebugged</code>, heap flags, ntdll export hooks, debug objects, <code>KUSER_SHARED_DATA</code> debugger flags, trap flag and hardware breakpoints through VEH, handle probes, thread and API checks, WUDF, timing, and a final cadence check. Any failure prints <code>The runtime environment is not suitable for this session.</code> and returns 2. The checks are not the puzzle; the hashes are.</p>
+<figure class="shot"><img alt="the gate: three hashes, two loops, one session key" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/zugzwang/02-gate.webp" srcset="/assets/zugzwang/02-gate-720.webp 720w, /assets/zugzwang/02-gate.webp 1200w" width="1200"/></figure>
+<h3 id="three-vm-hashes">Three VM hashes</h3>
+<p>Each runner decrypts its own bytecode with the same LCG and verifies an FNV-1a-style checksum (the <code>eax</code> after the last XOR, not the final hash) before executing it:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>runner</th>
+<th>bytecode RVA</th>
+<th>size</th>
+<th>LCG seed</th>
+<th>FNV check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>zz_vm1_run</code> (H1)</td>
+<td><code>0x68d1</code></td>
+<td><code>0x6c4</code></td>
+<td><code>0x91a2b3c4d5e6f708</code></td>
+<td><code>0x84bdd196</code></td>
+</tr>
+<tr>
+<td><code>zz_vm0_run</code> (H2)</td>
+<td><code>0x7148</code></td>
+<td><code>0x67</code></td>
+<td><code>0x0f1e2d3c4b5a6978</code></td>
+<td><code>0xe7df1438</code></td>
+</tr>
+<tr>
+<td><code>zz_vm2_run</code> (H3)</td>
+<td><code>0x6f95</code></td>
+<td><code>0x2e</code></td>
+<td><code>0x7766554433221100</code></td>
+<td><code>0x7d01f0a7</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>zz_vm1_run</code> is a stack VM with eight locals, a 64-dword stack and about twenty opcodes; its <code>0x6c4</code> bytes implement a 32-bit hash H1: four state words seeded with <code>0x243f6a88</code>, <code>0x85a308d3</code>, <code>0x13198a2e</code>, <code>0x03707344</code>, a reverse byte loop that mixes each byte with multiply, rotate and XOR, then about sixty straight-line mixing steps and a final fold. <code>zz_vm0_run</code> and <code>zz_vm2_run</code> are smaller register VMs; they implement two simpler byte-wise hashes, H2 and H3.</p>
+<figure class="shot"><img alt="the three VMs and their targets" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/zugzwang/03-hashes.webp" srcset="/assets/zugzwang/03-hashes-720.webp 720w, /assets/zugzwang/03-hashes.webp 1200w" width="1200"/></figure>
+<p>Applied to the static session key:</p>
+<ul>
+<li><code>H1(static) = 0x0049c168</code></li>
+<li><code>H2(static) = 0xa981dd06</code>, trap A target <code>H2(static) ^ 0x5a5a5a5a = 0xf3db875c</code></li>
+<li><code>H3(static) = 0x92bc6b31</code>, trap B target <code>H3(static) ^ 0xa5a5a5a5 = 0x3719ce94</code></li>
+</ul>
+<h3 id="the-transcript">The transcript</h3>
+<p>Before the prompts, <code>main</code> builds a 69-byte blob: the little-endian constant <code>0x31415926</code>, the key length <code>0x1f</code>, then 64 bytes K:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">K[i] = rol8(static[i] ^ zz_lattice[i &amp; 15] ^ (0x0b + 0x11*i)
+            ^ byte_i(0x31415926) ^ byte_i(H1(0x31415926)), 3) + (5 + 7*i)
+</code></pre></div>
+<p>where <code>static[i] = 0</code> for <code>i &gt;= 31</code>, <code>byte_i(x)</code> is byte <code>i &amp; 3</code> of the little-endian value, everything is mod 256, and <code>H1(0x31415926) = 0xfdae6961</code>. Base64 of that blob is the 92-character transcript the program prints:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">JllBMR++3fMiOkR1POQLWVrsrCVymKxcM+w94CTzOpj6a5zAXB7/RISSQanqKiMJ5NJ4yU0O7DR1gjGa2hsT+tTHaLo9
+</code></pre></div>
+<p>The blob is 4 + 1 + 64 bytes and the wrap is invertible byte by byte, so the transcript is just <code>ZZ_STATIC_SESSION_KEY</code> in a different coat: decode the 64 bytes, undo the rotate and the add, and the same 31 characters come out.</p>
+<figure class="shot"><img alt="the transcript blob and the wrap" decoding="async" height="720" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/zugzwang/04-transcript.webp" srcset="/assets/zugzwang/04-transcript-720.webp 720w, /assets/zugzwang/04-transcript.webp 1200w" width="1200"/></figure>
+<h3 id="the-three-branches">The three branches</h3>
+<p>Each of the three rounds reads a line, strips trailing CR/LF/space, re-runs <code>session_is_stable</code>, then evaluates all three hashes on the input in this order:</p>
+<ol>
+<li><code>H2(input) == 0xf3db875c</code> -&gt; <code>zz_stage_a</code>: loops forever printing <code>calibrating final gate %u... %u%%</code> and sleeping 700 ms between lines.</li>
+<li><code>H3(input) == 0x3719ce94</code> -&gt; <code>zz_stage_b</code>: loops forever printing <code>unwrapping layer %u... %u%%</code>.</li>
+<li><code>H1(input) == 0x0049c168</code> -&gt; prints <code>Checkmate. The position was yours all along.</code>, then <code>session key:</code> and <code>ZZ_STATIC_SESSION_KEY</code>; returns 0.</li>
+</ol>
+<p>Anything else prints <code>alignment: %u%% / %u%%</code>, where the two numbers are <code>100 - popcount(H2(input) ^ 0xf3db875c) * 100 / 32</code> and <code>100 - popcount(H3(input) ^ 0x3719ce94) * 100 / 32</code>, then <code>Access denied.</code>; three misses end with <code>Closing the session.</code></p>
+<p>The alignment line is the zugzwang: it measures how close the input is to the two trap hashes, never to the win hash, so it cannot guide you toward <code>0x0049c168</code>. The static key is a preimage of <code>0x0049c168</code>, so it takes the third branch and prints the session key. The win check is only a 32-bit hash compare: any other collision with <code>0x0049c168</code> would pass too, and would still print the same static session key.</p>
+<p>The flag is that key.</p>
+<h3 id="the-script">The script</h3>
+<p><code>solve.py</code> does the static pass: parse the PE and the COFF symbols, decrypt <code>ZZ_SREF</code> and <code>ZZ_SPOOL</code>, decrypt and check the three VM blobs, run the VMs on the static key, rebuild the transcript blob, and print the key.</p>
+<figure class="shot"><img alt="solve.py: symbols, strings, VM blobs, hashes, transcript, flag" decoding="async" height="754" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/zugzwang/05-script.webp" srcset="/assets/zugzwang/05-script-720.webp 720w, /assets/zugzwang/05-script.webp 1250w" width="1250"/></figure>
+<p>The rendered run of <code>python3 solve.py Zugzwang.exe</code>:</p>
+<figure class="shot"><img alt="rendered transcript: solve.py prints the hashes, the transcript and the flag" decoding="async" height="834" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/zugzwang/06-solver.webp" srcset="/assets/zugzwang/06-solver-720.webp 720w, /assets/zugzwang/06-solver.webp 1258w" width="1258"/></figure>
+<h2 id="flag">Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code data-copy="0xV01D{zugzwang_statickey_pawn}" title="Click to copy">0xV01D{zugzwang_statickey_pawn}</code>
+<button class="copy-btn" data-copy="0xV01D{zugzwang_statickey_pawn}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><button class="file-link forum-title" type="button" data-copy="[REVERSE ENGINEERING] Zugzwang - 0xZen" title="Copy the forum post title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> [REVERSE ENGINEERING] Zugzwang - 0xZen</button><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/writeups/zugzwang/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" href="/writeups/marionette/"><span class="next-dir">Older solve</span><span class="next-title">Marionette</span><span class="next-meta">Malware Analysis · 49 pts</span></a><a class="next-card is-next" href="/writeups/idk-the-name-but-try/"><span class="next-dir">Newer solve</span><span class="next-title">IDK THE NAME BUT TRY</span><span class="next-meta">REVERSE ENGINEERING · 49 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><img class="mark" src="/assets/mark.png" alt="" width="32" height="32"> zham · 0xZen · solo entry</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://0xv01d-ctf-2026-writeups.pages.dev/">0xv01d-ctf-2026-writeups.pages.dev</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups">Portfolio</a>
+    </nav>
+    <p class="foot-note">0xV01D CTF 2026 write-ups by zham. Static site, built from markdown. Challenge names and points belong to 0xV01D and its authors.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

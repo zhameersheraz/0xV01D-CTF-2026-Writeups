@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Shift — Who Was on Air? · 0xV01D CTF 2026 write-ups</title>
+<meta name="description" content="Part 1 of 8 of the Night Shift chain. A GPIO ring, the GPS sync table and the tie log decide which console was on air after 21:00 UTC and when its lamp first rose for good. The edge at node 9, tick 19748 (21:00:10.000 UTC) is the starting point for the other seven parts: it picks the database revision, the rack load, the cart and the replay switch. FORENSICS, 49 pts at 0xV01D CTF 2026.">
+<link rel="canonical" href="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/night-shift-who-was-on-air/">
+<meta name="theme-color" content="#0e1318">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="0xV01D CTF 2026 write-ups">
+<meta property="og:title" content="Night Shift — Who Was on Air? · 0xV01D CTF 2026 write-ups">
+<meta property="og:description" content="Part 1 of 8 of the Night Shift chain. A GPIO ring, the GPS sync table and the tie log decide which console was on air after 21:00 UTC and when its lamp first rose for good. The edge at node 9, tick 19748 (21:00:10.000 UTC) is the starting point for the other seven parts: it picks the database revision, the rack load, the cart and the replay switch. FORENSICS, 49 pts at 0xV01D CTF 2026.">
+<meta property="og:url" content="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/night-shift-who-was-on-air/">
+<meta property="og:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/night-shift-who-was-on-air.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Night Shift — Who Was on Air? · 0xV01D CTF 2026 write-ups">
+<meta name="twitter:description" content="Part 1 of 8 of the Night Shift chain. A GPIO ring, the GPS sync table and the tie log decide which console was on air after 21:00 UTC and when its lamp first rose for good. The edge at node 9, tick 19748 (21:00:10.000 UTC) is the starting point for the other seven parts: it picks the database revision, the rack load, the cart and the replay switch. FORENSICS, 49 pts at 0xV01D CTF 2026.">
+<meta name="twitter:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/night-shift-who-was-on-air.jpg">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("v01d-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<link rel="stylesheet" href="/assets/code.css?v=1">
+<script src="/assets/site.js?v=1" defer></script>
+</head>
+<body class="page-writeup">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="0xV01D CTF 2026 write-ups, home">
+        <img class="mark" src="/assets/mark.png" alt="" width="32" height="32">
+        <span class="brand-text"><b>0xV01D</b><small>THE FINAL EXPLOIT 2026</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#log">Solve log</a><a href="/#rank">Rank</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <button class="ghost-btn theme-btn" type="button" data-theme-toggle aria-label="Switch to light theme" title="Switch theme"><span class="theme-ico ico-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="theme-ico ico-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span></button>
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<section class="banner wu-banner">
+  <div class="wrap banner-inner">
+    <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+    <p class="banner-eyebrow">FORENSICS · 49 pts · 21 solves · 0xV01D · Dec 31, 2026 · 9:30 PM</p>
+    <h1>Night Shift — Who Was on Air?</h1>
+    <p class="banner-sub">Part 1 of 8 of the Night Shift chain. A GPIO ring, the GPS sync table and the tie log decide which console was on air after 21:00 UTC and when its lamp first rose for good. The edge at node 9, tick 19748 (21:00:10.000 UTC) is the starting point for the other seven parts: it picks the database revision, the rack load, the cart and the replay switch.</p>
+  </div>
+</section><div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#the-handout">The handout</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#who-was-on-air-gpioring-synccsv-tielog">Who was on air ( gpio.ring , sync.csv , tie.log )</a></li><li class="toc-h2"><a href="#flag">Flag</a></li><li class="toc-h2"><a href="#the-rest-of-the-chain">The rest of the chain</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#the-handout">The handout</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#who-was-on-air-gpioring-synccsv-tielog">Who was on air ( gpio.ring , sync.csv , tie.log )</a></li><li class="toc-h2"><a href="#flag">Flag</a></li><li class="toc-h2"><a href="#the-rest-of-the-chain">The rest of the chain</a></li></ol></details>
+      <article class="prose">
+<h2 id="challenge">Challenge</h2>
+<blockquote>
+<p><strong>SIDE B — Night Shift</strong> | DFIR</p>
+<p>At 7:12 a.m., the studio phone lights up. The winner of last night's radio contest has left a message: "I played it twice in the car. I know that's me at the start. You even left in the little mistake. But halfway through, someone else takes over. Who's playing the rest?"</p>
+<p>Another contestant has challenged the result. The program director needs an explanation before the noon bulletin. You have the station recorder, the studio logs and the phone system recordings from October 9, 2026. Reconstruct what went on air and decide who earned the prize.</p>
+<p>Download: <code>NightShift.rar</code> · RAR Password: <code>ql-qUMLJ5fx7MqrjWuObuNfBgw_iY1iQ</code></p>
+<p>Extract <code>NightShift.zip</code> from the RAR, then extract its contents and open <code>NightShift/START.html</code> in a modern browser. Allow <strong>13 GiB</strong> of free space. Work on copies of the SQLite database and its WAL together.</p>
+<p><strong>Submission:</strong> wrap your answer exactly as <code>0xV01D{&lt;answer&gt;}</code>. Use ASCII digits; separate fields with <code>|</code>; keep leading zeros in port labels and timestamps. <strong>Hex values must be UPPERCASE.</strong> Use decimal unless a field calls for hex. All sample and bank indices start at zero.</p>
+<p><strong>Part 1 of 8</strong></p>
+<p>After 21:00 UTC, find the first qualifying on-air lamp activation on the console controlling the broadcast. Give its node number, the raw tick at the first rising edge and UTC to the nearest millisecond.</p>
+<p><strong>Answer format:</strong> <code>node|tick|HH:MM:SS.mmm</code></p>
+</blockquote>
+<figure class="shot"><img alt="the Night Shift - Who Was on Air challenge dialog, part 1 of 8" decoding="async" height="812" loading="lazy" src="/assets/night-shift-who-was-on-air/01-challenge.webp" width="498"/></figure>
+<h2 id="the-handout">The handout</h2>
+<p><code>NightShift.rar</code> is 3,626,997,262 bytes and holds a single <code>NightShift.zip</code> (3,626,997,017 bytes). The zip unpacks to 115 files, 8,640,887,184 bytes: <code>START.html</code>, <code>studio/</code> (cue.db, cue.db-wal, gpio.ring, shift.txt, sync.csv, tie.log, uplink.pcap), <code>raid/</code> (quad.raw, ddrescue.csv, linecheck.csv, bench.log, field.txt), <code>booth/</code> (cache.prn, router.log, service.txt), <code>pbx/</code> (96 WAVs, ports.csv, latch.csv, rules.txt). The 8 GiB <code>quad.raw</code> (SHA-256 <code>9e6f0894a08ab85ac5c8385908b8cb7143524b6977dbcecbfabb99ef23030945</code>) is the only large file.</p>
+<p><code>START.html</code> (23,396 bytes, SHA-256 <code>f017c2d8bd550cdb376ce128cd814f9ff44460895a4b3208eaae41ee7471ade9</code>) is an Arabic, right-to-left briefing titled "الدقّة الخامسة" (The Fifth Beat). It has the handover sheet (UTC, little-endian unless stated, zero-based sample and bank indices, decimal unless hex), a section for each evidence family, and eight question cards. Its own verifier hashes the answer with <code>SHA-256("SB26-recut/" + n + "/" + answer.toUpperCase().replace(/\s/g, ""))</code> and compares it to one of eight embedded keys. Filling in the eight answers below lights the meter to 8 / 8 and shows the station's closing note: the result stands, the audio moved to another contestant during the replay by mistake, and the full beat is published as it arrived.</p>
+<figure class="shot"><img alt="START.html after the eight answers: 8 / 8, cards 01 and 02 accepted" decoding="async" height="1250" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/night-shift-who-was-on-air/02-start.webp" srcset="/assets/night-shift-who-was-on-air/02-start-720.webp 720w, /assets/night-shift-who-was-on-air/02-start.webp 1100w" width="1100"/></figure>
+<figure class="shot"><img alt="START.html footer: the station's apology and the full beat" decoding="async" height="1250" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/night-shift-who-was-on-air/03-start-end.webp" srcset="/assets/night-shift-who-was-on-air/03-start-end-720.webp 720w, /assets/night-shift-who-was-on-air/03-start-end.webp 1100w" width="1100"/></figure>
+<h2 id="solution">Solution</h2>
+<h3 id="who-was-on-air-gpioring-synccsv-tielog">Who was on air (<code>gpio.ring</code>, <code>sync.csv</code>, <code>tie.log</code>)</h3>
+<p><code>gpio.ring</code> is 320 bytes: 40 records of <code>&lt;u16 seq, u32 tick24, u8 node, u8 mask&gt;</code>. The sequence numbers run 65520..65535 then 0..23, so the ring starts at 65520. The mask bits are program (bit 0), test (bit 1), lamp (bit 2) and interface light (bit 3).</p>
+<p><code>sync.csv</code> gives the GPS anchors for node 9: tick 16766958 at 20:59:40.000, tick 16776960 at 20:59:50.000, and tick 29750 at 21:00:20.000. The first pair is 10002 ticks in 10 s, so the board runs at 1000.2 Hz, and 2^24 - 16776960 = 256 ticks after 20:59:50 the counter wraps to zero. The third row agrees: 256 + 29750 = 30006 ticks is exactly 30 s. Tick 0 therefore sits at 20:59:50.2559, and <code>tick -&gt; UTC</code> is <code>20:59:50.000 + (tick + 256) / 1000.2</code>. The row with lock <code>HOLD</code> (9821 at 21:00:00) implies 1007.7 Hz and contradicts both GPS rows, so it is ignored, as the handover sheet warns.</p>
+<p><code>tie.log</code> says node 4 (B) is on air until <code>take=A OK</code> at 21:00:06.400; node 9 (A) holds the broadcast until <code>take=B OK</code> at 21:00:28.102. The rejected takes (A at 03.102 <code>no_lock</code>, B at 07.200 <code>remote</code>) do nothing.</p>
+<p>The rules for a qualifying illumination: lamp rises while program is on, on the board holding the broadcast, and both stay up for at least 0.5 s from the first edge; a lamp-only drop shorter than 50 ms during the same program is a bounce and is merged; a lamp that rose before the take does not carry over to the new board.</p>
+<ul>
+<li>Node 4, on air from 21:00:00 to 06.400: its lamp goes up at tick 101175 and down at 101475 (999.9 Hz), 300 ms. Too short, and its next lamp at 105874 is after it lost the air.</li>
+<li>Node 9, on air from 06.400: program went on at tick 14000 (21:00:04.253). The lamp rose at 14747 (21:00:05.000) and fell at 15900, both before the take, so that edge does not carry. After the take the lamp rises at 17201 and falls at 17294: 93 ms, a real off. It rises again at tick 19748 (21:00:10.000), drops for 24 ms at 19772..19788 (a bounce, merged), and stays on until 31752 (21:00:22.002) with program until 32101. That is the first qualifying edge.</li>
+</ul>
+<p>Tick 19748 is exactly 20.000 s after 20:59:50, so the UTC time is 21:00:10.000.</p>
+<figure class="shot"><img alt="studio timeline: takes, node 4 flicker, node 9 lamp and the edge at tick 19748" decoding="async" height="880" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/night-shift-who-was-on-air/04-studio.webp" srcset="/assets/night-shift-who-was-on-air/04-studio-720.webp 720w, /assets/night-shift-who-was-on-air/04-studio.webp 1400w" width="1400"/></figure>
+<h2 id="flag">Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code data-copy="0xV01D{9|19748|21:00:10.000}" title="Click to copy">0xV01D{9|19748|21:00:10.000}</code>
+<button class="copy-btn" data-copy="0xV01D{9|19748|21:00:10.000}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+<h2 id="the-rest-of-the-chain">The rest of the chain</h2>
+<p>Each part is a separate challenge with its own flag. The edge found here (node 9, tick 19748) is the input to the other seven:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Challenge</th>
+<th>What it adds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>Night Shift — Before the Screen Changed</td>
+<td>WAL replay: rev 842, program 21, slot 154, cart A95D27 gen 12</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Night Shift — Did the Rack Accept It?</td>
+<td>pcap: last accepted load before the edge, tx 1181</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Night Shift — After the Controller Swap</td>
+<td>quad.raw: zone bank orders and the four repaired seconds</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Night Shift — The Missing Ticket</td>
+<td>twelve seconds rebuilt, SHA-256 prefix, FSK print commands</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Night Shift — The Silent Switch</td>
+<td>receipt OCR and the replay router: J-17, S2638, tx 721, J-04</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Night Shift — Listen to the Ending</td>
+<td>two replay heads: E83C59 at 1001, 68066E at 999 inverted</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Night Shift — Before the Noon Bulletin</td>
+<td>PBX ranking: E83C59 beats B55428 by 2681 us, tail 68152</td>
+</tr>
+</tbody>
+</table></div>
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><button class="file-link forum-title" type="button" data-copy="[FORENSICS] Night Shift — Who Was on Air? - 0xZen" title="Copy the forum post title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> [FORENSICS] Night Shift — Who Was on Air? - 0xZen</button><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/solve/night-shift-who-was-on-air/solve.py" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> solve.py</a><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/writeups/night-shift-who-was-on-air/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" href="/writeups/the-last-choir/"><span class="next-dir">Older solve</span><span class="next-title">The Last Choir</span><span class="next-meta">REVERSE ENGINEERING · 49 pts</span></a><a class="next-card is-next" href="/writeups/night-shift-the-missing-ticket/"><span class="next-dir">Newer solve</span><span class="next-title">Night Shift — The Missing Ticket</span><span class="next-meta">FORENSICS · 49 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><img class="mark" src="/assets/mark.png" alt="" width="32" height="32"> zham · 0xZen · solo entry</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://0xv01d-ctf-2026-writeups.pages.dev/">0xv01d-ctf-2026-writeups.pages.dev</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups">Portfolio</a>
+    </nav>
+    <p class="foot-note">0xV01D CTF 2026 write-ups by zham. Static site, built from markdown. Challenge names and points belong to 0xV01D and its authors.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

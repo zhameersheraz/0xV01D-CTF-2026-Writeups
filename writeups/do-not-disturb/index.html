@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do Not Disturb · 0xV01D CTF 2026 write-ups</title>
+<meta name="description" content="One HTML file with an offline night-desk recorder and a text desk on the other end of `nc`. The handout holds every fact: four camera tapes, a freight ledger, a service book and a `const tapes` block with the event positions. The desk asks 15 questions, one per fact. MISC, 49 pts at 0xV01D CTF 2026.">
+<link rel="canonical" href="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/do-not-disturb/">
+<meta name="theme-color" content="#0e1318">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="0xV01D CTF 2026 write-ups">
+<meta property="og:title" content="Do Not Disturb · 0xV01D CTF 2026 write-ups">
+<meta property="og:description" content="One HTML file with an offline night-desk recorder and a text desk on the other end of `nc`. The handout holds every fact: four camera tapes, a freight ledger, a service book and a `const tapes` block with the event positions. The desk asks 15 questions, one per fact. MISC, 49 pts at 0xV01D CTF 2026.">
+<meta property="og:url" content="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/do-not-disturb/">
+<meta property="og:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/do-not-disturb.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Do Not Disturb · 0xV01D CTF 2026 write-ups">
+<meta name="twitter:description" content="One HTML file with an offline night-desk recorder and a text desk on the other end of `nc`. The handout holds every fact: four camera tapes, a freight ledger, a service book and a `const tapes` block with the event positions. The desk asks 15 questions, one per fact. MISC, 49 pts at 0xV01D CTF 2026.">
+<meta name="twitter:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/do-not-disturb.jpg">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("v01d-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<link rel="stylesheet" href="/assets/code.css?v=1">
+<script src="/assets/site.js?v=1" defer></script>
+</head>
+<body class="page-writeup">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="0xV01D CTF 2026 write-ups, home">
+        <img class="mark" src="/assets/mark.png" alt="" width="32" height="32">
+        <span class="brand-text"><b>0xV01D</b><small>THE FINAL EXPLOIT 2026</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#log">Solve log</a><a href="/#rank">Rank</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <button class="ghost-btn theme-btn" type="button" data-theme-toggle aria-label="Switch to light theme" title="Switch theme"><span class="theme-ico ico-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="theme-ico ico-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span></button>
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<section class="banner wu-banner">
+  <div class="wrap banner-inner">
+    <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+    <p class="banner-eyebrow">MISC · 49 pts · 0xCicada · Dec 31, 2026 · 1:33 AM</p>
+    <h1>Do Not Disturb</h1>
+    <p class="banner-sub">One HTML file with an offline night-desk recorder and a text desk on the other end of `nc`. The handout holds every fact: four camera tapes, a freight ledger, a service book and a `const tapes` block with the event positions. The desk asks 15 questions, one per fact.</p>
+  </div>
+</section><div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#the-recorder">The recorder</a></li><li class="toc-h3"><a href="#three-clocks">Three clocks</a></li><li class="toc-h3"><a href="#reception-linen-lift-bank">Reception -&gt; Linen -&gt; Lift Bank</a></li><li class="toc-h3"><a href="#the-ledger">The ledger</a></li><li class="toc-h3"><a href="#the-switchboard">The switchboard</a></li><li class="toc-h3"><a href="#winter-garden">Winter Garden</a></li><li class="toc-h3"><a href="#the-15-questions">The 15 questions</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#the-recorder">The recorder</a></li><li class="toc-h3"><a href="#three-clocks">Three clocks</a></li><li class="toc-h3"><a href="#reception-linen-lift-bank">Reception -&gt; Linen -&gt; Lift Bank</a></li><li class="toc-h3"><a href="#the-ledger">The ledger</a></li><li class="toc-h3"><a href="#the-switchboard">The switchboard</a></li><li class="toc-h3"><a href="#winter-garden">Winter Garden</a></li><li class="toc-h3"><a href="#the-15-questions">The 15 questions</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></details>
+      <article class="prose">
+<h2 id="challenge">Challenge</h2>
+<blockquote>
+<p>At 02:15, the switchboard at the Morrow rang from an extension that had been painted over in 1978. Nobody spoke. Someone tapped six times, sneezed, and hung up.</p>
+<p>Our night porter is missing. You've got two minutes of footage, a freight ledger, and the night staff on the other end of the line. Please find 07 before the morning shift starts charging us overtime.</p>
+<p>Download the front desk files.</p>
+<p>Extract the ZIP and open NIGHT_DESK.html in a browser (it runs offline). Press Start Instance, then run the nc command shown, and keep the terminal and the hotel desk open side by side.</p>
+<p>Flag Format : 0xV01D{...}</p>
+</blockquote>
+<figure class="shot"><img alt="the Do Not Disturb challenge dialog" decoding="async" height="897" loading="lazy" src="/assets/do-not-disturb/01-challenge.webp" width="587"/></figure>
+<p>Handout: <code>Do Not Disturb.zip</code> (2,544,113 bytes, SHA-256 <code>9d865fd87f866671e62b1c21e2bc1de64463c4af8886b0b3257855eadec44dcf</code>) with a single file, <code>NIGHT_DESK.html</code> (3,396,630 bytes, SHA-256 <code>5f8addfb7cac147dc3ef9ca35167ebb7678d7149b83704baa952115992203b88</code>). The wall art is inline base64, the logic is about 250 lines of plain JS, and the whole tape schedule sits in one <code>const tapes</code> line:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">bash</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-bash">unzip<span class="w"> </span>-o<span class="w"> </span><span class="s2">"Do Not Disturb.zip"</span><span class="w"> </span>-d<span class="w"> </span>dnd<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>dnd
+firefox<span class="w"> </span>NIGHT_DESK.html<span class="w"> </span><span class="p">&amp;</span>
+grep<span class="w"> </span>-o<span class="w"> </span><span class="s1">'const tapes = .*'</span><span class="w"> </span>NIGHT_DESK.html
+</code></pre></div>
+<div class="code-block"><div class="code-head"><span class="code-lang">javascript</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-js"><span class="kd">const</span><span class="w"> </span><span class="nx">tapes</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="s2">"feeds"</span><span class="o">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="s2">"carts"</span><span class="o">:</span><span class="w"> </span><span class="p">[[</span><span class="mf">8</span><span class="p">,</span><span class="s2">"18"</span><span class="p">,</span><span class="s2">"✦"</span><span class="p">],[</span><span class="mf">26</span><span class="p">,</span><span class="s2">"41"</span><span class="p">,</span><span class="s2">"moon"</span><span class="p">],[</span><span class="mf">39</span><span class="p">,</span><span class="s2">"27"</span><span class="p">,</span><span class="s2">"◆"</span><span class="p">],[</span><span class="mf">51</span><span class="p">,</span><span class="s2">"72"</span><span class="p">,</span><span class="s2">"♥"</span><span class="p">]],</span><span class="w"> </span><span class="s2">"tests"</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="mf">15</span><span class="p">,</span><span class="mf">96</span><span class="p">]},</span>
+<span class="w">    </span><span class="p">{</span><span class="s2">"carts"</span><span class="o">:</span><span class="w"> </span><span class="p">[[</span><span class="mf">37</span><span class="p">,</span><span class="s2">"48"</span><span class="p">,</span><span class="s2">"cover"</span><span class="p">],[</span><span class="mf">55</span><span class="p">,</span><span class="s2">"63"</span><span class="p">,</span><span class="s2">"cover"</span><span class="p">],[</span><span class="mf">68</span><span class="p">,</span><span class="s2">"94"</span><span class="p">,</span><span class="s2">"cover"</span><span class="p">],[</span><span class="mf">80</span><span class="p">,</span><span class="s2">"35"</span><span class="p">,</span><span class="s2">"cover"</span><span class="p">]],</span><span class="w"> </span><span class="s2">"tests"</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="mf">32</span><span class="p">,</span><span class="mf">113</span><span class="p">]},</span>
+<span class="w">    </span><span class="p">{</span><span class="s2">"carts"</span><span class="o">:</span><span class="w"> </span><span class="p">[[</span><span class="mf">23</span><span class="p">,</span><span class="s2">"48"</span><span class="p">,</span><span class="s2">"cover"</span><span class="p">],[</span><span class="mf">41</span><span class="p">,</span><span class="s2">"63"</span><span class="p">,</span><span class="s2">"cover"</span><span class="p">],[</span><span class="mf">54</span><span class="p">,</span><span class="s2">"94"</span><span class="p">,</span><span class="s2">"cover"</span><span class="p">],[</span><span class="mf">66</span><span class="p">,</span><span class="s2">"35"</span><span class="p">,</span><span class="s2">"cover"</span><span class="p">]],</span><span class="w"> </span><span class="s2">"tests"</span><span class="o">:</span><span class="w"> </span><span class="p">[</span><span class="mf">4</span><span class="p">,</span><span class="mf">85</span><span class="p">]}</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="s2">"line"</span><span class="o">:</span><span class="w"> </span><span class="mf">4176</span><span class="p">,</span><span class="w"> </span><span class="s2">"open"</span><span class="o">:</span><span class="w"> </span><span class="mf">84</span><span class="p">,</span>
+<span class="w">  </span><span class="s2">"pads"</span><span class="o">:</span><span class="w"> </span><span class="p">[[</span><span class="mf">88</span><span class="p">,</span><span class="mf">3</span><span class="p">],[</span><span class="mf">92</span><span class="p">,</span><span class="mf">1</span><span class="p">],[</span><span class="mf">96</span><span class="p">,</span><span class="mf">4</span><span class="p">],[</span><span class="mf">100</span><span class="p">,</span><span class="mf">4</span><span class="p">],[</span><span class="mf">104</span><span class="p">,</span><span class="mf">2</span><span class="p">],[</span><span class="mf">108</span><span class="p">,</span><span class="mf">5</span><span class="p">]]</span>
+<span class="p">}</span>
+</code></pre></div>
+<figure class="shot"><img alt="the setup on Kali: unzip the handout, open it in Firefox, pull the tape schedule with grep" decoding="async" height="450" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/do-not-disturb/11-setup.webp" srcset="/assets/do-not-disturb/11-setup-720.webp 720w, /assets/do-not-disturb/11-setup.webp 1026w" width="1026"/></figure>
+<p>The <code>grep</code> output is wrapped in the figure; in the terminal it prints on one line.</p>
+<h2 id="solution">Solution</h2>
+<h3 id="the-recorder">The recorder</h3>
+<p>Four feeds, 120 seconds of tape, master clock <code>02:13:00 + position</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>feed</th>
+<th>trolleys (position -&gt; ID)</th>
+<th>lamp tests (position)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01 Reception</td>
+<td>8 -&gt; 18 ✦, 26 -&gt; 41 moon, 39 -&gt; 27 ◆, 51 -&gt; 72 ♥</td>
+<td>15, 96</td>
+</tr>
+<tr>
+<td>02 Linen</td>
+<td>37 -&gt; 48, 55 -&gt; 63, 68 -&gt; 94, 80 -&gt; 35 (all under cover)</td>
+<td>32, 113</td>
+</tr>
+<tr>
+<td>03 Lift Bank</td>
+<td>23 -&gt; 48, 41 -&gt; 63, 54 -&gt; 94, 66 -&gt; 35 (all under cover)</td>
+<td>4, 85</td>
+</tr>
+<tr>
+<td>04 Winter Garden</td>
+<td>locked, asks for a four-digit extension on AUX 04</td>
+<td>none</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="shot"><img alt="the Recorder tab at 02:13:26, annotated: trolley 41 carries the moon case, cam 04 is locked behind AUX 04" decoding="async" height="992" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/do-not-disturb/02-recorder.webp" srcset="/assets/do-not-disturb/02-recorder-720.webp 720w, /assets/do-not-disturb/02-recorder.webp 1490w" width="1490"/></figure>
+<p>Freeze at position 26 and Reception shows <code>SCAN 02:13:26</code> over the crescent-moon case, ID <code>41</code>.</p>
+<h3 id="three-clocks">Three clocks</h3>
+<p>The service book says Reception is locked to hotel time, the other two drifted, and every blue lamp test fires at the same instant. Comparing test 1:</p>
+<figure class="shot"><img alt="lamp test 1 on all three cameras, annotated: 02:13:15, 02:13:32, 02:13:04" decoding="async" height="496" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/do-not-disturb/05-lamp-tests.webp" srcset="/assets/do-not-disturb/05-lamp-tests-720.webp 720w, /assets/do-not-disturb/05-lamp-tests.webp 1600w" width="1600"/></figure>
+<ul>
+<li>Reception: <code>02:13:15</code> (test 2 at <code>02:14:36</code>)</li>
+<li>Linen: <code>02:13:32</code> (test 2 at <code>02:14:53</code>), so 17 s fast</li>
+<li>Lift Bank: <code>02:13:04</code> (test 2 at <code>02:14:25</code>), so 11 s slow</li>
+</ul>
+<p><code>hotel = Linen stamp - 17 = Lift Bank stamp + 11</code>.</p>
+<figure class="shot"><img alt="three cameras, one hotel time" decoding="async" height="900" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/do-not-disturb/06-timeline.webp" srcset="/assets/do-not-disturb/06-timeline-720.webp 720w, /assets/do-not-disturb/06-timeline.webp 1500w" width="1500"/></figure>
+<h3 id="reception-linen-lift-bank">Reception -&gt; Linen -&gt; Lift Bank</h3>
+<p>Reception scan <code>02:13:26</code> plus the 12 s belt gives hotel <code>02:13:38</code>, which Linen stamps <code>02:13:55</code> (position 55, trolley 63). All four Reception carts line up the same way, and each one reaches the Lift Bank scan 14 s after its Linen scan:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Reception scan</th>
+<th>+12 s (hotel)</th>
+<th>Linen stamp</th>
+<th>Linen trolley</th>
+<th>Lift Bank stamp</th>
+<th>hotel</th>
+<th>run</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>02:13:08 (18 ✦)</td>
+<td>02:13:20</td>
+<td>02:13:37</td>
+<td>48</td>
+<td>02:13:23</td>
+<td>02:13:34</td>
+<td>J31</td>
+</tr>
+<tr>
+<td>02:13:26 (41 moon)</td>
+<td>02:13:38</td>
+<td>02:13:55</td>
+<td>63</td>
+<td>02:13:41</td>
+<td>02:13:52</td>
+<td>K17</td>
+</tr>
+<tr>
+<td>02:13:39 (27 ◆)</td>
+<td>02:13:51</td>
+<td>02:14:08</td>
+<td>94</td>
+<td>02:13:54</td>
+<td>02:14:05</td>
+<td>J13</td>
+</tr>
+<tr>
+<td>02:13:51 (72 ♥)</td>
+<td>02:14:03</td>
+<td>02:14:20</td>
+<td>35</td>
+<td>02:14:06</td>
+<td>02:14:17</td>
+<td>R84</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="the-ledger">The ledger</h3>
+<figure class="shot"><img alt="the Dispatch ledger, annotated: latch = scan + 4 s, and K17 logs 36.4 kg against the 31.8 kg slip for plate 63" decoding="async" height="695" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/do-not-disturb/03-dispatch.webp" srcset="/assets/do-not-disturb/03-dispatch-720.webp 720w, /assets/do-not-disturb/03-dispatch.webp 1490w" width="1490"/></figure>
+<p>Latch is 4 s after the scan, the brake holds 2 s, then 1 floor per 4 s, so <code>floors = (OPEN - LATCH - 2) / 4</code> from floor 02 going up. The run is the latch row, not the car that happens to open at the same time.</p>
+<figure class="shot"><img alt="the freight drive, run by run" decoding="async" height="840" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/do-not-disturb/07-lift.webp" srcset="/assets/do-not-disturb/07-lift-720.webp 720w, /assets/do-not-disturb/07-lift.webp 1500w" width="1500"/></figure>
+<p>K17 is the odd one: 36.4 kg logged against the 31.8 kg slip for plate 63, so 4.6 kg extra, and <code>(28 - 2) / 4 = 6.5</code> floors puts it at 08.5, a service landing. R08 and K71 have no trolley on the Lift Bank tape and match their slips, so they are noise.</p>
+<h3 id="the-switchboard">The switchboard</h3>
+<figure class="shot"><img alt="the landing between 08 and 09, and the extension 4176" decoding="async" height="800" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/do-not-disturb/08-switchboard.webp" srcset="/assets/do-not-disturb/08-switchboard-720.webp 720w, /assets/do-not-disturb/08-switchboard.webp 1500w" width="1500"/></figure>
+<figure class="shot"><img alt="the After-hours service book, annotated: clock rule, freight drive and switchboard strips" decoding="async" height="717" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/do-not-disturb/04-servicebook.webp" srcset="/assets/do-not-disturb/04-servicebook-720.webp 720w, /assets/do-not-disturb/04-servicebook.webp 1490w" width="1490"/></figure>
+<p>The rule is join TIP from the floor below to RING from the floor above. Below 08.5 is 08 (TIP <code>41</code>), above is 09 (RING <code>76</code>), so <code>4176</code>. The handout agrees: <code>"line": 4176</code>.</p>
+<h3 id="winter-garden">Winter Garden</h3>
+<p>Dial <code>4176</code> into AUX 04, and cam 04 comes up on hotel time. At <code>02:14:24</code> (position 84, the OPEN time of K17) badge 07 walks in, and he is a cat.</p>
+<figure class="shot"><img alt="cam 04 patched with 4176, annotated: badge 07 on a cat at 02:14:24, five brass pads below" decoding="async" height="992" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/do-not-disturb/09-winter-garden.webp" srcset="/assets/do-not-disturb/09-winter-garden-720.webp 720w, /assets/do-not-disturb/09-winter-garden.webp 1490w" width="1490"/></figure>
+<p>Then six taps on the five brass pads, four seconds apart:</p>
+<figure class="shot"><img alt="the six pad taps, annotated: 3 1 4 4 2 5, which reads WAFFLE with the caps" decoding="async" height="823" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/do-not-disturb/10-pads.webp" srcset="/assets/do-not-disturb/10-pads-720.webp 720w, /assets/do-not-disturb/10-pads.webp 1600w" width="1600"/></figure>
+<p>The caps in the last question map 1=A, 2=L, 3=W, 4=F, 5=E, so <code>3 1 4 4 2 5</code> reads W A F F L E.</p>
+<h3 id="the-15-questions">The 15 questions</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>question</th>
+<th>answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td>Reception trolley with the moon case</td>
+<td><code>41</code></td>
+</tr>
+<tr>
+<td>02</td>
+<td>when it tripped the Reception scanner</td>
+<td><code>02:13:26</code></td>
+</tr>
+<tr>
+<td>03</td>
+<td>how many seconds Linen runs ahead of Reception</td>
+<td><code>17</code></td>
+</tr>
+<tr>
+<td>04</td>
+<td>Linen stamp on the moon case transfer</td>
+<td><code>02:13:55</code></td>
+</tr>
+<tr>
+<td>05</td>
+<td>trolley that left Linen with it</td>
+<td><code>63</code></td>
+</tr>
+<tr>
+<td>06</td>
+<td>how many seconds the Lift Bank camera is slow</td>
+<td><code>11</code></td>
+</tr>
+<tr>
+<td>07</td>
+<td>Lift Bank scan of that trolley, hotel time</td>
+<td><code>02:13:52</code></td>
+</tr>
+<tr>
+<td>08</td>
+<td>run that carried it upstairs</td>
+<td><code>K17</code></td>
+</tr>
+<tr>
+<td>09</td>
+<td>extra kilograms on that run</td>
+<td><code>4.6</code></td>
+</tr>
+<tr>
+<td>10</td>
+<td>seconds the motor actually ran</td>
+<td><code>26</code></td>
+</tr>
+<tr>
+<td>11</td>
+<td>the two floors bracketing the stop</td>
+<td><code>08-09</code></td>
+</tr>
+<tr>
+<td>12</td>
+<td>four-digit extension wired to the landing</td>
+<td><code>4176</code></td>
+</tr>
+<tr>
+<td>13</td>
+<td>what animal is the night porter</td>
+<td><code>cat</code></td>
+</tr>
+<tr>
+<td>14</td>
+<td>six digits tapped on the pads</td>
+<td><code>314425</code></td>
+</tr>
+<tr>
+<td>15</td>
+<td>the name on the rota</td>
+<td><code>WAFFLE</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>hint</code>, <code>case</code> and <code>repeat</code> were never used. The desk was driven by hand in the same terminal, one answer at a time; it saves progress and replays the earlier answers after a reconnect, so the session reads straight through from the banner to the flag.</p>
+<figure class="shot"><img alt="rendered transcript, part 1: banner and questions 1 to 7" decoding="async" height="1170" loading="lazy" src="/assets/do-not-disturb/12-desk-1.webp" width="720"/></figure>
+<figure class="shot"><img alt="rendered transcript, part 2: questions 8 to 15, the sign-off and the flag" decoding="async" height="1146" loading="lazy" src="/assets/do-not-disturb/13-desk-2.webp" width="761"/></figure>
+<h2 id="flag">Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code data-copy="0xV01D{Y0U_F0UND_M3_301594537191390811532995445537}" title="Click to copy">0xV01D{Y0U_F0UND_M3_301594537191390811532995445537}</code>
+<button class="copy-btn" data-copy="0xV01D{Y0U_F0UND_M3_301594537191390811532995445537}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><button class="file-link forum-title" type="button" data-copy="[MISC] Do Not Disturb - 0xZen" title="Copy the forum post title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> [MISC] Do Not Disturb - 0xZen</button><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/writeups/do-not-disturb/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" href="/writeups/after-the-last-commit/"><span class="next-dir">Older solve</span><span class="next-title">After the Last Commit</span><span class="next-meta">FORENSICS · 49 pts</span></a><a class="next-card is-next" href="/writeups/short-changed/"><span class="next-dir">Newer solve</span><span class="next-title">Short Changed</span><span class="next-meta">CRYPTOGRAPHY · 49 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><img class="mark" src="/assets/mark.png" alt="" width="32" height="32"> zham · 0xZen · solo entry</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://0xv01d-ctf-2026-writeups.pages.dev/">0xv01d-ctf-2026-writeups.pages.dev</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups">Portfolio</a>
+    </nav>
+    <p class="foot-note">0xV01D CTF 2026 write-ups by zham. Static site, built from markdown. Challenge names and points belong to 0xV01D and its authors.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>

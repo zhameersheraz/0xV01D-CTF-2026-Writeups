@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last Observatory · 0xV01D CTF 2026 write-ups</title>
+<meta name="description" content="A 32×24×24 binary volume is cut into three shuffled decks of run-length scan plates. Plane totals order the plates, 3D nonogram propagation rebuilds all 18,432 voxels, 288 4×4×4 rooms become a pushdown graph, and the shortest balanced walk is 7.45 trillion ticks. Reading the 30 clock ticks along that walk spells the flag. MISC, 49 pts at 0xV01D CTF 2026.">
+<link rel="canonical" href="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/the-last-observatory/">
+<meta name="theme-color" content="#0e1318">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="0xV01D CTF 2026 write-ups">
+<meta property="og:title" content="The Last Observatory · 0xV01D CTF 2026 write-ups">
+<meta property="og:description" content="A 32×24×24 binary volume is cut into three shuffled decks of run-length scan plates. Plane totals order the plates, 3D nonogram propagation rebuilds all 18,432 voxels, 288 4×4×4 rooms become a pushdown graph, and the shortest balanced walk is 7.45 trillion ticks. Reading the 30 clock ticks along that walk spells the flag. MISC, 49 pts at 0xV01D CTF 2026.">
+<meta property="og:url" content="https://0xv01d-ctf-2026-writeups.pages.dev/writeups/the-last-observatory/">
+<meta property="og:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/the-last-observatory.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Last Observatory · 0xV01D CTF 2026 write-ups">
+<meta name="twitter:description" content="A 32×24×24 binary volume is cut into three shuffled decks of run-length scan plates. Plane totals order the plates, 3D nonogram propagation rebuilds all 18,432 voxels, 288 4×4×4 rooms become a pushdown graph, and the shortest balanced walk is 7.45 trillion ticks. Reading the 30 clock ticks along that walk spells the flag. MISC, 49 pts at 0xV01D CTF 2026.">
+<meta name="twitter:image" content="https://0xv01d-ctf-2026-writeups.pages.dev/assets/og/the-last-observatory.jpg">
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>(function(){try{var t=localStorage.getItem("v01d-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/site.css?v=1">
+<link rel="stylesheet" href="/assets/code.css?v=1">
+<script src="/assets/site.js?v=1" defer></script>
+</head>
+<body class="page-writeup">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="topbar-inner">
+      <a class="brand" href="/" aria-label="0xV01D CTF 2026 write-ups, home">
+        <img class="mark" src="/assets/mark.png" alt="" width="32" height="32">
+        <span class="brand-text"><b>0xV01D</b><small>THE FINAL EXPLOIT 2026</small></span>
+      </a>
+      <nav class="pillnav" id="pillnav" aria-label="Main"><a href="/#board">Board</a><a href="/#log">Solve log</a><a href="/#rank">Rank</a><a href="/#about">About</a></nav>
+      <div class="topbar-actions">
+        <button class="ghost-btn theme-btn" type="button" data-theme-toggle aria-label="Switch to light theme" title="Switch theme"><span class="theme-ico ico-sun"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><span class="theme-ico ico-moon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></span></button>
+        <a class="ghost-btn" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.79 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.2.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg><span>GitHub</span></a>
+        <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="pillnav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </div>
+  </div>
+</header>
+<section class="banner wu-banner">
+  <div class="wrap banner-inner">
+    <a class="crumb" href="/#board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> All write-ups</a>
+    <p class="banner-eyebrow">MISC · 49 pts · 74 solves · 0xV01D · Dec 31, 2026 · 5:35 PM</p>
+    <h1>The Last Observatory</h1>
+    <p class="banner-sub">A 32×24×24 binary volume is cut into three shuffled decks of run-length scan plates. Plane totals order the plates, 3D nonogram propagation rebuilds all 18,432 voxels, 288 4×4×4 rooms become a pushdown graph, and the shortest balanced walk is 7.45 trillion ticks. Reading the 30 clock ticks along that walk spells the flag.</p>
+  </div>
+</section><div class="wrap">
+  <div class="wu-layout">
+    <aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#1-order-the-plates">1. Order the plates</a></li><li class="toc-h3"><a href="#2-rebuild-the-volume">2. Rebuild the volume</a></li><li class="toc-h3"><a href="#3-rooms-and-doors">3. Rooms and doors</a></li><li class="toc-h3"><a href="#4-shortest-balanced-walk">4. Shortest balanced walk</a></li><li class="toc-h3"><a href="#5-the-clock">5. The clock</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></aside>
+    <div>
+      <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#1-order-the-plates">1. Order the plates</a></li><li class="toc-h3"><a href="#2-rebuild-the-volume">2. Rebuild the volume</a></li><li class="toc-h3"><a href="#3-rooms-and-doors">3. Rooms and doors</a></li><li class="toc-h3"><a href="#4-shortest-balanced-walk">4. Shortest balanced walk</a></li><li class="toc-h3"><a href="#5-the-clock">5. The clock</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></details>
+      <article class="prose">
+<h2 id="challenge">Challenge</h2>
+<blockquote>
+<p>The observatory transmitted three decks of scan plates and a clock log. Recover the station and read the message along its unique shortest legal walk. Everything is offline. Indices start at zero.</p>
+</blockquote>
+<figure class="shot"><img alt="The Last Observatory challenge dialog" decoding="async" height="881" loading="lazy" src="/assets/the-last-observatory/01-challenge.webp" width="322"/></figure>
+<p>Handout: <code>The Last Observatory.zip</code> (10,919 bytes, SHA-256 <code>767f3a703ca786714b571cec04e72e989c991bffe85b08397f163baeb9ac71e4</code>) with <code>README.md</code>, <code>X.json</code>, <code>Y.json</code>, <code>Z.json</code> and <code>clock.json</code>. The clock starts at room 272, ends at room 117 and lists 30 ticks.</p>
+<h2 id="solution">Solution</h2>
+<h3 id="1-order-the-plates">1. Order the plates</h3>
+<p>The station is 32×24×24. Each deck is shuffled and each plate carries only its phase, the missing fixed coordinate modulo 13:</p>
+<ul>
+<li><code>X.json</code>: 24 plates, fixed z, row index y, scan +x, 24 rows of length 32.</li>
+<li><code>Y.json</code>: 32 plates, fixed x, row index z, scan +y, 24 rows of length 24.</li>
+<li><code>Z.json</code>: 24 plates, fixed y, row index x, scan +z, 32 rows of length 24.</li>
+</ul>
+<p>A row is a run-length clue: only the lengths of the one-runs are stored, not their positions. The total number of ones in a plate is still exact (the sum of all its runs), and that total is the number of ones in the plane it belongs to. Plane totals do not depend on the plate order:</p>
+<ul>
+<li><code>T_X(z) = sum over all Y plates of row z totals = total of the X plate at z</code></li>
+<li><code>T_Y(x) = sum over all Z plates of row x totals = total of the Y plate at x</code></li>
+<li><code>T_Z(y) = sum over all X plates of row y totals = total of the Z plate at y</code></li>
+</ul>
+<p>Matching each plate's total and phase to the computed plane total leaves exactly one candidate for every coordinate. For example, X plate 7 has phase 0 and 473 ones, which matches <code>T_X(0) = 473</code>; X plate 19 has phase 1 and 541 ones, which matches <code>T_X(1) = 541</code>. The same check assigns all 24 X, 32 Y and 24 Z plates.</p>
+<figure class="shot"><img alt="three decks, plane totals, 3D nonogram, volume" decoding="async" height="790" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-last-observatory/02-volume.webp" srcset="/assets/the-last-observatory/02-volume-720.webp 720w, /assets/the-last-observatory/02-volume.webp 1240w" width="1240"/></figure>
+<h3 id="2-rebuild-the-volume">2. Rebuild the volume</h3>
+<p>With the plates ordered, every line of the volume has a run-length clue: 576 X lines of length 32, 768 Y lines of length 24 and 768 Z lines of length 24, 2,112 lines in total. The volume is a 3D nonogram.</p>
+<p>The line solver is a small DP over <code>(position, runs placed)</code>. Forward reachability marks states reachable from the start; backward reachability marks states that can reach the end. A cell can be 0 if some valid path puts a zero there, and can be 1 if some run placement covers it; the mandatory zero between two runs counts as a zero too. Cells with only one possible value are fixed and the pass repeats.</p>
+<p>The room layout gives a free seed: bits 60-63 of every 4×4×4 word are always ones. Those bits are the voxels with local <code>y mod 4 = 3</code> and <code>z mod 4 = 3</code>, for every x, so 1,152 cells start as 1.</p>
+<p>Two passes fill all 18,432 cells, 12,014 of them ones. Every one of the 2,112 line clues matches the reconstructed volume.</p>
+<h3 id="3-rooms-and-doors">3. Rooms and doors</h3>
+<p>The volume tiles into 8×6×6 = 288 rooms. Room <code>u</code> holds the 64-bit word <code>W</code>; the voxel at local <code>(x,y,z)</code> is bit <code>x + 4y + 16z</code>. The word layout is:</p>
+<ul>
+<li>bits 60-63: always <code>1111</code></li>
+<li>bits 54-59: character index into <code>abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-</code></li>
+<li>bits 0-53: three 18-bit doors at offsets 0, 18 and 36</li>
+</ul>
+<p>Each 18-bit door is ignored when all 18 bits are ones. Otherwise bits 0-8 are the destination room (always &lt; 288), bits 9-16 are an 8-bit tag, and bit 17 is the action: 0 pushes the tag, 1 pops it. There are 579 doors: 73 rooms have one, 139 have two and 76 have three; 295 are pushes and 284 are pops.</p>
+<figure class="shot"><img alt="room word layout, door bits, entry and exit examples" decoding="async" height="790" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-last-observatory/03-rooms.webp" srcset="/assets/the-last-observatory/03-rooms-720.webp 720w, /assets/the-last-observatory/03-rooms.webp 1240w" width="1240"/></figure>
+<p>Room 272 is the entry (character <code>N</code>): word <code>0xf9ca317fffffffff</code>, doors 0 and 1 ignored, door 2 is <code>push tag 81 -&gt; 279</code>. Room 117 is the exit (character <code>q</code>): word <code>0xf43aaabfffffffff</code>, doors 0 and 1 ignored, door 2 is <code>pop tag 213 -&gt; 171</code>.</p>
+<h3 id="4-shortest-balanced-walk">4. Shortest balanced walk</h3>
+<p>This is a pushdown system: the stack holds tags, action 0 pushes, action 1 needs the same tag on top and pops. A successful walk starts at room 272 with an empty stack and ends at room 117 with an empty stack. Every traversal costs one tick.</p>
+<p>Let <code>D[p][q]</code> be the shortest balanced walk from p to q (same stack before and after). Then:</p>
+<ul>
+<li><code>D[p][p] = 0</code></li>
+<li><code>D[p][q] = min over r of D[p][r] + D[r][q]</code></li>
+<li><code>D[p][q] = min over push p -&gt; a (tag t), pop b -&gt; q (tag t) of D[a][b] + 2</code></li>
+</ul>
+<p>This is a shortest-path problem over pairs of rooms. Dijkstra on the 288×288 pair graph finalizes only 572 pairs. The answer is:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">D[272][117] = 7,453,928,282,108 ticks
+</code></pre></div>
+<p>The derivation DAG has 269 pairs. Its top splits as <code>(272 -&gt; 247) + (247 -&gt; 117)</code>, and <code>272 -&gt; 247</code> is <code>push 81 (272 -&gt; 279) + (279 -&gt; 10) + pop 81 (10 -&gt; 247)</code>: lengths <code>5,797,499,774,974 + 1,656,428,507,134 = 7,453,928,282,108</code>.</p>
+<figure class="shot"><img alt="shortest balanced walk recurrence, 7.45 trillion ticks, top of the derivation" decoding="async" height="820" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-last-observatory/04-walk.webp" srcset="/assets/the-last-observatory/04-walk-720.webp 720w, /assets/the-last-observatory/04-walk.webp 1240w" width="1240"/></figure>
+<h3 id="5-the-clock">5. The clock</h3>
+<p>The 30 ticks are all below 7,453,928,282,108, so every reading lies on the shortest walk. Tick 0 is room 272; tick t is the room after exactly t traversals. Simulating 7.45 trillion steps is out, so the script descends the derivation DAG instead:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">python</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-python"><span class="k">def</span><span class="w"> </span><span class="nf">room_at</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">t</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">p</span> <span class="o">==</span> <span class="n">q</span> <span class="ow">and</span> <span class="n">dist</span><span class="p">[</span><span class="n">p</span><span class="p">][</span><span class="n">q</span><span class="p">]</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">p</span>
+    <span class="n">par</span> <span class="o">=</span> <span class="n">parent</span><span class="p">[</span><span class="n">p</span><span class="p">][</span><span class="n">q</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">par</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"no derivation for pair"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">par</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"wrap"</span><span class="p">:</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">p0</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">q0</span> <span class="o">=</span> <span class="n">par</span>
+        <span class="n">lsub</span> <span class="o">=</span> <span class="n">dist</span><span class="p">[</span><span class="n">a</span><span class="p">][</span><span class="n">b</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">t</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">p</span>
+        <span class="k">if</span> <span class="n">t</span> <span class="o">&lt;=</span> <span class="n">lsub</span> <span class="o">+</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">room_at</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">t</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">t</span> <span class="o">==</span> <span class="n">lsub</span> <span class="o">+</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">q</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"bad tick in wrap"</span><span class="p">)</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">p0</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">q0</span> <span class="o">=</span> <span class="n">par</span>
+    <span class="n">l1</span> <span class="o">=</span> <span class="n">dist</span><span class="p">[</span><span class="n">p</span><span class="p">][</span><span class="n">r</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">t</span> <span class="o">&lt;=</span> <span class="n">l1</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">room_at</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">room_at</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="n">q</span><span class="p">,</span> <span class="n">t</span> <span class="o">-</span> <span class="n">l1</span><span class="p">)</span>
+</code></pre></div>
+<p>For a wrap node the path is <code>p</code>, then the push to <code>a</code>, the balanced subwalk <code>a -&gt; b</code>, and the pop to <code>q</code>. For a concatenation node the left subwalk has length <code>dist[p][r]</code>; comparing <code>t</code> with that length chooses the side. Reading the 30 ticks in file order, without sorting, gives:</p>
+<div class="code-block"><div class="code-head"><span class="code-lang">text</span><button aria-label="Copy code" class="code-copy" data-copy-code="" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button></div><pre><code class="language-text">th3_sky_r3m3mb3rs_7Qw9Nz4Rp2Va
+</code></pre></div>
+<figure class="shot"><img alt="the 30 clock ticks in file order, each with its room and character" decoding="async" height="780" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-last-observatory/05-clock.webp" srcset="/assets/the-last-observatory/05-clock-720.webp 720w, /assets/the-last-observatory/05-clock.webp 1240w" width="1240"/></figure>
+<figure class="shot"><img alt="rendered transcript: solve.py prints the volume stats, the shortest walk length, the 30 characters and the flag" decoding="async" height="282" loading="lazy" src="/assets/the-last-observatory/06-run.webp" width="698"/></figure>
+<p>The full solver is <code>solve.py</code> in the work folder: plate ordering by plane totals, the DP nonogram propagation, the room parser, the balanced-pair Dijkstra and the clock readout.</p>
+<figure class="shot"><img alt="solve.py: balanced-pair Dijkstra and room_at, annotated" decoding="async" height="1950" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-last-observatory/07-script.webp" srcset="/assets/the-last-observatory/07-script-720.webp 720w, /assets/the-last-observatory/07-script.webp 1088w" width="1088"/></figure>
+<h2 id="flag">Flag</h2>
+<div class="flag-end"><details class="flag-spoiler">
+<summary>
+<span class="fs-icon"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="m11 12 8-8M15 8l3 3M18 5l2 2"></path></svg></span>
+<span class="fs-text"><span class="fs-closed">Reveal flag</span><span class="fs-open">Flag revealed</span></span>
+<span class="fs-hint">spoiler</span>
+</summary>
+<div class="flag-body">
+<code data-copy="0xV01D{th3_sky_r3m3mb3rs_7Qw9Nz4Rp2Va}" title="Click to copy">0xV01D{th3_sky_r3m3mb3rs_7Qw9Nz4Rp2Va}</code>
+<button class="copy-btn" data-copy="0xV01D{th3_sky_r3m3mb3rs_7Qw9Nz4Rp2Va}" type="button"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24"><rect height="11" rx="2" width="11" x="9" y="9"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg><span class="copy-label">Copy</span></button>
+</div>
+</details></div>
+      </article>
+      <div class="wu-files"><span class="wu-files-label">Solver and sources</span><button class="file-link forum-title" type="button" data-copy="[MISC] The Last Observatory - 0xZen" title="Copy the forum post title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> [MISC] The Last Observatory - 0xZen</button><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/solve/the-last-observatory/solve.py" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> solve.py</a><a class="file-link" href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups/blob/main/writeups/the-last-observatory/writeup.md" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg> markdown source</a></div>
+      <nav class="wu-next" aria-label="More write-ups"><a class="next-card" href="/writeups/midnight-loader/"><span class="next-dir">Older solve</span><span class="next-title">Midnight Loader</span><span class="next-meta">Malware Analysis · 49 pts</span></a><a class="next-card is-next" href="/writeups/carbon-copy/"><span class="next-dir">Newer solve</span><span class="next-title">Carbon Copy</span><span class="next-meta">FORENSICS · 49 pts</span></a></nav>
+    </div>
+  </div>
+</div>
+<footer class="site-foot">
+  <div class="wrap foot-inner">
+    <span class="foot-brand"><img class="mark" src="/assets/mark.png" alt="" width="32" height="32"> zham · 0xZen · solo entry</span>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href="https://github.com/zhameersheraz/0xV01D-CTF-2026-Writeups" target="_blank" rel="noopener">GitHub repo</a>
+      <a href="https://0xv01d-ctf-2026-writeups.pages.dev/">0xv01d-ctf-2026-writeups.pages.dev</a>
+      <a href="https://zhameer.tampugao.workers.dev/writeups">Portfolio</a>
+    </nav>
+    <p class="foot-note">0xV01D CTF 2026 write-ups by zham. Static site, built from markdown. Challenge names and points belong to 0xV01D and its authors.</p>
+  </div>
+</footer>
+
+<dialog id="lightbox" class="lightbox" aria-label="Image viewer">
+  <div class="lightbox-inner">
+    <button class="lb-close" type="button" aria-label="Close image viewer">×</button>
+    <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="">
+  </div>
+</dialog>
+</body>
+</html>
