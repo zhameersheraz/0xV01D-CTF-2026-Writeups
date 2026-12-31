@@ -152,7 +152,7 @@ def footer():
       <a href="{SITE}/">0xv01d-ctf-2026-writeups.pages.dev</a>
       <a href="{EV['portfolio']}">Portfolio</a>
     </nav>
-    <p class="foot-note">0xV01D CTF 2026 write-ups by zham. Static site, built from markdown. Challenge names and points belong to 0xV01D and its authors.</p>
+    <p class="foot-note">0xV01D CTF 2026 write-ups by zham. Built from markdown.</p>
   </div>
 </footer>
 """
