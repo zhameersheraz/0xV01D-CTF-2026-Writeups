@@ -6,21 +6,19 @@ A profile picture, a reel and its audio. The tapping on the reel is tap code, th
 
 ## First submit
 
-Seven wrong guesses before the right one. I sent `0xV01D{fear_the_duke.chest.asks}` (the avatar caption `f34r_th3` de-leeted), `0xV01D{greyfriars_kirkyard_duke.chest.asks}` and `0xV01D{greyfriars_kirk_duke.chest.asks}` (the place the what3words square resolves to), `0xV01D{old_blood_duke.chest.asks}` and `0xV01D{fear_the_old_blood_duke.chest.asks}` (the Bloodborne quote de-leeted), `0xV01D{m_hunt_duke.chest.asks}` (the account handle) and `0xV01D{f34r_th3_duke.chest.asks}` (the caption verbatim, but only half the quote). All seven came back `Flag rejected. Case remains open.` `part1_part2` is the whole quote as the account writes it in leet: `f34r_th3` on the avatar (part1) and `0ld_bl00d` in the account's bio (part2), so `f34r_th3_0ld_bl00d`, and `word1.word2.word3` are the tapped words. Submitted as-is, `0xV01D{f34r_th3_0ld_bl00d_duke.chest.asks}` went through.
+Seven wrong guesses before the right one. `part1_part2` is the whole quote as the account writes it in leet: `f34r_th3` on the avatar (part1) and `0ld_bl00d` in the account's bio (part2), so `f34r_th3_0ld_bl00d`, and `word1.word2.word3` are the tapped words. Submitted as-is, `0xV01D{f34r_th3_0ld_bl00d_duke.chest.asks}` went through. The seven that came back `Flag rejected. Case remains open.`:
+
+| Flag sent | Why it was wrong |
+| --- | --- |
+| `0xV01D{fear_the_duke.chest.asks}` | the avatar caption `f34r_th3` de-leeted, missing part2 |
+| `0xV01D{greyfriars_kirkyard_duke.chest.asks}` | the kirkyard around the square, not part1_part2 |
+| `0xV01D{greyfriars_kirk_duke.chest.asks}` | the kirk the square sits in, not part1_part2 either |
+| `0xV01D{old_blood_duke.chest.asks}` | old_blood alone, missing the first half |
+| `0xV01D{fear_the_old_blood_duke.chest.asks}` | the full quote de-leeted, not how the account spells it |
+| `0xV01D{m_hunt_duke.chest.asks}` | the account handle, not part1_part2 |
+| `0xV01D{f34r_th3_duke.chest.asks}` | the caption verbatim, only half the quote |
 
 ![first submit rejected: the caption de-leeted is not part1_part2](assets/the-hunter/07-rejected.png)
-
-![second submit rejected: the kirkyard around the square is not part1_part2](assets/the-hunter/08-rejected.png)
-
-![third submit rejected: the kirk the square sits in is not part1_part2 either](assets/the-hunter/09-rejected.png)
-
-![fourth submit rejected: old_blood alone is not part1_part2](assets/the-hunter/10-rejected.png)
-
-![fifth submit rejected: the full quote de-leeted is not part1_part2 either](assets/the-hunter/11-rejected.png)
-
-![sixth submit rejected: the account handle is not part1_part2 either](assets/the-hunter/12-rejected.png)
-
-![seventh submit rejected: the caption verbatim is only half the quote](assets/the-hunter/13-rejected.png)
 
 ## Challenge
 

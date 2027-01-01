@@ -12,8 +12,6 @@ The new preview decodes cleanly to `0xV01D{th3_l00m_r3m3mb3rs_wh4t_t1m3_unw0v3}`
 
 ![first submit rejected with Flag rejected. Case remains open.](assets/the-loom/07-rejected-base.png)
 
-![second submit with the old _0f3251de suffix rejected](assets/the-loom/08-rejected-suffix.png)
-
 ## Challenge
 
 > You found a fragment of an ancient loom's output - 320 rows of woven color, 6 hues, 180 threads wide.

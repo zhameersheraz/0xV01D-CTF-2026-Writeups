@@ -59,14 +59,46 @@
       <details class="toc-mobile"><summary>On this page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol><li class="toc-h2"><a href="#first-submit">First submit</a></li><li class="toc-h2"><a href="#challenge">Challenge</a></li><li class="toc-h2"><a href="#solution">Solution</a></li><li class="toc-h3"><a href="#the-script">The script</a></li><li class="toc-h2"><a href="#flag">Flag</a></li></ol></details>
       <article class="prose">
 <h2 id="first-submit">First submit</h2>
-<p>Seven wrong guesses before the right one. I sent <code>0xV01D{fear_the_duke.chest.asks}</code> (the avatar caption <code>f34r_th3</code> de-leeted), <code>0xV01D{greyfriars_kirkyard_duke.chest.asks}</code> and <code>0xV01D{greyfriars_kirk_duke.chest.asks}</code> (the place the what3words square resolves to), <code>0xV01D{old_blood_duke.chest.asks}</code> and <code>0xV01D{fear_the_old_blood_duke.chest.asks}</code> (the Bloodborne quote de-leeted), <code>0xV01D{m_hunt_duke.chest.asks}</code> (the account handle) and <code>0xV01D{f34r_th3_duke.chest.asks}</code> (the caption verbatim, but only half the quote). All seven came back <code>Flag rejected. Case remains open.</code> <code>part1_part2</code> is the whole quote as the account writes it in leet: <code>f34r_th3</code> on the avatar (part1) and <code>0ld_bl00d</code> in the account's bio (part2), so <code>f34r_th3_0ld_bl00d</code>, and <code>word1.word2.word3</code> are the tapped words. Submitted as-is, <code>0xV01D{f34r_th3_0ld_bl00d_duke.chest.asks}</code> went through.</p>
+<p>Seven wrong guesses before the right one. <code>part1_part2</code> is the whole quote as the account writes it in leet: <code>f34r_th3</code> on the avatar (part1) and <code>0ld_bl00d</code> in the account's bio (part2), so <code>f34r_th3_0ld_bl00d</code>, and <code>word1.word2.word3</code> are the tapped words. Submitted as-is, <code>0xV01D{f34r_th3_0ld_bl00d_duke.chest.asks}</code> went through. The seven that came back <code>Flag rejected. Case remains open.</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Flag sent</th>
+<th>Why it was wrong</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0xV01D{fear_the_duke.chest.asks}</code></td>
+<td>the avatar caption <code>f34r_th3</code> de-leeted, missing part2</td>
+</tr>
+<tr>
+<td><code>0xV01D{greyfriars_kirkyard_duke.chest.asks}</code></td>
+<td>the kirkyard around the square, not part1_part2</td>
+</tr>
+<tr>
+<td><code>0xV01D{greyfriars_kirk_duke.chest.asks}</code></td>
+<td>the kirk the square sits in, not part1_part2 either</td>
+</tr>
+<tr>
+<td><code>0xV01D{old_blood_duke.chest.asks}</code></td>
+<td>old_blood alone, missing the first half</td>
+</tr>
+<tr>
+<td><code>0xV01D{fear_the_old_blood_duke.chest.asks}</code></td>
+<td>the full quote de-leeted, not how the account spells it</td>
+</tr>
+<tr>
+<td><code>0xV01D{m_hunt_duke.chest.asks}</code></td>
+<td>the account handle, not part1_part2</td>
+</tr>
+<tr>
+<td><code>0xV01D{f34r_th3_duke.chest.asks}</code></td>
+<td>the caption verbatim, only half the quote</td>
+</tr>
+</tbody>
+</table></div>
 <figure class="shot"><img alt="first submit rejected: the caption de-leeted is not part1_part2" decoding="async" height="592" loading="lazy" src="/assets/the-hunter/07-rejected.webp" width="517"/></figure>
-<figure class="shot"><img alt="second submit rejected: the kirkyard around the square is not part1_part2" decoding="async" height="577" loading="lazy" src="/assets/the-hunter/08-rejected.webp" width="542"/></figure>
-<figure class="shot"><img alt="third submit rejected: the kirk the square sits in is not part1_part2 either" decoding="async" height="582" loading="lazy" src="/assets/the-hunter/09-rejected.webp" width="521"/></figure>
-<figure class="shot"><img alt="fourth submit rejected: old_blood alone is not part1_part2" decoding="async" height="582" loading="lazy" src="/assets/the-hunter/10-rejected.webp" width="537"/></figure>
-<figure class="shot"><img alt="fifth submit rejected: the full quote de-leeted is not part1_part2 either" decoding="async" height="865" loading="lazy" sizes="(max-width: 860px) calc(100vw - 40px), 760px" src="/assets/the-hunter/11-rejected.webp" srcset="/assets/the-hunter/11-rejected-720.webp 720w, /assets/the-hunter/11-rejected.webp 870w" width="870"/></figure>
-<figure class="shot"><img alt="sixth submit rejected: the account handle is not part1_part2 either" decoding="async" height="868" loading="lazy" src="/assets/the-hunter/12-rejected.webp" width="771"/></figure>
-<figure class="shot"><img alt="seventh submit rejected: the caption verbatim is only half the quote" decoding="async" height="632" loading="lazy" src="/assets/the-hunter/13-rejected.webp" width="573"/></figure>
 <h2 id="challenge">Challenge</h2>
 <blockquote>
 <p>On a foggy night, a man was seen standing among the tombstones in an old graveyard. Something about him felt wrong, so I recorded him before he vanished into the mist.
